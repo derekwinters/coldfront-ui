@@ -13,10 +13,12 @@ in a pull request.
 
 **What exists today**: ai-sdlc, the release flow, the docs site, the
 pull-request checks, the Android library build (`:coldfront-ui`) with its
-coverage and screenshot gates, and the token source with its build: the shared
+coverage and screenshot gates, the token source with its build (the shared
 spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
-`chores-web-design-tokens` 0.4.0. Colour values per app, `ColdfrontTheme` and
-the components are still to come (#14).
+`chores-web-design-tokens` 0.4.0), and colour: every brand's dark and light
+role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
+`ColdfrontTheme` (`docs/spec/color.md`). Typography and the components are
+still to come (#14).
 
 ## Orientation
 
@@ -32,22 +34,24 @@ the components are still to come (#14).
   generation (Kotlin 2.0.21, Compose BOM 2024.12.01, minSdk 26, compileSdk 35):
   `docs/spec/build.md` has the compatibility floor, and raising it breaks apps.
 - `tokens/` — the DTCG token source: `tokens/shared/` (what every app shares)
-  and `tokens/brand/<brand>/` (one brand's own; today `chores`, design-tokens
-  0.4.0's tree and six palettes, unchanged). `build.js` and `src/` build it with
-  Style Dictionary into the web package under `dist/` (not committed) and into
-  `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt` (committed, never edited
-  by hand: change `tokens/`, run `npm run build`, commit both). Tests under
+  and `tokens/brand/<brand>/` (one brand's own: `dark.json` and `light.json`
+  give every colour role a value; `chores` also keeps design-tokens 0.4.0's tree
+  and six palettes, unchanged). `build.js` and `src/` build it with Style
+  Dictionary into the web package under `dist/` (not committed) and into
+  `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt` and
+  `GeneratedBrandColors.kt` (committed, never edited by hand: change `tokens/`,
+  run `npm run build`, commit both). Adding a brand: `docs/spec/tokens.md` §6. Tests under
   `test/` are the token specification (`docs/spec/tokens.md`), at 100%
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
 - `docs/screenshots/` — the committed Roborazzi reference images, one folder
-  per area (`tokens/`), shown on the spec pages.
+  per area (`tokens/`, `color/`), shown on the spec pages.
 - `.github/scripts/` — repository tooling in Python, with its tests under
   `.github/scripts/tests/`. Today that is the pull-request title check.
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
   assemble. `tokens.yml` runs the token tests with coverage, builds, and fails
-  when the committed `GeneratedTokens.kt` is stale. `docs.yml` builds the site with
+  when the committed generated Kotlin is stale. `docs.yml` builds the site with
   `mkdocs build --strict` on every pull request and publishes it to GitHub
   Pages from `main`; `pr-title-lint.yml` checks the title; `scripts.yml` runs
   the tooling tests at 100% line coverage (`.coveragerc`); `release-please.yml`

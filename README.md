@@ -20,8 +20,19 @@ Both outputs share one version, cut by release-please from Conventional Commits.
 ## Status
 
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
-coverage and screenshot gates) and the token source exist so far: DTCG tokens under `tokens/`, built
-by Style Dictionary into the web package and into the Kotlin constants the library reads. The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
+coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
+Dictionary into the web package and into the Kotlin the library reads) and colour exist so far:
+every brand's dark and light colour roles, and `ColdfrontTheme`:
+
+```kotlin
+ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
+    Text("Hi", color = ColdfrontTheme.colors.fg)
+}
+```
+
+On the web, `@derekwinters/coldfront-ui/<brand>/colors.css` declares `--color-<role>` (dark on
+`:root`, light under `[data-theme="light"]`) and `/<brand>/colors` exports the same as JavaScript.
+The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
 
 ## Building the tokens
