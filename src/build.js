@@ -32,8 +32,9 @@ async function buildShared(root, outDir, kotlinFile) {
   await sd.buildAllPlatforms();
 }
 
-// The chores brand (§5): design-tokens 0.4.0's tree and palettes, in design-tokens' shape.
-async function buildChores(root, outDir) {
+// The chores brand (§5, §8): design-tokens 0.4.0's tree and palettes, in design-tokens' shape,
+// and its Kotlin constants.
+async function buildChores(root, outDir, choresKotlinFile) {
   const brand = join(root, "tokens/brand/chores");
   const webDir = join(outDir, "web/chores");
   const sd = new StyleDictionary({
@@ -50,6 +51,10 @@ async function buildChores(root, outDir) {
           { destination: "tokens.js", format: "coldfront/chores-js" },
         ],
       },
+      kotlin: {
+        buildPath: dirOf(choresKotlinFile),
+        files: [{ destination: basename(choresKotlinFile), format: "coldfront/chores-kotlin" }],
+      },
     },
   });
   await sd.buildAllPlatforms();
@@ -65,10 +70,11 @@ async function buildChores(root, outDir) {
 
 /**
  * Builds every output from the sources under `root`: the web package into `outDir`, the shared
- * Kotlin constants into `kotlinFile` and the brand colour sets into `brandKotlinFile`.
+ * Kotlin constants into `kotlinFile`, the brand colour sets into `brandKotlinFile` and chores'
+ * Kotlin constants into `choresKotlinFile`.
  */
-export async function build({ root, outDir, kotlinFile, brandKotlinFile }) {
+export async function build({ root, outDir, kotlinFile, brandKotlinFile, choresKotlinFile }) {
   await buildShared(root, outDir, kotlinFile);
-  await buildChores(root, outDir);
+  await buildChores(root, outDir, choresKotlinFile);
   await buildBrands(root, outDir, brandKotlinFile);
 }

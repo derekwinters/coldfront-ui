@@ -55,7 +55,8 @@ describe("TOK-080: ChoresTokens.kt holds chores' non-colour objects, publicly", 
   });
 
   it("declares one public object ChoresTokens and nothing beside it", () => {
-    const topLevel = generated.split("\n").filter((l) => /^\S/.test(l) && !l.startsWith("//"));
+    const comment = /^(\/\/|\/\*\*| \*)/;
+    const topLevel = generated.split("\n").filter((l) => /^\S/.test(l) && !comment.test(l));
     expect(topLevel).toEqual([
       "package com.derekwinters.coldfront.ui.chores",
       "public object ChoresTokens {",
@@ -70,7 +71,8 @@ describe("TOK-080: ChoresTokens.kt holds chores' non-colour objects, publicly", 
   });
 
   it("holds no colour and no FontWeight", () => {
-    expect(generated).not.toMatch(/BRAND|Color|FontWeight|0xFF/);
+    // design-tokens' colours were `BRAND` and the `ColorDark`/`ColorLight` objects, ARGB longs.
+    expect(generated).not.toMatch(/const val BRAND\b|object Color|object FontWeight|0x[0-9A-F]{8}/);
   });
 });
 

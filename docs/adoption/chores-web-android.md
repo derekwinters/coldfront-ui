@@ -7,9 +7,11 @@ The chores Android client draws Material 3 widgets themed by `ChoresTheme`
 into a Material `ColorScheme`. Its fixed values — spacing, radii, sizes, motion, the component
 tier — come from the design-tokens Maven artifact (`com.derekwinters.chores:design-tokens:0.4.0`)
 through the `DesignTokens` object, which `ui/theme/Tokens.kt` re-exports as `Space`, `Corner`,
-`IconSize` and the rest. coldfront-ui replaces the colour half of that today. The rest of the
-design-tokens artifact has no Kotlin counterpart in coldfront-ui (decision 25 in #1), so the app
-keeps that dependency until it does.
+`IconSize` and the rest. coldfront-ui replaces both halves: the colours with the `chores` preset
+and `ColdfrontTheme`, and the fixed values with `ChoresTokens`
+(`com.derekwinters.coldfront.ui.chores`), which carries design-tokens' objects under the same
+names, values and types ([Tokens §8](../spec/tokens.md#8-chores-kotlin-constants)). So the app
+can drop design-tokens.
 
 ## Add the dependency
 
@@ -70,6 +72,27 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `OutlinedTextField` for text: names, the server address (`KeyboardType.Uri` and a placeholder), the user and theme dialogs | `TextField`, with the `label` as its `contentDescription` and, where the screen needs a visible name, an `AppText` above it; `keyboardType` and `placeholder` carry over |
 | `OutlinedTextField` for digits (every N days, day of month, month, the offline-alert days) | `NumberField` |
 
+## The fixed values
+
+chores-web-android reads 56 of `DesignTokens`' constants that are not colours, almost all in
+`ui/theme/Tokens.kt` (`Space`, `Corner`, `IconSize`, `AvatarSize`, `Elevations`, `StrokeWidth`,
+`Sizes`, `TokenAlpha`, `elevationForLevel`, `PillBadgeTokens`, `ChoreRowTokens`, `CardTokens`,
+`TopBarTokens`, `NotificationTokens`, `pillShape` and the other shapes), and the rest in
+`ui/ChoresApp.kt` (`Motion.DURATION_LG` and `SCALE_IN_START` for the navigation transitions, the
+brand title's size and letter spacing).
+
+| chores-web-android today | coldfront-ui |
+| --- | --- |
+| `import com.derekwinters.chores.tokens.DesignTokens` | `import com.derekwinters.coldfront.ui.chores.ChoresTokens` |
+| `DesignTokens.Space`, `.Radius`, `.Stroke`, `.Elevation`, `.Motion`, `.Size`, `.Icon`, `.Avatar`, `.Alpha`, `.Typography`, `.Component` | `ChoresTokens.Space` … `ChoresTokens.Component`: the same constant names, values and types |
+| `DesignTokens.ColorDark.*`, `.ColorLight.POINTS`, `.BRAND` | not carried: the colours come from `ColdfrontTheme.colors` (above), or `ColdfrontBrand.Chores.dark` / `.light` where a fixed set is meant |
+| `DesignTokens.FontWeight` | not read by the app, so not carried |
+
+`Tokens.kt` keeps its accessors and only changes where they read from, so nothing the app draws
+changes. These are chores' own values: `ColdfrontTheme.spacing` is the shared scale the library's
+components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), so keep reading
+`Space` from `ChoresTokens` on the app's own screens.
+
 ## Gaps
 
 - **The text fields `TextField` does not cover** ([Text field](../spec/components.md#17-text-field)):
@@ -85,15 +108,6 @@ The app is built almost entirely from Material widgets. Those the library has a 
   `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
   badge dot (`StatusIconButton` has no badge).
 - **A borderless text button**: `TextButton`, 74 uses.
-- **The design-tokens tiers beyond colour.** `Tokens.kt`'s `Space` (`none` … `xxxl`), `Corner`,
-  `IconSize`, `AvatarSize`, `Elevations`, `StrokeWidth`, `Sizes`, `TokenAlpha`,
-  `elevationForLevel`, the component tokens (`PillBadgeTokens`, `ChoreRowTokens`, `CardTokens`,
-  `TopBarTokens`, `NotificationTokens`, `pillShape`) and `DesignTokens.Motion` (the navigation
-  transitions in `ChoresApp.kt`) have no Kotlin output in coldfront-ui. chores' values are all in
-  the web package (`@derekwinters/coldfront-ui/chores`), but the library's generated Kotlin is
-  internal. `ColdfrontTheme.spacing` is the shared scale, which differs from chores' `space` at
-  `xl` (20, not 24) and has none of `none`, `xxs` or `xxxl`
-  ([Tokens §5](../spec/tokens.md#5-the-chores-brand)).
 - **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
   `ThemeOptionCard` and the theme admin screens stay the app's.
 
@@ -109,4 +123,7 @@ The app is built almost entirely from Material widgets. Those the library has a 
    at every change, especially to surfaces.
 3. **Controls the library covers**, screen by screen: toggles, chips, icon buttons, dialogs whose
    body is text.
-4. **design-tokens** stays until its non-colour tiers have a home; removing it is a later step.
+4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
+   `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
+   remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency
+   and its GitHub Packages repository from `settings.gradle.kts`.
