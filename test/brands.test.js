@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   ROOT,
   buildIntoTemp,
+  contrast,
   copyOfSources,
   cssDeclarations,
   readJson,
@@ -32,17 +33,6 @@ function resolvedSet(brand, mode) {
   const set = readJson(join(BRAND_DIR, brand, `${mode}.json`));
   const merged = { ...tree, color: { ...(tree.color ?? {}), ...set.color } };
   return Object.fromEntries(ROLES.map((role) => [role, resolveAlias(merged, set.color[role].$value)]));
-}
-
-// WCAG 2 relative luminance and contrast ratio.
-const channel = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-function luminance(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16) / 255));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
 }
 
 const everySet = BRANDS.flatMap((brand) => MODES.map((mode) => [brand, mode]));
@@ -199,15 +189,11 @@ describe("COLOR-013: the chores sets alias chores' own semantic tokens", () => {
     points: "points",
   };
 
-  // The one raw value: design-tokens' light `error` fails COLOR-043, and chores' semantic tokens
-  // are held to design-tokens 0.4.0 (TOK-060 … TOK-062), so the adjusted value (COLOR-014) is
-  // written in the role set instead.
-  const RAW = { light: { destructive: "#CD2B2B" } };
-
+  // No raw value: the adjusted light `error` (COLOR-014) is made in chores' tree (TOK-066).
   it.each(MODES)("%s", (mode) => {
     const set = readJson(join(BRAND_DIR, "chores", `${mode}.json`));
     for (const role of ROLES) {
-      expect(set.color[role].$value, role).toBe(RAW[mode]?.[role] ?? `{color.${mode}.${MAPPING[role]}}`);
+      expect(set.color[role].$value, role).toBe(`{color.${mode}.${MAPPING[role]}}`);
     }
   });
 });

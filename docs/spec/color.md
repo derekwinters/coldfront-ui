@@ -21,8 +21,8 @@ presets are made of. This page is the contract for both.
 > **Invariant — a brand value is written once, in its token file.** A preset is generated from
 > `tokens/brand/<brand>/<mode>.json`; its values are never repeated by hand in Kotlin, CSS or
 > JavaScript. The chores sets alias chores' own semantic tokens rather than copying their hex
-> values, so a chores colour still has one source (the one adjusted value, COLOR-013, has no
-> semantic token to alias).
+> values, so a chores colour has one source, and an adjustment to one is made in chores' tree,
+> where its web output sees it too.
 
 > **Invariant — every role, every brand, every mode.** A brand set that leaves a role out, or names
 > a role the vocabulary does not have, fails the build; it is never filled in with a default. The
@@ -90,14 +90,15 @@ its `bg` reaches 4.5:1.
   this mapping: `bg` ← `background`, `fg` ← `text`, `dim` ← `text-muted`, `line` ← `surface2`,
   `chip` ← `surface`, `accent` ← `primary`, `on-accent` ← `on-primary`, `recovery` ← `accent`,
   `neutral` ← `secondary`, `destructive` ← `error`, `ideal` ← `text-muted`, `success`,
-  `warning` and `points` ← themselves. The one exception is the light `destructive`, the raw
-  adjusted value `#CD2B2B` (COLOR-014): design-tokens' `error`, `#d32f2f`, fails COLOR-043, and
-  chores' semantic tokens stay design-tokens 0.4.0's (TOK-060 … TOK-062), so the adjustment is
-  made in the role set and not in the tree it aliases.
+  `warning` and `points` ← themselves. There is no exception: an adjusted chores value
+  (COLOR-014) is changed in chores' tree, as a divergence from design-tokens 0.4.0 that TOK-066
+  lists, and the set aliases it like any other.
 - **COLOR-014** An app value that fails a rule of §5 is adjusted: its HSL hue is kept (within
   1°) and its lightness moved by less than 0.02, the least that meets the rule. The adjusted
   values are Interval Trainer's and Simple Water's dark `destructive`, `#E53935` → `#E53D39`, and
-  chores' light `destructive`, `#d32f2f` → `#CD2B2B` (COLOR-043).
+  chores' light `destructive`, `#d32f2f` → `#CD2B2B` (COLOR-043). chores' is made in its tree
+  (`base.color.red-700`, which its light `error` aliases, and the `paper` palette's `error`;
+  TOK-066), so chores' web output and its `paper` palette carry it too.
 
 ## 3. The outputs
 
@@ -251,8 +252,8 @@ place by the app; it is kept because the app ships it and it holds 7.8:1 on `#7F
 
 ### chores — chores
 
-Source: chores' semantic tokens (design-tokens 0.4.0), aliased by the mapping of COLOR-013, but
-for the adjusted light `destructive`.
+Source: chores' semantic tokens (design-tokens 0.4.0, but for the adjusted light `error`,
+TOK-066), aliased by the mapping of COLOR-013.
 
 | Role | Dark | Light |
 | --- | --- | --- |
@@ -265,7 +266,7 @@ for the adjusted light `destructive`.
 | `onAccent` | `#ffffff` (`on-primary`) | `#ffffff` (`on-primary`) |
 | `recovery` | `#73B1DD` (`accent`) | `#b8860b` (`accent`) |
 | `neutral` | `#4a5568` (`secondary`) | `#7a7a6a` (`secondary`) |
-| `destructive` | `#e05c6a` (`error`) | `#CD2B2B` *adjusted* (`error`: `#d32f2f`) |
+| `destructive` | `#e05c6a` (`error`) | `#cd2b2b` (`error`) *adjusted* (design-tokens 0.4.0: `#d32f2f`) |
 | `ideal` | `#7899b8` (`text-muted`) *derived* | `#555555` (`text-muted`) *derived* |
 | `success` | `#3db87a` | `#558b2f` |
 | `warning` | `#e8a930` | `#e0860b` |
@@ -313,9 +314,9 @@ function.
   `background`'s relative luminance is above 0.5 and from the dark set otherwise: the rule
   chores-web-frontend and chores-web-android already use.
 
-A palette's `error` is taken as given: the `paper` palette, chores' own light colours, still
-carries design-tokens' `#d32f2f`, so it is the light preset but for `destructive` (COLOR-014). A
-household's palette is the server's data, which this library does not adjust.
+A palette's colours are taken as given. The `paper` palette, chores' own light colours, carries
+the adjusted `error` `#cd2b2b` (TOK-066), so it is exactly the light preset, as `dark` is the dark
+preset. A household's palette is the server's data, which this library does not adjust.
 
 ## 9. Swatch sheets
 
@@ -344,7 +345,7 @@ household's palette is the server's data, which this library does not adjust.
 | COLOR-011 | `test/brands.test.js` › *COLOR-011* |
 | COLOR-012 | `test/brands.test.js` › *COLOR-012*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontBrandTest.kt::presetsCarryTheirAppsValues` |
 | COLOR-013 | `test/brands.test.js` › *COLOR-013* |
-| COLOR-014 | `test/brands.test.js` › *COLOR-014*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ChoresPaletteTest.kt::choresPaperPaletteIsTheLightPresetButForItsError` |
+| COLOR-014 | `test/brands.test.js` › *COLOR-014*; `test/chores.test.js` › *TOK-066*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ChoresPaletteTest.kt::choresPaperPaletteIsTheLightPreset` |
 | COLOR-020 | `test/brands.test.js` › *COLOR-020* |
 | COLOR-021 | `test/brands.test.js` › *COLOR-021* |
 | COLOR-022 | `test/package.test.js` › *TOK-042* |
