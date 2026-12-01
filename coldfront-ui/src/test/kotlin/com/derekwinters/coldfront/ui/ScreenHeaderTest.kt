@@ -1,0 +1,259 @@
+package com.derekwinters.coldfront.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * `ScreenHeader` (docs/spec/components.md, COMP-100 to COMP-103), drawn 360dp wide inside a theme
+ * of [TestColors] (COMP-024).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenHeaderTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val colors = TestColors
+    private val density get() = composeRule.density.density
+
+    private fun show(layoutDirection: LayoutDirection = LayoutDirection.Ltr, content: @Composable () -> Unit) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                ColdfrontTheme(colors = colors) {
+                    Box(Modifier.width(HeaderWidth).background(colors.bg)) { content() }
+                }
+            }
+        }
+    }
+
+    private fun header() = composeRule.onNodeWithTag(TAG)
+
+    private fun button(description: String) =
+        composeRule.onNode(hasContentDescription(description) and hasClickAction())
+
+    // COMP-100
+    @Test
+    fun theTitleIsTitleFgAtThePaddingWithoutABackButton() {
+        show { ScreenHeader("Presets", Modifier.testTag(TAG)) }
+        val style = composeRule.textStyleOf("Presets")
+        assertEquals(colors.fg, style.color)
+        assertEquals(ColdfrontTypography.Default.title.fontSize, style.fontSize)
+        assertEquals(ColdfrontTypography.Default.title.fontWeight, style.fontWeight)
+        composeRule.onNodeWithText("Presets").assertLeftPositionInRootIsEqualTo(16.dp)
+        assertEquals(0, composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size)
+    }
+
+    // COMP-100: 12 + 48 + 12, title alone or with both buttons.
+    @Test
+    fun theHeaderIsSeventyTwoHighWithOrWithoutAButton() {
+        show { ScreenHeader("Presets", Modifier.testTag(TAG)) }
+        header().assertHeightIsEqualTo(72.dp)
+    }
+
+    // COMP-100
+    @Test
+    fun theHeaderWithBothButtonsIsSeventyTwoHigh() {
+        show {
+            ScreenHeader(
+                "Presets",
+                Modifier.testTag(TAG),
+                back = ScreenHeaderBack("Back", onClick = {}),
+                action = ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}),
+            )
+        }
+        header().assertHeightIsEqualTo(72.dp)
+    }
+
+    // COMP-100, COMP-102: the action's 48dp target ends at the 16dp padding.
+    @Test
+    fun theActionSitsAtTheEndEdge() {
+        show {
+            ScreenHeader("Presets", Modifier.testTag(TAG), action = ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}))
+        }
+        val bounds = button("Settings").getUnclippedBoundsInRoot()
+        assertDpNear("action's end", HeaderWidth - 16.dp, bounds.right)
+        assertDpNear("action's top", 12.dp, bounds.top)
+        // The title takes the width the button leaves, less spacing.sm before it.
+        val title = composeRule.onNodeWithText("Presets").getUnclippedBoundsInRoot()
+        assertDpNear("title's end", HeaderWidth - 16.dp - 48.dp - 8.dp, title.right)
+    }
+
+    // COMP-101: 16 padding + 48 target + 8 gap.
+    @Test
+    fun theBackButtonComesBeforeTheTitleAndReportsATap() {
+        var taps = 0
+        show { ScreenHeader("Edit preset", back = ScreenHeaderBack("Back to presets", onClick = { taps++ })) }
+        val back = button("Back to presets")
+        back.assertLeftPositionInRootIsEqualTo(16.dp)
+        assertEquals(Role.Button, back.fetchSemanticsNode().config[SemanticsProperties.Role])
+        composeRule.onNodeWithText("Edit preset").assertLeftPositionInRootIsEqualTo(72.dp)
+        back.performClick()
+        assertEquals(1, taps)
+    }
+
+    // COMP-101: the arrow's head is in the start half of the icon; in RTL, the other half.
+    @Test
+    fun theBackArrowPointsToTheStart() {
+        show { ScreenHeader("Edit", back = ScreenHeaderBack("Back", onClick = {})) }
+        val (start, end) = inkAboveTheShaft()
+        assertTrue("left-to-right: expected the head on the left, got $start left and $end right", start > end * 2)
+    }
+
+    // COMP-101
+    @Test
+    fun theBackArrowMirrorsRightToLeft() {
+        show(LayoutDirection.Rtl) { ScreenHeader("Edit", back = ScreenHeaderBack("Back", onClick = {})) }
+        val (left, right) = inkAboveTheShaft()
+        assertTrue("right-to-left: expected the head on the right, got $left left and $right right", right > left * 2)
+    }
+
+    /**
+     * The `fg` pixels in the left and right halves of the back button's 24dp icon, above its shaft
+     * (the icon's top 10dp): the arrow's head is the only ink there.
+     */
+    private fun inkAboveTheShaft(): Pair<Int, Int> {
+        val image = button("Back").captureNode()
+        val pixels = image.toPixelMap()
+        // The 24dp icon is centred in the 48dp target: it starts 12dp in.
+        val iconLeft = (12 * density).toInt()
+        val half = (12 * density).toInt()
+        val rows = (12 * density).toInt() until (22 * density).toInt()
+        fun count(columns: IntRange) = columns.sumOf { x -> rows.count { y -> isNear(pixels[x, y], colors.fg, 40) } }
+        return count(iconLeft until iconLeft + half) to count(iconLeft + half until iconLeft + 2 * half)
+    }
+
+    // COMP-101
+    @Test
+    fun aBlankBackDescriptionFails() {
+        composeRule.assertFailsToCompose("contentDescription") {
+            ScreenHeader("Edit", back = ScreenHeaderBack(" ", onClick = {}))
+        }
+    }
+
+    // COMP-102
+    @Test
+    fun anIconActionIsAStatusIconButtonThatReportsATap() {
+        var taps = 0
+        show { ScreenHeader("Presets", action = ScreenHeaderAction.Icon(SquareIcon, "Settings", onClick = { taps++ })) }
+        val action = button("Settings")
+        action.assertTouchTargetAtLeast(48.dp)
+        val image = action.captureNode()
+        assertColorNear("icon", colors.fg, image.centre())
+        // Inside the 38dp circle, outside the 24dp icon: chip.
+        assertColorNear("circle", colors.chip, image.pixelAt(24.dp, 8.dp, density))
+        action.performClick()
+        assertEquals(1, taps)
+    }
+
+    // COMP-102
+    @Test
+    fun aTextActionIsFgBodyStrongOnAChipFill() {
+        var taps = 0
+        show { ScreenHeader("Edit preset", action = ScreenHeaderAction.TextAction("Save", onClick = { taps++ })) }
+        val style = composeRule.textStyleOf("Save")
+        assertEquals(colors.fg, style.color)
+        assertEquals(ColdfrontTypography.Default.bodyStrong.fontWeight, style.fontWeight)
+        val action = composeRule.onNode(hasText("Save") and hasClickAction())
+        action.assertTouchTargetAtLeast(48.dp)
+        assertEquals(Role.Button, action.fetchSemanticsNode().config[SemanticsProperties.Role])
+        val image = action.captureNode()
+        // 8dp in from the left, halfway down: inside the 40dp drawn button, clear of the label.
+        assertColorNear("fill", colors.chip, image.pixelAt(8.dp, (image.height / 2 / density).dp, density))
+        assertTrue("the button is at least 58dp wide", image.width / density >= 58f - 0.5f)
+        action.performClick()
+        assertEquals(1, taps)
+    }
+
+    // COMP-102, COMP-023
+    @Test
+    fun aDisabledActionIgnoresTapsAndDrawsAtTheDisabledOpacity() {
+        var taps = 0
+        show {
+            Box {
+                ScreenHeader("A", action = ScreenHeaderAction.TextAction("Save", onClick = { taps++ }, enabled = false))
+            }
+        }
+        val action = composeRule.onNode(hasText("Save") and hasClickAction())
+        action.assertIsNotEnabled()
+        action.performClick()
+        assertEquals(0, taps)
+        assertEquals(colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("Save").color)
+        val image = action.captureNode()
+        assertColorNear(
+            "fill",
+            disabled(colors.chip, behind = colors.bg),
+            image.pixelAt(8.dp, (image.height / 2 / density).dp, density),
+        )
+    }
+
+    // COMP-102
+    @Test
+    fun aDisabledIconActionIgnoresTaps() {
+        var taps = 0
+        show {
+            ScreenHeader("A", action = ScreenHeaderAction.Icon(SquareIcon, "Settings", onClick = { taps++ }, enabled = false))
+        }
+        button("Settings").assertIsNotEnabled().performClick()
+        assertEquals(0, taps)
+    }
+
+    // COMP-102
+    @Test
+    fun anEnabledTextActionReportsEnabled() {
+        show { ScreenHeader("A", action = ScreenHeaderAction.TextAction("Save", onClick = {})) }
+        composeRule.onNode(hasText("Save") and hasClickAction()).assertIsEnabled()
+    }
+
+    // COMP-102
+    @Test
+    fun aBlankIconActionDescriptionFails() {
+        composeRule.assertFailsToCompose("contentDescription") {
+            ScreenHeader("A", action = ScreenHeaderAction.Icon(SquareIcon, "", onClick = {}))
+        }
+    }
+
+    // COMP-103
+    @Test
+    fun theTitleIsAHeading() {
+        show { ScreenHeader("Presets", back = ScreenHeaderBack("Back", onClick = {})) }
+        val heading = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        assertEquals(listOf("Presets"), heading.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
+    }
+
+    private companion object {
+        const val TAG = "header"
+        val HeaderWidth = 360.dp
+    }
+}

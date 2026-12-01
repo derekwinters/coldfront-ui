@@ -92,6 +92,11 @@ internal fun assertColorNear(message: String, expected: Color, actual: Color, to
     )
 }
 
+/** Asserts [actual] is [expected] within half a dp, the tolerance `ui-test`'s own bounds assertions use. */
+internal fun assertDpNear(message: String, expected: Dp, actual: Dp) {
+    assertTrue("$message: expected $expected, got $actual", abs(expected.value - actual.value) <= 0.5f)
+}
+
 /** The pixel [x] and [y] dp from the top left of the image. */
 internal fun ImageBitmap.pixelAt(x: Dp, y: Dp, density: Float): Color =
     toPixelMap()[(x.value * density).toInt(), (y.value * density).toInt()]

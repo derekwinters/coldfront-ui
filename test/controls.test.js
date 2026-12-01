@@ -20,6 +20,9 @@ const TOKENS = [
   ["size.number-field.value-width", "dimension", 96],
   ["size.picker.row", "dimension", 40],
   ["size.picker.drum-width", "dimension", 48],
+  ["size.icon", "dimension", 24],
+  ["size.list-item.one-line", "dimension", 56],
+  ["size.list-item.two-line", "dimension", 72],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
@@ -79,6 +82,13 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.toggle.knob").value).toBeLessThan(lookup(tokens, "size.toggle.height").value);
     expect(lookup(tokens, "size.picker.drum-width").value).toBeGreaterThanOrEqual(target);
   });
+
+  it("makes a list row at least the touch target high, and a two-line row taller than a one-line row", () => {
+    const tokens = readJson(SOURCE);
+    const oneLine = lookup(tokens, "size.list-item.one-line").value;
+    expect(oneLine).toBeGreaterThanOrEqual(lookup(tokens, "size.touch-target").value);
+    expect(lookup(tokens, "size.list-item.two-line").value).toBeGreaterThan(oneLine);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -99,7 +109,9 @@ describe("COMP-002: the web output", () => {
       "stepper-button": 26,
       toggle: { width: 44, height: 24, knob: 18 },
       "number-field": { "value-width": 96 },
-      picker: { row: 40, "drum-width": 48 } });
+      picker: { row: 40, "drum-width": 48 },
+      icon: 24,
+      "list-item": { "one-line": 56, "two-line": 72 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8 });
     expect(mod.border).toEqual({ dashed: { width: 2, dash: 4, gap: 2 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
@@ -124,6 +136,9 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_NUMBER_FIELD_VALUE_WIDTH: Int = 96",
       "internal const val SIZE_PICKER_ROW: Int = 40",
       "internal const val SIZE_PICKER_DRUM_WIDTH: Int = 48",
+      "internal const val SIZE_ICON: Int = 24",
+      "internal const val SIZE_LIST_ITEM_ONE_LINE: Int = 56",
+      "internal const val SIZE_LIST_ITEM_TWO_LINE: Int = 72",
       "internal const val RADIUS_BUTTON: Int = 8",
       "internal const val RADIUS_FAB: Int = 16",
       "internal const val RADIUS_CHIP: Int = 8",

@@ -30,7 +30,7 @@ Water (Kotlin 2.0.21, AGP 8.7.3, Compose BOM 2024.12.01, compileSdk 35), Simple 
 | | Library is built with | An app needs at least |
 | --- | --- | --- |
 | Kotlin | 2.0.21, `languageVersion` and `apiVersion` 2.0 | Kotlin 2.0 (reads 2.0 metadata) |
-| Compose | BOM 2024.12.01 (`runtime` and `ui` 1.7.6), exposed as `api` | the same BOM or newer |
+| Compose | BOM 2024.12.01 (`runtime`, `ui` and `foundation` 1.7.6), exposed as `api` | the same BOM or newer |
 | Android | `minSdk` 26, `compileSdk` 35 | `minSdk` 26, `compileSdk` 35 |
 | JVM | bytecode target 17 | JDK 17 |
 | Build | AGP 8.7.3 on Gradle 8.14.3 | AGP 8.x |
