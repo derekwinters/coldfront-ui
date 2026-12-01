@@ -515,7 +515,7 @@ def pack(files=None, **overrides):
 
 
 class TestTheTarball(unittest.TestCase):
-    """PUB-010, PUB-011"""
+    """PUB-010, PUB-011, PUB-013"""
 
     def problems(self, packed, package=PACKAGE, version=VERSION):
         return "\n".join(tarball_problems(packed, package, version))
@@ -550,6 +550,26 @@ class TestTheTarball(unittest.TestCase):
         problems = self.problems(pack(files))
         self.assertIn("tokens/shared/spacing.json", problems)
         self.assertIn("src/build.js", problems)
+
+    def test_engines_are_refused_because_npm_checks_them_in_every_consumer(self):
+        """PUB-013"""
+        problems = self.problems(pack(), package={**PACKAGE, "engines": {"node": ">=22"}})
+        self.assertIn("engines", problems)
+
+    def test_an_install_lifecycle_script_is_refused(self):
+        """PUB-013"""
+        for script in ("preinstall", "install", "postinstall"):
+            package = {**PACKAGE, "scripts": {"build": "node build.js", script: "node build.js"}}
+            self.assertIn(script, self.problems(pack(), package=package))
+
+    def test_the_build_floor_as_dev_engines_and_build_scripts_pass(self):
+        """PUB-013: devEngines and the repository's own scripts are not checked in a consumer."""
+        package = {
+            **PACKAGE,
+            "devEngines": {"runtime": {"name": "node", "version": ">=22", "onFail": "error"}},
+            "scripts": {"build": "node build.js", "test": "vitest run --coverage", "prepack": "npm run build"},
+        }
+        self.assertEqual(tarball_problems(pack(), package, VERSION), [])
 
 
 class TestBuildVersions(unittest.TestCase):

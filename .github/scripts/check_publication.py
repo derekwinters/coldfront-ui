@@ -64,6 +64,8 @@ REQUIRED_SOURCES = (PACKAGE_PATH + "ColdfrontTheme.kt", PACKAGE_PATH + "Buttons.
 
 NPM_NAME = "@derekwinters/coldfront-ui"
 NPM_ALWAYS = {"package.json", "README.md", "LICENSE"}
+# PUB-013: what npm checks or runs in the app that installs the package.
+NPM_INSTALL_SCRIPTS = ("preinstall", "install", "postinstall")
 
 POM_NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
@@ -293,7 +295,7 @@ def maven_problems(repository: Path, version: str, versions: dict[str, str]) -> 
 
 
 def tarball_problems(packed: list, package: dict, version: str) -> list[str]:
-    """PUB-010, PUB-011: `npm pack --json` output against package.json and the release version."""
+    """PUB-010, PUB-011, PUB-013: `npm pack --json` output against package.json and the release version."""
     if len(packed) != 1:
         return [f"npm: expected one tarball, `npm pack` made {len(packed)}"]
     tarball = packed[0]
@@ -314,6 +316,17 @@ def tarball_problems(packed: list, package: dict, version: str) -> list[str]:
         f"npm: the tarball holds {path}, outside dist/"
         for path in sorted(files)
         if path not in NPM_ALWAYS and not path.startswith("dist/")
+    ]
+    if "engines" in package:
+        problems.append(
+            f"npm: package.json declares engines {package['engines']!r}, which npm checks in every app "
+            "that installs it; the build's Node floor belongs in devEngines"
+        )
+    scripts = package.get("scripts", {})
+    problems += [
+        f"npm: package.json has a {script} script, which runs in every app that installs it"
+        for script in NPM_INSTALL_SCRIPTS
+        if script in scripts
     ]
     return problems
 
