@@ -71,17 +71,13 @@ Change the import from `com.derekwinters.intervaltrainer.designsystem` to
 | `TextField(value, onValueChange, contentDescription)` | `PresetEditorScreen`, in place of the screen's own `NameField` | delete `NameField` and pass a `contentDescription` ("Preset name"); the name is drawn in `Body` rather than 15sp bold, and the cursor is `accent` rather than `work` (COMP-160) |
 | `StockListItem` | `SummaryScreen`, `SettingsScreen` | nothing |
 | `AlertDialog` | `RunningScreen` (stop), `PresetEditorScreen`, `RoundGeneratorDialog`, `CrashReportDialog` | nothing; the affirmative is a filled button, `DestructiveButton` when `isConfirmDestructive` (decision 59), and the round generator's stepper buttons and toggle rest on `bg` inside it, so they no longer vanish into the panel (COMP-136) |
+| `ProgressRing(fraction, arcRole = …) { … }` | `RunningScreen`, in place of the screen's own `Ring` | delete `Ring`'s `Canvas`; pass the time remaining as `fraction` and the kind's colour role as `arcRole` (`WORK` → `ArcRole.Accent`, `RECOVERY` → `ArcRole.Recovery`, `NEUTRAL` → `ArcRole.Neutral`), with the kind label, digits and "of" line as the content, inside the `Box` whose `clearAndSetSemantics` gives the ring its one description today (SCREEN-034). The track is `chip` rather than `line`, the ring is 220dp across with a 12dp stroke rather than 176dp and 11dp, and an empty arc draws no dot ([COMP-150, COMP-154](../spec/components.md#16-progress-ring)) |
 
 `ComponentGallery.kt` has no counterpart: the [component gallery](../components.md) shows every
 component in every brand.
 
 ## Gaps
 
-- **The running screen's ring.** `Ring` in `RunningScreen.kt` draws its own `Canvas`: a `line`
-  track and an arc in the colour of the current interval's kind (`work`, `recovery` or
-  `neutral`), with a 51sp countdown inside. The library's `ProgressRing` draws a `chip` track and
-  an `accent` arc only ([Progress ring](../spec/components.md#16-progress-ring)), so the ring stays
-  the app's until `ProgressRing` can take an arc colour.
 - **The drag handle.** `screens/common/DragHandle.kt`, for reordering intervals, is the app's own.
 
 ## Migration order

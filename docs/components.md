@@ -238,7 +238,34 @@ A message with one action, after something undo can restore; it goes in `ListLay
 ### `ProgressRing`
 
 Progress as a ring with content in the middle, and optionally an outer ring for an ideal pace, with
-ticks. Announced as a percentage. [Spec](spec/components.md#16-progress-ring)
+ticks. Announced as a percentage. Its arc is `accent`, or `recovery` or `neutral` with `arcRole`
+(`ArcRole.Recovery`, `ArcRole.Neutral`), for an app that tells phases apart by colour, as Interval
+Trainer's running screen does. [Spec](spec/components.md#16-progress-ring)
+
+=== "interval"
+
+    ![interval progress ring arcs, dark](screenshots/components/progress-ring/interval-dark.png)
+    ![interval progress ring arcs, light](screenshots/components/progress-ring/interval-light.png)
+
+=== "water"
+
+    ![water progress ring arcs, dark](screenshots/components/progress-ring/water-dark.png)
+    ![water progress ring arcs, light](screenshots/components/progress-ring/water-light.png)
+
+=== "stretch"
+
+    ![stretch progress ring arcs, dark](screenshots/components/progress-ring/stretch-dark.png)
+    ![stretch progress ring arcs, light](screenshots/components/progress-ring/stretch-light.png)
+
+=== "chores"
+
+    ![chores progress ring arcs, dark](screenshots/components/progress-ring/chores-dark.png)
+    ![chores progress ring arcs, light](screenshots/components/progress-ring/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary progress ring arcs, dark](screenshots/components/progress-ring/vocabulary-dark.png)
+    ![vocabulary progress ring arcs, light](screenshots/components/progress-ring/vocabulary-light.png)
 
 ## Text
 
