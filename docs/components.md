@@ -144,6 +144,55 @@ password. [Spec](spec/components.md#17-text-field)
 Minutes and seconds on two scrolling drums that clamp at their ends; each drum is one adjustable
 control to a screen reader. [Spec](spec/components.md#10-duration-scroll-picker)
 
+## Checkbox and radio buttons
+
+Controls for choosing: any number of things, or one of several. Each sheet shows them enabled and
+disabled on `bg`, and beside them a dialog's panel, where they rest on `bg` as every input does.
+Checked or selected is an `accent` fill with an `onAccent` mark; unchecked or unselected is the
+resting fill inside a `dim` outline.
+
+=== "interval"
+
+    ![interval selection, dark](screenshots/components/selection/interval-dark.png)
+    ![interval selection, light](screenshots/components/selection/interval-light.png)
+
+=== "water"
+
+    ![water selection, dark](screenshots/components/selection/water-dark.png)
+    ![water selection, light](screenshots/components/selection/water-light.png)
+
+=== "stretch"
+
+    ![stretch selection, dark](screenshots/components/selection/stretch-dark.png)
+    ![stretch selection, light](screenshots/components/selection/stretch-light.png)
+
+=== "chores"
+
+    ![chores selection, dark](screenshots/components/selection/chores-dark.png)
+    ![chores selection, light](screenshots/components/selection/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary selection, dark](screenshots/components/selection/vocabulary-dark.png)
+    ![vocabulary selection, light](screenshots/components/selection/vocabulary-light.png)
+
+### `Checkbox`
+
+A checkbox on its own, named by its required `contentDescription`: the trailing content of a
+`StockListItem` whose headline and supporting text say what it checks.
+[Spec](spec/components.md#18-checkbox-and-radio-buttons)
+
+### `CheckboxRow`
+
+A checkbox and its label, the whole row one tap target and one checkbox to a screen reader — a
+setting (Every other week), a person in a filter. [Spec](spec/components.md#18-checkbox-and-radio-buttons)
+
+### `RadioGroup`
+
+One of several labelled options, or none, one to a row or in equal columns — a filter's state, a
+schedule type. For a few short options in a row, `ChoiceChips` is the other way to choose one.
+[Spec](spec/components.md#18-checkbox-and-radio-buttons)
+
 ## Screen structure
 
 A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the

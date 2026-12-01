@@ -71,7 +71,7 @@ inputs, buttons and dialog are in the [gallery](../components.md).
   and a coral recovery colour (decisions 10 and 31 in #1), until the app has a brand of its own.
   Changing it later changes `tokens/brand/vocabulary/` in coldfront-ui, not the app.
 - **Anything else the app turns out to need** that the [gallery](../components.md) lacks — a
-  checkbox, a card, a progress bar, bottom navigation — belongs in coldfront-ui first, as an issue
+  date picker, a card, a progress bar, bottom navigation — belongs in coldfront-ui first, as an issue
   there, rather than as a local component the app would later have to migrate off.
 
 ## Migration order

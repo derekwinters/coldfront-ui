@@ -26,7 +26,8 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 (`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `TextButton`, `StatusIconButton`,
 `TransportIconButton`, `FabIconButton`) and the inputs (`Toggle`,
 `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField`,
-`DurationScrollPicker`) and the screen structure (`ScreenHeader`,
+`DurationScrollPicker`) and the selection controls (`Checkbox`, `CheckboxRow`,
+`RadioGroup`) and the screen structure (`ScreenHeader`,
 `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
 screen layouts) and the feedback components (`AlertDialog`, the only overlay,
 `UndoBar` and `ProgressRing`), built on the shared control tokens

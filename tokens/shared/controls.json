@@ -55,6 +55,15 @@
       "diameter": { "$value": 220 },
       "outer-gap": { "$value": 4 },
       "tick-length": { "$value": 4 }
+    },
+    "checkbox": {
+      "$value": 18,
+      "$description": "Checkbox's and CheckboxRow's drawn box (COMP-170), inside the 48 touch target: Material 3's, which both source apps render."
+    },
+    "radio-button": {
+      "$description": "A RadioGroup option's drawn circle and the selected option's dot (COMP-175), inside the 48 touch target.",
+      "diameter": { "$value": 20 },
+      "dot": { "$value": 8 }
     }
   },
   "radius": {
@@ -65,7 +74,8 @@
     "chip": { "$value": 8, "$description": "A choice chip's corners." },
     "field": { "$value": 8, "$description": "The text fields' corners: the number field and the free-text field." },
     "dialog": { "$value": 28, "$description": "The alert dialog's panel's corners: Material 3's dialog shape." },
-    "undo-bar": { "$value": 8, "$description": "The undo bar's corners." }
+    "undo-bar": { "$value": 8, "$description": "The undo bar's corners." },
+    "checkbox": { "$value": 2, "$description": "The checkbox's corners (COMP-170)." }
   },
   "border": {
     "$type": "dimension",
@@ -81,6 +91,10 @@
       "width": { "$value": 12 },
       "outer-width": { "$value": 4 },
       "tick-width": { "$value": 2 }
+    },
+    "selection": {
+      "$description": "The unchecked checkbox's and unselected radio button's outline, drawn inside the edge, and the check's stroke (COMP-170, COMP-175).",
+      "width": { "$value": 2 }
     }
   },
   "opacity": {
