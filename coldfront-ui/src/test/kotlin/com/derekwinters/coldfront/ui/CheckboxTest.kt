@@ -170,7 +170,8 @@ class CheckboxTest {
         assertColorNear("fill", fill, on.pixelAt(17.dp, 31.dp, density))
         assertColorNear("check", disabled(colors.onAccent, fill), on.pixelAt(25.8.dp, 24.4.dp, density))
         val off = checkbox("Off").captureNode()
-        assertColorNear("outline", disabled(colors.dim, colors.bg), off.pixelAt(16.dp, 24.dp, density))
+        // The outline is drawn over the box's own fill, both at the disabled opacity.
+        assertColorNear("outline", disabled(colors.dim, disabled(colors.chip, colors.bg)), off.pixelAt(16.dp, 24.dp, density))
     }
 
     // COMP-022: 48dp to touch, and a tap beside the 18dp box counts.
@@ -188,14 +189,14 @@ class CheckboxTest {
     @Test
     fun aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed() {
         show {
-            Column(Modifier.width(300.dp)) {
+            Column(Modifier.width(240.dp)) {
                 CheckboxRow(checked = true, onCheckedChange = {}, label = "Every other week")
             }
         }
         val node = row("Every other week")
         node.assertTouchTargetAtLeast(48.dp)
         val bounds = node.getUnclippedBoundsInRoot()
-        assertEquals("width", 300f, (bounds.right - bounds.left).value, 0.5f)
+        assertEquals("width", 240f, (bounds.right - bounds.left).value, 0.5f)
         assertEquals("height", 48f, (bounds.bottom - bounds.top).value, 0.5f)
         val image = node.captureNode()
         assertColorNear("box", colors.accent, image.pixelAt(17.dp, 31.dp, density))
@@ -214,12 +215,12 @@ class CheckboxTest {
     fun aTapOnACheckboxRowsLabelReportsTheOppositeOfChecked() {
         val reports = mutableListOf<Boolean>()
         show {
-            Column(Modifier.width(300.dp)) {
+            Column(Modifier.width(240.dp)) {
                 CheckboxRow(checked = false, onCheckedChange = { reports += it }, label = "Alex")
                 CheckboxRow(checked = true, onCheckedChange = { reports += it }, label = "Sam")
             }
         }
-        row("Alex").performTouchInput { click(Offset(250.dp.toPx(), 24.dp.toPx())) }
+        row("Alex").performTouchInput { click(Offset(200.dp.toPx(), 24.dp.toPx())) }
         composeRule.onNodeWithText("Sam", useUnmergedTree = true).performClick()
         assertEquals(listOf(true, false), reports)
     }
@@ -245,7 +246,7 @@ class CheckboxTest {
         assertEquals(0, reports)
         row("Require sign-in").assertIsNotEnabled()
         val image = row("Require sign-in").captureNode()
-        assertColorNear("outline", disabled(colors.dim, colors.bg), image.pixelAt(16.dp, 24.dp, density))
+        assertColorNear("outline", disabled(colors.dim, disabled(colors.chip, colors.bg)), image.pixelAt(16.dp, 24.dp, density))
         assertColorNear("fill", disabled(colors.chip, colors.bg), image.pixelAt(20.dp, 20.dp, density))
         assertEquals(colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("Require sign-in").color)
     }

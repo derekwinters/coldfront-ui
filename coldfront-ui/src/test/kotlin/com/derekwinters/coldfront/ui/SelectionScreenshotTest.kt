@@ -80,7 +80,7 @@ private fun SelectionSheet(title: String, modifier: Modifier = Modifier) {
     ) {
         AppText(title, role = TextRole.Title)
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.lg)) {
-            Column(Modifier.width(340.dp), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Column(Modifier.width(380.dp), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 for (enabled in listOf(true, false)) {
                     AppText(if (enabled) "ENABLED" else "DISABLED", role = TextRole.Section)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,7 +109,7 @@ private fun SelectionSheet(title: String, modifier: Modifier = Modifier) {
                 confirmText = "Apply",
                 onConfirm = {},
                 onCancel = {},
-                modifier = Modifier.width(340.dp),
+                modifier = Modifier.width(320.dp),
                 // Every input in it rests on bg, not on the panel's chip (COMP-136).
                 content = {
                     Column {

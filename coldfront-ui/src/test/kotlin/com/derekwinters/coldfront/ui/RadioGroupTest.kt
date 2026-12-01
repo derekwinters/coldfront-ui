@@ -38,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * `RadioGroup` (docs/spec/components.md, COMP-175 to COMP-177, and COMP-022 to COMP-024), inside a
- * theme of [TestColors]. Each option's 20dp circle sits centred in a 48dp square at its start: it
+ * theme of [TestColors], 240dp wide. Each option's 20dp circle sits centred in a 48dp square at its start: it
  * spans x and y 14 to 34, its 2dp outline 14 to 16, and the selected option's 8dp dot 20 to 28.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -73,7 +73,7 @@ class RadioGroupTest {
             options = states,
             selectedIndex = selectedIndex,
             onSelect = onSelect,
-            modifier = Modifier.width(300.dp).testTag("group"),
+            modifier = Modifier.width(240.dp).testTag("group"),
             columns = columns,
             enabled = enabled,
         )
@@ -102,7 +102,7 @@ class RadioGroupTest {
         showStates(selectedIndex = 1)
         val image = option("All").captureNode()
         assertColorNear("outline, start", colors.dim, image.pixelAt(15.dp, 24.dp, density))
-        assertColorNear("outline, end", colors.dim, image.pixelAt(33.dp, 24.dp, density))
+        assertColorNear("outline, end", colors.dim, image.pixelAt(32.dp, 24.dp, density))
         assertColorNear("fill", colors.chip, image.pixelAt(19.dp, 24.dp, density))
         assertColorNear("no dot", colors.chip, image.pixelAt(24.dp, 24.dp, density))
     }
@@ -115,9 +115,9 @@ class RadioGroupTest {
         val origin = composeRule.onNodeWithTag("group").getUnclippedBoundsInRoot()
         for ((index, text) in states.withIndex()) {
             val rect = option(text).getUnclippedBoundsInRoot()
-            assertEquals("$text width", 150f, (rect.right - rect.left).value, 0.5f)
+            assertEquals("$text width", 120f, (rect.right - rect.left).value, 0.5f)
             assertEquals("$text height", 48f, (rect.bottom - rect.top).value, 0.5f)
-            assertEquals("$text left", if (index % 2 == 0) 0f else 150f, (rect.left - origin.left).value, 0.5f)
+            assertEquals("$text left", if (index % 2 == 0) 0f else 120f, (rect.left - origin.left).value, 0.5f)
             assertEquals("$text top", (index / 2) * 48f, (rect.top - origin.top).value, 0.5f)
             val label = composeRule.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
             assertEquals("$text label start", 48f, (label.left - rect.left).value, 0.5f)
@@ -139,7 +139,7 @@ class RadioGroupTest {
         for (text in states) {
             option(text).assertTouchTargetAtLeast(48.dp)
             val rect = option(text).getUnclippedBoundsInRoot()
-            assertEquals("$text width", 300f, (rect.right - rect.left).value, 0.5f)
+            assertEquals("$text width", 240f, (rect.right - rect.left).value, 0.5f)
         }
     }
 
@@ -150,7 +150,7 @@ class RadioGroupTest {
         val taps = mutableListOf<Int>()
         showStates(selectedIndex = 0, onSelect = { taps += it })
         composeRule.onNodeWithText("Complete", useUnmergedTree = true).performClick()
-        option("Overdue").performTouchInput { click(Offset(280.dp.toPx(), 24.dp.toPx())) }
+        option("Overdue").performTouchInput { click(Offset(220.dp.toPx(), 24.dp.toPx())) }
         assertEquals(listOf(2, 3), taps)
         option("All").assertIsSelected()
         option("Complete").assertIsNotSelected()
@@ -192,7 +192,8 @@ class RadioGroupTest {
         assertColorNear("selected circle", fill, selected.pixelAt(16.5.dp, 24.dp, density))
         assertColorNear("dot", disabled(colors.onAccent, fill), selected.pixelAt(24.dp, 24.dp, density))
         val unselected = option("Due").captureNode()
-        assertColorNear("outline", disabled(colors.dim, colors.bg), unselected.pixelAt(15.dp, 24.dp, density))
+        // The outline is drawn over the circle's own fill, both at the disabled opacity.
+        assertColorNear("outline", disabled(colors.dim, disabled(colors.chip, colors.bg)), unselected.pixelAt(15.dp, 24.dp, density))
         assertColorNear("fill", disabled(colors.chip, colors.bg), unselected.pixelAt(19.dp, 24.dp, density))
         assertEquals(colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("Due").color)
     }
