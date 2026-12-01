@@ -92,11 +92,15 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    // The public API exposes Compose types (Dp, CompositionLocal), so Compose is `api`. The BOM is
-    // `api` too, so an app resolves at least the Compose this library was built against.
+    // The public API exposes Compose types (Dp, Color, CompositionLocal), so Compose is `api`. The
+    // BOM is `api` too, so an app resolves at least the Compose this library was built against.
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui.unit)
+    api(libs.androidx.compose.ui.graphics)
+
+    // isSystemInDarkTheme(), for ColdfrontTheme's default mode. No foundation type is public.
+    implementation(libs.androidx.compose.foundation)
 
     // Decision 9 in #1: Material 3 is an implementation detail, never `api` (docs/spec/build.md).
     implementation(libs.androidx.compose.material3)

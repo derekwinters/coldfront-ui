@@ -5,6 +5,7 @@ import { basename, dirname, join } from "node:path";
 import StyleDictionary from "style-dictionary";
 import { sharedFormats } from "./shared.js";
 import { choresFormats, themesJson } from "./chores.js";
+import { buildBrands } from "./brands.js";
 
 const dirOf = (file) => `${dirname(file)}/`;
 
@@ -63,10 +64,11 @@ async function buildChores(root, outDir) {
 }
 
 /**
- * Builds every output from the sources under `root`: the web package into `outDir` and the
- * shared Kotlin constants into `kotlinFile`.
+ * Builds every output from the sources under `root`: the web package into `outDir`, the shared
+ * Kotlin constants into `kotlinFile` and the brand colour sets into `brandKotlinFile`.
  */
-export async function build({ root, outDir, kotlinFile }) {
+export async function build({ root, outDir, kotlinFile, brandKotlinFile }) {
   await buildShared(root, outDir, kotlinFile);
   await buildChores(root, outDir);
+  await buildBrands(root, outDir, brandKotlinFile);
 }

@@ -7,8 +7,8 @@ ESM module, and the chores palettes as JSON).
 
 Section 1 is the spacing scale as the Android library exposes it: each token family is a Kotlin
 type in `com.derekwinters.coldfront.ui`, read from composition through a `CompositionLocal`.
-Sections 2 to 6 are the token source and its build. Colour roles with their per-app values, and
-typography, follow (#5, #6).
+Sections 2 to 6 are the token source and its build. The colour roles' per-app values, their outputs
+and `ColdfrontTheme` are [Colour](color.md); typography follows (#6).
 
 ---
 
@@ -43,8 +43,8 @@ Interval Trainer each carry (their `DS-040`).
 
 ![The spacing scale specimen: six bars, xs 4dp to xxl 24dp](../screenshots/tokens/spacing-scale.png)
 
-`ColdfrontTheme` (#5) will provide the scale alongside the colour roles, so an app sets it once at
-its root. The six default steps are not written in `Spacing.kt`: they are the shared `spacing`
+`ColdfrontTheme` provides the scale alongside the colour roles (COLOR-050), so an app sets it once
+at its root. The six default steps are not written in `Spacing.kt`: they are the shared `spacing`
 tokens (TOK-031), read from the generated Kotlin (TOK-050).
 
 ---
@@ -76,12 +76,13 @@ tokens (TOK-031), read from the generated Kotlin (TOK-050).
   `spacing.lg` 16, `spacing.xl` 20 and `spacing.xxl` 24, each of `$type` `dimension` (dp on
   Android, px on the web): the scale of TOK-001, which the Compose library uses.
 - **TOK-032** The shared colour-role vocabulary, `tokens/shared/color-roles.json`, names exactly
-  the roles of decision 7 in #1: `bg`, `fg`, `dim`, `line`, `chip`, `accent`, `recovery`,
-  `neutral`, `destructive`, `ideal`, `success`, `warning` and `points`, each with a
-  `$description` and no `$value`. Values belong to brands (§6), so the shared tier names the
+  the roles of decision 7 in #1 plus `on-accent` (COLOR-002): `bg`, `fg`, `dim`, `line`, `chip`,
+  `accent`, `on-accent`, `recovery`, `neutral`, `destructive`, `ideal`, `success`, `warning` and
+  `points`, each with a `$description` and no `$value`. Values belong to brands (§6), so the shared tier names the
   roles and defines none of them, and the build emits nothing for them.
 - **TOK-033** Every `{alias}` in a token set resolves to a token of the same set (the shared
-  tier, or one brand's folder).
+  tier, chores' design-tokens tree, or one brand's colour set for one mode together with its
+  brand's design-tokens tree).
 
 ## 3. The web output
 
@@ -94,9 +95,9 @@ subpath.
   `--spacing-xxl: 24px`.
 - **TOK-041** `dist/web/tokens.js` is an ES module exporting each shared top-level group as a
   named export of plain values (`spacing.xs === 4`), and all of them as the default export.
-- **TOK-042** The package exports `.` (`dist/web/tokens.js`), `./tokens.css`, and per brand
-  `./<brand>` (its `tokens.js`), `./<brand>/tokens.css` and, for chores, `./chores/themes.json`;
-  it ships only `dist/`.
+- **TOK-042** The package exports `.` (`dist/web/tokens.js`), `./tokens.css`, per brand
+  `./<brand>/colors` and `./<brand>/colors.css` (COLOR-022), and for chores also `./chores` (its
+  `tokens.js`), `./chores/tokens.css` and `./chores/themes.json`; it ships only `dist/`.
 
 ## 4. The Kotlin output
 
@@ -154,19 +155,17 @@ the `chores` brand preset and `ColdfrontTheme` (#5), not a second set of public 
 chores value, Android ones included (`elevation.N.android`, `font.family.*.android`), is still in
 `dist/web/chores/tokens.js`, which TOK-061 holds to design-tokens.
 
-## 6. Adding a brand (for #5)
+## 6. Brand colour sets
 
-The per-app colour presets arrive in #5. They fit this tree without moving anything:
+Each brand's colour roles, for dark and light, are `tokens/brand/<brand>/dark.json` and
+`light.json`, built on their own into `dist/web/<brand>/colors.{css,js}` and into
+`GeneratedBrandColors.kt`, from which the presets are made. Their contract (COLOR-010 …
+COLOR-023), every brand's values and `ColdfrontTheme` are on [Colour](color.md).
 
-- A brand adds `tokens/brand/<brand>/dark.json` and `light.json`, each defining `color.<role>`
-  with a `$value` for every role TOK-032 names (an alias into the shared tier, or a raw colour).
-  The chores sets of §5 live in subfolders (`design-tokens/`, `themes/`), so `chores` gains its
-  role sets beside them without disturbing its legacy output.
-- The build builds each brand on its own, with `tokens/shared/` included for aliases but not
-  re-emitted, and writes its web files under `dist/web/<brand>/` (the `./<brand>` subpaths of
-  TOK-042) and its Kotlin constants into `GeneratedTokens.kt`, from which the hand-written
-  presets of #5 are built.
-- A test then holds every brand's light and dark set to exactly the TOK-032 vocabulary.
+To add a brand: add its folder with `dark.json` and `light.json` defining `color.<role>` for every
+TOK-032 role, add its two `./<brand>/colors` exports to `package.json`, run `npm run build`, add an
+entry to `ColdfrontBrand`, and list its values on the colour page. A set may alias the brand's own
+`design-tokens/` tree (as chores' sets do); the shared tier holds no colour values to alias.
 
 ## 7. Package, release and CI
 
