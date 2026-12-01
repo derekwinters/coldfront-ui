@@ -1,0 +1,54 @@
+name: tokens
+
+# The token build gate (docs/spec/tokens.md §7, TOK-072): the Vitest suite, which is the token
+# specification, at 100% coverage of the build code (TOK-073); the build itself; and a check that
+# the Kotlin constants committed in the Android library are what the sources generate (TOK-051).
+#
+# It runs on every pull request rather than on a paths filter, so it can be made a required
+# check: a required check a filter skips stays pending forever.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tokens:
+    name: test and build the tokens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Run the tests with coverage
+        run: npm test
+
+      - name: Build the tokens
+        run: npm run build
+
+      # TOK-051: the build rewrites GeneratedTokens.kt in place. A change here means the committed
+      # file is stale: run `npm run build` and commit the result.
+      - name: Require the generated Kotlin to be current
+        run: |
+          git status --porcelain -- coldfront-ui/
+          git diff --exit-code -- coldfront-ui/
+          test -z "$(git status --porcelain -- coldfront-ui/)"
+
+      - name: Upload the coverage report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tokens-coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
