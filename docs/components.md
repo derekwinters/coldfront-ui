@@ -238,7 +238,8 @@ A message with one action, after something undo can restore; it goes in `ListLay
 ### `ProgressRing`
 
 Progress as a ring with content in the middle, and optionally an outer ring for an ideal pace, with
-ticks. Announced as a percentage. Its arc is `accent`, or `recovery` or `neutral` with `arcRole`
+ticks. It is 220dp across unless it is given another size, which it draws to fit with the same
+stroke. Announced as a percentage. Its arc is `accent`, or `recovery` or `neutral` with `arcRole`
 (`ArcRole.Recovery`, `ArcRole.Neutral`), for an app that tells phases apart by colour, as Interval
 Trainer's running screen does. [Spec](spec/components.md#16-progress-ring)
 
@@ -246,6 +247,8 @@ Trainer's running screen does. [Spec](spec/components.md#16-progress-ring)
 
     ![interval progress ring arcs, dark](screenshots/components/progress-ring/interval-dark.png)
     ![interval progress ring arcs, light](screenshots/components/progress-ring/interval-light.png)
+    ![interval progress ring arcs at 176dp, dark](screenshots/components/progress-ring/interval-176-dark.png)
+    ![interval progress ring arcs at 176dp, light](screenshots/components/progress-ring/interval-176-light.png)
 
 === "water"
 

@@ -300,7 +300,8 @@ the inputs (§6 to §10) included, each of which states its own click and access
   one for each `ArcRole` (`Accent`, `Recovery`, `Neutral`, COMP-154), each with a countdown and the
   phase it stands for in the middle, as Interval Trainer's running screen shows them — rendered
   inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
-  request.
+  request. For `interval`, in both modes, the same sheet is also shot with each ring at 176dp,
+  Interval Trainer's running-screen size (COMP-156).
 
 | | Dark | Light |
 | --- | --- | --- |
@@ -309,6 +310,7 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | stretch | ![stretch progress ring arcs, dark](../screenshots/components/progress-ring/stretch-dark.png) | ![stretch progress ring arcs, light](../screenshots/components/progress-ring/stretch-light.png) |
 | chores | ![chores progress ring arcs, dark](../screenshots/components/progress-ring/chores-dark.png) | ![chores progress ring arcs, light](../screenshots/components/progress-ring/chores-light.png) |
 | vocabulary | ![vocabulary progress ring arcs, dark](../screenshots/components/progress-ring/vocabulary-dark.png) | ![vocabulary progress ring arcs, light](../screenshots/components/progress-ring/vocabulary-light.png) |
+| interval at 176dp | ![interval progress ring arcs at 176dp, dark](../screenshots/components/progress-ring/interval-176-dark.png) | ![interval progress ring arcs at 176dp, light](../screenshots/components/progress-ring/interval-176-light.png) |
 
 ## 6. Toggle
 
@@ -641,14 +643,16 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
   `arcRole` (COMP-154; `accent` by default) from 12 o'clock with round caps, `fraction` of the circle
   after clamping it to 0 to 1. A fraction of 0 or below draws the track only (a round cap on an
   empty arc would draw a dot); 1 or above, the whole circle. `content` (a `BoxScope` receiver) is
-  centred inside. Without `outerFraction` the component is exactly the ring, 220dp square.
+  centred inside. Without `outerFraction` the component is exactly the ring, 220dp square at its
+  default size (a caller's size: COMP-156).
 - **COMP-151** With `outerFraction`, an outer ring shares the centre: a `line` track of stroke
   `border.progress-ring.outer-width`, `size.progress-ring.outer-gap` outside the ring's outer
   edge, and over it a clockwise `ideal` arc from 12 o'clock with round caps, `outerFraction` of the
   circle clamped to 0 to 1 (0 draws the track only). Each of `outerTicks`, a fraction of the circle
   clockwise from 12 o'clock, is a radial `dim` mark `border.progress-ring.tick-width` wide, from the
-  outer ring's outer edge outwards `size.progress-ring.tick-length`. The ring keeps its size; the
-  component grows by the gap, the outer stroke and the tick on each side, to 244dp square.
+  outer ring's outer edge outwards `size.progress-ring.tick-length`. At the default size the ring
+  keeps its 220dp and the component grows by the gap, the outer stroke and the tick on each side,
+  to 244dp square.
 - **COMP-152** `outerTicks` without an `outerFraction`, or a `fraction` or `outerFraction` that is
   not a number (NaN), fails with an `IllegalArgumentException`.
 - **COMP-153** The component is one node with progress range information: the clamped `fraction`
@@ -669,10 +673,28 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
   | interval light | `Recovery` | 2.98:1 | the derived `#A88400`, chosen for 3:1 on `bg` (3.37:1) |
   | water light | `Recovery` | 2.98:1 | the same derived `#A88400` |
 
+- **COMP-156** The sizes of COMP-150 and COMP-151 are the component's default, which a caller's
+  `Modifier.size`, or a parent's smaller bounds, replaces. The ring draws to fit the size the
+  component is laid out at, centred: its outer edge (with an outer ring, the ticks' outer ends)
+  meets the smaller side of the bounds, so a 176dp component draws a ring 176dp across, and a
+  300 × 176dp one a 176dp ring in the middle. Only the diameter follows the size: the ring's
+  stroke, the outer ring's gap and stroke, and the tick's length and width keep their token
+  widths at every size.
+
+  **Invariant:** nothing the ring draws falls outside the bounds it is laid out at, and no width
+  but the diameter is derived from them.
+
 Simple Water ignored ticks given without an outer ring, and a NaN fraction (a goal of 0 divided
 into 0) reached the semantics, which throw on one, from inside the drawing; both now fail at once
 with a message. The ring was 220dp because that was Simple Water's home screen; a caller that needs
-another size passes its own `Modifier.size`, and the strokes keep their widths.
+another size passes its own `Modifier.size` (COMP-156). Before COMP-156 the ring drew at 220dp
+whatever it was given, so a smaller size clipped the box and the ring spilled out of it.
+
+The strokes keep their widths rather than scale with the diameter. Interval Trainer's ring is 176dp
+with an 11dp stroke: scaled by 176/220 the 12dp stroke would be 9.6dp and the 4dp outer ring and
+ticks 3.2dp, further from what the app drew than the fixed 12dp, and a ring's stroke, like every
+other stroke in the library (`tokens/shared/controls.json`), is a weight the apps share, not a
+proportion of one screen's layout.
 
 Interval Trainer's running screen draws its own ring (`Ring` in `RunningScreen.kt`): a depleting
 arc of the time left in the current interval, in the colour of the interval's kind — its `work`
@@ -814,7 +836,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
 | COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |
 | COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/feedback/<brand>-<mode>.png`) |
-| COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress-ring/<brand>-<mode>.png`) |
+| COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress-ring/<brand>-<mode>.png`, and `interval-176-<mode>.png`) |
 | COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
 | COMP-131 | `AlertDialogTest.kt::aSentenceBodyIsBodyDim`, `::contentReplacesTheSentence`, `::tallContentLeavesTheActionsInThePanel`, `::neitherTextNorContentFails`, `::bothTextAndContentFail` |
 | COMP-132 | `AlertDialogTest.kt::cancelIsBeforeTheAffirmativeAtTheEndEdge`, `::theOrderMirrorsRightToLeft`, `::theAffirmativeIsAPrimaryButton`, `::aDestructiveAffirmativeIsADestructiveButton`, `::cancelIsDimBodyStrongOnThePanel`, `::withoutCancelTextTheAffirmativeIsAlone`, `::aDisabledAffirmativeIgnoresTapsAndIsDimmed` |
@@ -832,6 +854,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-153 | `ProgressRingTest.kt::theRingReportsItsClampedFractionAsProgress`, `::aFractionInsideTheRangeIsReportedAsItIs`, `::theContentKeepsItsOwnNodes` |
 | COMP-154 | `ProgressRingTest.kt::aRecoveryArcIsRecoveryOnTheChipTrack`, `::aNeutralArcIsNeutralOnTheChipTrack`, `::anAccentArcIsTheDefault`, `::theArcRoleLeavesTheOuterRingIdealOnLine`, `::eachArcRoleNamesItsColourRole`; the COMP-044 screenshots |
 | COMP-155 | `FeedbackContrastTest.kt::aRingArcReachesThreeOnItsTrackOutsideTheKnownGaps`, `::theKnownRingGapsAreStillBelowThree` |
+| COMP-156 | `ProgressRingTest.kt::aSmallerSizeDrawsTheRingInsideIt`, `::aParentsSmallerBoundsDrawTheRingInsideThem`, `::aSmallerSizeKeepsTheOuterRingAndTicksInsideIt`, `::aLargerSizeGrowsTheRingAndKeepsItsStroke`, `::aWideSizeFitsTheRingToItsHeight`; the COMP-044 176dp screenshots |
 | COMP-160 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `::theValueIsBodyFgFromTheStartEdge`, `::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; the `accent` cursor is checked by eye, as COMP-080's is |
 | COMP-161 | `TextFieldTest.kt::thePlaceholderShowsOnlyWhileTheValueIsEmpty`, `::aDisabledPlaceholderIsDimmed`; its contrast, `dim` on `chip` and on `bg`: `FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::anInputInTheDialogKeepsItsInkContrastOnBg` |
 | COMP-162 | `TextFieldTest.kt::typedTextIsReportedAsItIs`, `::aChangeTheCallerIgnoresChangesNothingAndShowingItReportsNothing`, `::selectingOrReplacingWithTheSameTextReportsNothing` |

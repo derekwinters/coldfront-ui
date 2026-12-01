@@ -34,7 +34,10 @@ import kotlin.math.sin
  * `ProgressRing` (docs/spec/components.md, COMP-150 to COMP-153), inside a theme of [TestColors]
  * (COMP-024). The geometry is read from pixels probed at an angle (clockwise from 12 o'clock) and
  * a distance from the centre: the ring's stroke runs from 98 to 110dp out, its centre line at 104;
- * the outer ring's from 114 to 118, its centre line at 116; a tick from 118 to 122.
+ * the outer ring's from 114 to 118, its centre line at 116; a tick from 118 to 122. Laid out at
+ * Interval Trainer's 176dp (COMP-156), the ring's stroke runs from 76 to 88dp out, its centre line
+ * at 82; with an outer ring, the ring's from 64 to 76, the outer ring's from 80 to 84 and a tick
+ * from 84 to 88.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -52,15 +55,20 @@ class ProgressRingTest {
         outerFraction: Float? = null,
         outerTicks: List<Float> = emptyList(),
         arcRole: ArcRole? = null,
+        size: Modifier = Modifier,
+        parent: Modifier = Modifier,
         content: @Composable () -> Unit = {},
     ) {
         composeRule.setContent {
             ColdfrontTheme(colors = colors) {
                 Box(Modifier.background(colors.bg).padding(16.dp)) {
-                    if (arcRole == null) {
-                        ProgressRing(fraction, Modifier.testTag(RING), outerFraction, outerTicks) { content() }
-                    } else {
-                        ProgressRing(fraction, Modifier.testTag(RING), outerFraction, outerTicks, arcRole) { content() }
+                    Box(parent) {
+                        val modifier = Modifier.testTag(RING).then(size)
+                        if (arcRole == null) {
+                            ProgressRing(fraction, modifier, outerFraction, outerTicks) { content() }
+                        } else {
+                            ProgressRing(fraction, modifier, outerFraction, outerTicks, arcRole) { content() }
+                        }
                     }
                 }
             }
@@ -71,9 +79,10 @@ class ProgressRingTest {
 
     /** The pixel [degrees] clockwise from 12 o'clock and [radius] dp from the centre of [image]. */
     private fun ImageBitmap.at(degrees: Double, radius: Double): Color {
-        val centre = width / 2.0 / density
         val angle = degrees * PI / 180
-        return pixelAt((centre + radius * sin(angle)).dp, (centre - radius * cos(angle)).dp, density)
+        val x = width / 2.0 / density + radius * sin(angle)
+        val y = height / 2.0 / density - radius * cos(angle)
+        return pixelAt(x.dp, y.dp, density)
     }
 
     private fun assertAt(image: ImageBitmap, degrees: Double, radius: Double, expected: Color, what: String) =
@@ -270,6 +279,69 @@ class ProgressRingTest {
         assertEquals(colors.accent, ArcRole.Accent.color(colors))
         assertEquals(colors.recovery, ArcRole.Recovery.color(colors))
         assertEquals(colors.neutral, ArcRole.Neutral.color(colors))
+    }
+
+    // COMP-156: at Interval Trainer's 176dp the ring's outer edge meets the bounds (88dp out) and
+    // the stroke keeps its 12dp, from 76 to 88.
+    @Test
+    fun aSmallerSizeDrawsTheRingInsideIt() {
+        show(1f, size = Modifier.size(176.dp))
+        composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(176.dp).assertHeightIsEqualTo(176.dp)
+        val image = ring()
+        for (degrees in listOf(0.0, 90.0, 180.0, 270.0)) {
+            assertAt(image, degrees, 87.0, colors.accent, "outer part of the stroke")
+            assertAt(image, degrees, 77.0, colors.accent, "inner part of the stroke")
+        }
+        assertAt(image, 45.0, 82.0, colors.accent, "the stroke's centre line")
+        assertAt(image, 45.0, 73.0, colors.bg, "inside the ring")
+    }
+
+    // COMP-156: a parent's smaller bounds size the ring as the caller's own size does.
+    @Test
+    fun aParentsSmallerBoundsDrawTheRingInsideThem() {
+        show(1f, parent = Modifier.size(176.dp))
+        composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(176.dp).assertHeightIsEqualTo(176.dp)
+        val image = ring()
+        assertAt(image, 90.0, 87.0, colors.accent, "outer part of the stroke")
+        assertAt(image, 90.0, 77.0, colors.accent, "inner part of the stroke")
+        assertAt(image, 90.0, 73.0, colors.bg, "inside the ring")
+    }
+
+    // COMP-156: with an outer ring the ticks' outer ends meet the bounds; the gap, the outer stroke
+    // and the tick keep their widths and the ring shrinks inside them, to 76dp out.
+    @Test
+    fun aSmallerSizeKeepsTheOuterRingAndTicksInsideIt() {
+        show(1f, outerFraction = 0f, outerTicks = listOf(0.25f, 0.75f), size = Modifier.size(176.dp))
+        val image = ring()
+        assertAt(image, 90.0, 86.5, colors.dim, "tick")
+        assertAt(image, 270.0, 86.5, colors.dim, "tick")
+        assertAt(image, 45.0, 82.0, colors.line, "outer ring")
+        assertAt(image, 45.0, 78.0, colors.bg, "gap")
+        assertAt(image, 45.0, 74.0, colors.accent, "ring's outer part")
+        assertAt(image, 45.0, 66.0, colors.accent, "ring's inner part")
+        assertAt(image, 45.0, 61.0, colors.bg, "inside the ring")
+    }
+
+    // COMP-156: a larger size grows the ring, still 12dp wide: 150dp out, the stroke from 138.
+    @Test
+    fun aLargerSizeGrowsTheRingAndKeepsItsStroke() {
+        show(1f, size = Modifier.size(300.dp))
+        composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(300.dp)
+        val image = ring()
+        assertAt(image, 45.0, 148.0, colors.accent, "outer part of the stroke")
+        assertAt(image, 45.0, 140.0, colors.accent, "inner part of the stroke")
+        assertAt(image, 45.0, 135.0, colors.bg, "inside the ring")
+    }
+
+    // COMP-156: a size that is not square fits the ring to its smaller side, centred.
+    @Test
+    fun aWideSizeFitsTheRingToItsHeight() {
+        show(1f, size = Modifier.size(width = 300.dp, height = 176.dp))
+        composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(300.dp).assertHeightIsEqualTo(176.dp)
+        val image = ring()
+        for (degrees in listOf(0.0, 90.0, 180.0, 270.0)) assertAt(image, degrees, 82.0, colors.accent, "ring")
+        assertAt(image, 90.0, 92.0, colors.bg, "beside the ring")
+        assertAt(image, 0.0, 0.0, colors.bg, "the centre")
     }
 
     private companion object {
