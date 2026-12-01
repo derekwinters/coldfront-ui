@@ -52,6 +52,14 @@ nav:
   - Getting started: getting-started.md
   - Theming: theming.md
   - Components: components.md
+  - Adoption:
+      - Overview: adoption/index.md
+      - Simple Water: adoption/simple-water.md
+      - Interval Trainer: adoption/interval-trainer.md
+      - Simple Stretch: adoption/simple-stretch.md
+      - chores-web-android: adoption/chores-web-android.md
+      - chores-web-frontend: adoption/chores-web-frontend.md
+      - Vocabulary: adoption/vocabulary.md
   - Specification:
       - Overview: spec/README.md
       - Repository: spec/repository.md

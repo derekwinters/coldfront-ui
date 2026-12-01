@@ -3,8 +3,8 @@
 The MkDocs site under `docs/`, built with the Material theme and published to GitHub Pages
 (decision 14 in #1). It is where an app's developer starts: what the library is, how to install a
 release, how to theme an app, what every component looks like in every brand, and why things are
-the way they are. The specification pages are part of it; the other pages explain and link to
-them rather than restating them.
+the way they are, and, for each app that adopts it, what to change. The specification pages are
+part of it; the other pages explain and link to them rather than restating them.
 
 ---
 
@@ -21,8 +21,15 @@ them rather than restating them.
 > same way it writes `package.json`, so the page is never edited by hand for a release.
 
 > **Invariant — the site restates no requirement.** The overview, getting-started, theming,
-> gallery and decisions pages explain and link; a behaviour is specified once, on its
+> gallery, adoption and decisions pages explain and link; a behaviour is specified once, on its
 > specification page, and the decisions of record stay in issue #1.
+
+> **Invariant — an adoption guide describes the app as its code is, and the library as it is.**
+> Every file, function and dependency a guide names is one found in that app's repository, and
+> every library API it names exists. What the app uses that the library does not provide is listed
+> as a gap, never written as though the library had it; where the code did not settle a question,
+> the guide says so rather than guessing. A guide carries no version: installing is Getting
+> started's, so a release never has to rewrite a guide.
 
 ## 1. Build and publication
 
@@ -36,9 +43,9 @@ them rather than restating them.
 ## 2. The pages
 
 - **SITE-010** The nav is, in this order: Home (`index.md`), Getting started
-  (`getting-started.md`), Theming (`theming.md`), Components (`components.md`), the Specification
-  section (`spec/README.md` first, then every specification page), and Decisions
-  (`decisions.md`).
+  (`getting-started.md`), Theming (`theming.md`), Components (`components.md`), the Adoption
+  section (SITE-040), the Specification section (`spec/README.md` first, then every specification
+  page), and Decisions (`decisions.md`).
 - **SITE-011** Every specification page under `docs/spec/` is in the Specification section of the
   nav.
 - **SITE-012** The decisions page links to issue #1, the decisions of record.
@@ -63,6 +70,23 @@ them rather than restating them.
   sheet, in every brand and mode recorded.
 - **SITE-032** Every image under `docs/screenshots/` is shown on at least one page of the site.
 
+## 5. Adoption guides
+
+One page per app that consumes the library, under `docs/adoption/`: which brand it uses, which of
+its own files and functions each part of the library replaces, what it uses that the library does
+not provide yet, and an order to migrate in.
+
+- **SITE-040** The Adoption section of the nav holds `adoption/index.md` first, then every other
+  page under `docs/adoption/`, and the overview links to every guide.
+- **SITE-041** Each guide (every page under `docs/adoption/` but `index.md`) names its brand on a
+  line starting `**Brand:**`, as one `` `<brand>` `` that has a folder under `tokens/brand/` and an
+  entry of `ColdfrontBrand`. Every `ColdfrontBrand.<Name>` a guide mentions is an entry of
+  `ColdfrontBrand`, and every entry is the brand of at least one guide.
+- **SITE-042** Each guide links to Getting started (`../getting-started.md`) and holds no version of
+  the library: no `com.derekwinters.coldfront:coldfront-ui:<version>` coordinate and no release
+  tarball URL.
+- **SITE-043** Each guide has a `## Gaps` section and a `## Migration order` section.
+
 ---
 
 ## Traceability
@@ -79,3 +103,7 @@ them rather than restating them.
 | SITE-030 | `.github/scripts/tests/test_docs_site.py::TestTheGallery` |
 | SITE-031 | `.github/scripts/tests/test_docs_site.py::TestTheGallery` |
 | SITE-032 | `.github/scripts/tests/test_docs_site.py::TestEveryScreenshotIsShown` |
+| SITE-040 | `.github/scripts/tests/test_docs_site.py::TestTheAdoptionGuides` |
+| SITE-041 | `.github/scripts/tests/test_docs_site.py::TestTheAdoptionGuides` |
+| SITE-042 | `.github/scripts/tests/test_docs_site.py::TestTheAdoptionGuides` |
+| SITE-043 | `.github/scripts/tests/test_docs_site.py::TestTheAdoptionGuides` |

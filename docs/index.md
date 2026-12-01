@@ -20,6 +20,8 @@ publishes both ([Publishing](spec/publishing.md)).
   colours, type and spacing.
 - **[Components](components.md)** — every component, what it is for, and how it looks in every
   brand, dark and light.
+- **[Adoption guides](adoption/index.md)** — one per app: its brand, which of its own files each
+  part of the library replaces, what is still missing, and an order to migrate in.
 - **[Specification](spec/README.md)** — the exact behaviour, one page per area, every requirement
   with an ID and the test that holds it.
 - **[Decisions](decisions.md)** — where the design decisions of record are kept, and why.

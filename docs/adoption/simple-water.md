@@ -1,0 +1,114 @@
+# Simple Water
+
+**Brand:** `water`
+
+Simple Water already builds its screens from a design system of its own, the `:designsystem`
+module (`com.derekwinters.water.designsystem`), which is one of the two modules coldfront-ui was
+merged from. Adopting the library is mostly a change of imports and of a few parameters, then
+deleting the module. The app is dark-only today.
+
+## Add the dependency
+
+Follow [Getting started](../getting-started.md#android-gradle): the GitHub Packages repository goes
+in `settings.gradle.kts` beside `google()` and `mavenCentral()` (the app sets
+`FAIL_ON_PROJECT_REPOS`, so it cannot go anywhere else), and `:app` takes the dependency where it
+now has `implementation(project(":designsystem"))`. The app is already at the library's floor
+(Kotlin 2.0.21, Compose BOM 2024.12.01, `minSdk` 26, `compileSdk` 35).
+
+## The theme
+
+| Simple Water today | coldfront-ui |
+| --- | --- |
+| `AppTheme { … }` in `MainActivity.onCreate` | `ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true) { … }` |
+| `AppTheme.colors`, `DesignSystemColors` (`AppTheme.kt`, `DesignSystemColors.kt`) | `ColdfrontTheme.colors`, `ColdfrontColors`: the same ten roles, plus `onAccent`, `success`, `warning` and `points` |
+| `AppTheme.spacing`, `Spacing` (`Spacing.kt`) | `ColdfrontTheme.spacing`, `Spacing`: the same six steps and values |
+| `AppTheme.numericTypography.large` / `.stat` / `.inline` (`NumericTypography.kt`) | `ColdfrontTheme.typography.numericLarge` / `.numericStat` / `.numericInline` |
+| `designSystemColorScheme` (`ColorSchemeMapping.kt`) | done inside `ColdfrontTheme`; not part of the API |
+| `JetBrainsMono`, `res/font/jetbrains_mono_regular.ttf` | bundled in the library as `coldfront_jetbrains_mono_regular` |
+
+`darkTheme = true` keeps the app dark-only, which `MainActivity` also assumes: it calls
+`enableEdgeToEdge` with `SystemBarStyle.dark` for both bars. The `water` preset has a light set
+too ([Colour](../spec/color.md#water-simple-water)); following the system setting instead means
+dropping `darkTheme = true` and choosing the bar styles to match.
+
+`WaterNavHost` paints `AppTheme.colors.bg` behind the nav host in a `Box`; that becomes
+`ColdfrontTheme.colors.bg`, or goes, since every layout paints `bg` itself.
+
+### The widget
+
+The home-screen widget reads the theme outside composition: `widget/WaterWidget.kt` takes
+`DesignSystemColors.Default` and `Spacing.Default`, and `widget/CupBitmap.kt` takes
+`DesignSystemColors` as a parameter. Those become `ColdfrontBrand.Water.dark` (a plain
+`ColdfrontColors` value, readable anywhere) and `Spacing.Default`. `WaterWidget.kt` also loads the
+font as `com.derekwinters.water.designsystem.R.font.jetbrains_mono_regular`; the library's copy is
+`com.derekwinters.coldfront.ui.R.font.coldfront_jetbrains_mono_regular`. The specification
+names that resource as the font the library bundles ([Typography §2](../spec/typography.md#2-the-font)),
+not as an API for apps to read, so the app may prefer to keep its own copy for the widget.
+
+## The components
+
+Every component the app imports from `:designsystem` has a library counterpart of the same name.
+Change the import from `com.derekwinters.water.designsystem` to `com.derekwinters.coldfront.ui`,
+then the call sites below.
+
+| Component | Used in | What changes at the call site |
+| --- | --- | --- |
+| `AppText`, `TextRole` | every screen | nothing; `color` and `textAlign` default to `Unspecified` rather than `null` |
+| `NumericText(text, style = AppTheme.numericTypography.stat)` | `HomeScreen`, `HistoryScreen`, `FirstRunScreen` | takes a role: `NumericText(text, NumericRole.Stat)` |
+| `PrimaryButton` | `HomeScreen` | nothing |
+| `SecondaryButton` | `HomeScreen`, `HistoryScreen`, `FirstRunScreen` | nothing |
+| `StatusIconButton` | `HomeScreen` | nothing |
+| `Toggle` | `SettingsScreen`, `RemindersScreen` | nothing; it also takes `enabled` |
+| `ValueStepper` | `RemindersScreen` | nothing |
+| `ChoiceChips` | `SettingsScreen`, `RemindersScreen`, `FirstRunScreen` | nothing; chips are now 48dp tall (decision 50 in #1) |
+| `NumberField` | `HomeScreen`'s `CustomAmountDialog`, `SettingsScreen`'s `WeightDialog`, `GoalDialog`, `SizesDialog` | nothing; it also takes `imeAction` and `onImeAction` |
+| `ListLayout(title, onBack = …, trailingAction = …)` | `HomeScreen`, `HistoryScreen`, `SettingsScreen`, `RemindersScreen` | `back = ScreenHeaderBack(contentDescription, onClick)` and `action = …` |
+| `FormLayout` | `FirstRunScreen` | nothing (it passes no header action; the parameter is now `headerAction`) |
+| `ScreenHeaderAction.Icon` | `HomeScreen` (Settings) | nothing |
+| `StockListItem` | `SettingsScreen`, `RemindersScreen` | nothing; drawn without Material's `ListItem`, at the same heights |
+| `AlertDialog` | `HomeScreen`, `SettingsScreen` | nothing; the affirmative is now a filled button (decision 59 in #1) |
+| `UndoBar` | `HomeScreen`, in `ListLayout`'s `bottomSlot` | nothing; the 5-second timer stays the app's (`LaunchedEffect(removed)`) |
+| `ProgressRing` | `HomeScreen` | nothing; ticks without an outer ring, or a NaN fraction, now fail ([COMP-152](../spec/components.md#16-progress-ring)) |
+
+The back button's description moves to the caller: the module's `ScreenHeader` labelled it
+`"Back"` itself, and `ScreenHeaderBack` takes a non-blank `contentDescription`, so each screen
+passes `ScreenHeaderBack("Back", onBack)` (or a translated string).
+
+`ComponentGallery.kt` and the `@Preview`s in the module have no counterpart: the
+[component gallery](../components.md) on this site shows every component in every brand.
+
+## What will look different
+
+The library settled the points where Simple Water and Interval Trainer disagreed, and fixed a few
+contrast failures; the [decisions](../decisions.md) say why. On Simple Water's screens:
+
+- The destructive button's text is dark on the red, whichever of `fg` and `bg` contrasts more
+  (decision 41). Primary buttons are unchanged: Water's `onAccent` is its `fg`.
+- The header is always 72dp tall, and its text action is `fg` on a `chip` fill (decisions 54, 55).
+- The undo bar's action is `fg`, not `accent` (decision 60).
+- Text rows grow slightly: the text roles now have line heights (decision 35).
+- The secondary button's dashed outline is drawn inside the button (decision 43), and disabled
+  controls are at 0.38 opacity (decision 42).
+
+## Gaps
+
+- **A field in a dialog draws no box**: the dialog and `NumberField` both fill with `chip`
+  ([#31](https://github.com/derekwinters/coldfront-ui/issues/31)). The app's dialogs look the same
+  today, so this is not a regression.
+- **`HistoryScreen`'s bar chart** is drawn by the app itself and stays the app's.
+- **`widget/CupBitmap.kt`** draws the cup on an Android `Canvas`; it only reads colours from the
+  library.
+
+## Migration order
+
+1. Add the dependency beside `:designsystem` and switch `MainActivity` to
+   `ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true)`. Both modules can be on the classpath
+   at once, since their packages differ; screens still on `:designsystem` read `AppTheme`'s
+   defaults, which are the same dark values.
+2. Move the screens one at a time, smallest first: `RemindersScreen`, `HistoryScreen`,
+   `FirstRunScreen`, `SettingsScreen`, `HomeScreen`.
+3. Move the widget (`WaterWidget.kt`, `CupBitmap.kt`) to `ColdfrontBrand.Water.dark`.
+4. Remove `:designsystem` from `settings.gradle.kts` and delete the module with its tests
+   (`ColorSchemeMappingTest`, `DesignSystemColorsTest`) and its spec, `docs/spec/design-system.md`,
+   replacing references to it with links to this site. Re-record the app's screenshots and look at
+   every change against the list above.

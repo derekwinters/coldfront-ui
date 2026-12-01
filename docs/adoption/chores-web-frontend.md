@@ -1,0 +1,81 @@
+# chores-web-frontend
+
+**Brand:** `chores`
+
+The chores web client (React, Vite, MUI) takes its CSS custom properties, its token module and its
+six palettes from the design-tokens package, `@derekwinters/design-tokens` 0.4.0, installed from a
+GitHub Release tarball of `chores-web-design-tokens`. coldfront-ui supersedes that package and
+ships the same files under its `chores` subpath, the same apart from the generated-file banner
+(decision 23 in #1, [Tokens §5](../spec/tokens.md#5-the-chores-brand)), so switching is a change of
+package and of import paths. Nothing renders differently, and the app's visual baselines are the
+check.
+
+The web package carries tokens only, no components (decision 3 in #1): the app keeps its own React
+components and MUI.
+
+## Change the dependency
+
+Replace the design-tokens entry in `package.json` with the coldfront-ui tarball URL that
+[Getting started](../getting-started.md#web-npm) shows. The package name changes too, from
+`@derekwinters/design-tokens` to `@derekwinters/coldfront-ui`, so remove the old entry rather than
+editing its URL, and let `npm install` rewrite `package-lock.json`. The tarball installs with no
+credentials, in the `Dockerfile`'s `npm install` as in CI's `npm ci`.
+
+## Change the imports
+
+Every import of the old package becomes the same file under `@derekwinters/coldfront-ui/chores`:
+
+| design-tokens 0.4.0 | coldfront-ui |
+| --- | --- |
+| `@derekwinters/design-tokens` (`{ color }`) | `@derekwinters/coldfront-ui/chores` |
+| `@derekwinters/design-tokens/tokens.css` | `@derekwinters/coldfront-ui/chores/tokens.css` |
+| `@derekwinters/design-tokens/themes.json` | `@derekwinters/coldfront-ui/chores/themes.json` |
+
+The package root, `@derekwinters/coldfront-ui`, is the shared tokens every app uses, not chores';
+the `/chores` is needed on every import.
+
+The files that import it:
+
+- `src/index.css` — `@import "@derekwinters/design-tokens/tokens.css"`.
+- `src/utils/theme.js` — `color` and `themes` (the `paper` default, and the light or dark text set
+  `applyTheme` picks by the background's brightness).
+- `src/components/MUIDatePicker.jsx` — `color` as `tokenColor`, the date picker's fallbacks.
+- `.storybook/preview.js` — `themes`, for the stories' theme switcher.
+- `src/__tests__/designTokens.test.js` — imports `themes` and `color`, and asserts the package name
+  in two places: that `index.css` imports `@derekwinters/design-tokens/tokens.css`, and that
+  `MUIDatePicker.jsx` mentions `@derekwinters/design-tokens`. Change those expectations to the new
+  paths in the same change: the test still guards that the token layer comes from the package.
+
+Comments name the old package too (`stylelint.config.mjs`, `NotificationBell.css` and `.jsx`,
+`pages/Notifications.css`, the stories, `docs/visual-regression.md`); they are worth updating so
+the next reader finds the right repository.
+
+## Optional: the role variables
+
+coldfront-ui also ships chores as the shared colour roles, `@derekwinters/coldfront-ui/chores/colors.css`
+(`--color-bg`, `--color-accent`, …), the vocabulary every other app uses
+([Theming](../theming.md#on-the-web)). The app does not need them: its runtime theme writes the
+slot variables (`--bg`, `--surface`, `--primary`, …) that `chores/tokens.css` declares, and those
+are what its CSS reads. Moving to the roles would also mean `applyTheme` writing the role variables
+from a palette, which is a change of its own and not part of switching packages.
+
+## Gaps
+
+- **Node 20.** The app builds on Node 20 (`engines`, the `Dockerfile`'s `node:20-alpine`, CI's
+  `20.x`), and coldfront-ui's `package.json` declares `"engines": { "node": ">=22" }`. That
+  requirement is for building the tokens, which the tarball has already done, but npm reads it
+  from the installed package and prints an `EBADENGINE` warning on Node 20. npm does not fail on
+  it unless `engine-strict` is set, which the app does not set.
+- **The composite gallery script.** `test.yml`'s `composite-gallery` job downloads
+  `scripts/composite-gallery.mjs` from `chores-web-design-tokens`' `main` branch. coldfront-ui has
+  no copy of it, so the job keeps pointing at design-tokens' repository until it has one.
+
+## Migration order
+
+1. In one pull request: change the dependency, the five files' imports and the test's
+   expectations, and run the unit tests, `npm run lint:css` and `npm run build`.
+2. Run the visual regression (`npm run visual`). The token values are the same, so every baseline
+   should match unchanged; a difference is a parity bug to report against coldfront-ui, not a
+   baseline to re-record.
+3. Update the comments and `docs/visual-regression.md`.
+4. Leave the composite gallery job as it is until the script has a home in coldfront-ui.
