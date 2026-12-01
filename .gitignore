@@ -1,0 +1,39 @@
+# Gradle
+.gradle/
+build/
+
+# Android
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tgz
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+htmlcov/
+
+# MkDocs
+site/

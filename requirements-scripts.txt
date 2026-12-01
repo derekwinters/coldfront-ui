@@ -1,0 +1,4 @@
+# Python packages for testing the repository tooling under .github/scripts/
+# (.github/workflows/scripts.yml). The scripts themselves use only the standard
+# library; coverage measures the tests against the 100% gate in .coveragerc.
+coverage==7.18.0

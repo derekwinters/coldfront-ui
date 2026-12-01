@@ -1,0 +1,12 @@
+# Coverage for the Python tooling under .github/scripts/ (CLAUDE.md: 100% line
+# coverage is the gate). The `__main__` guard only hands sys.argv to main(),
+# which the tests call directly.
+[run]
+source = .github/scripts
+omit = .github/scripts/tests/*
+
+[report]
+fail_under = 100
+show_missing = true
+exclude_also =
+    if __name__ == .__main__.:
