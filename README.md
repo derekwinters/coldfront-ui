@@ -23,10 +23,20 @@ The repository foundation, the Android library build (the `:coldfront-ui` module
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
 Dictionary into the web package and into the Kotlin the library reads), colour, typography and
 the first components exist so far: every brand's dark and light colour roles, `ColdfrontTheme`,
-the text and numeric roles, the six buttons and the six inputs:
+the text and numeric roles, the six buttons, the six inputs and the screen structure:
 
 ```kotlin
 ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
+    ListLayout(                                 // bg edge to edge, content inside the system bars
+        title = "Settings",
+        back = ScreenHeaderBack("Back", onClick = { /* … */ }),
+    ) {
+        item { StockListItem("Reminders", supportingText = "Every two hours",
+            trailingContent = { Toggle(checked = reminders, onCheckedChange = { reminders = it }, contentDescription = "Reminders") }) }
+    }
+}
+
+ColdfrontTheme(ColdfrontBrand.Water) {
     AppText("Today", role = TextRole.Title)
     NumericText("1,470", NumericRole.Large)     // JetBrains Mono, tabular figures
     PrimaryButton("Log 250 ml", onClick = { /* … */ })
@@ -43,7 +53,9 @@ type roles (also on the web as `--typography-<role>-<property>`) in
 [`docs/spec/typography.md`](docs/spec/typography.md). `PrimaryButton`, `SecondaryButton`,
 `DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, the inputs
 `Toggle`, `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField` and
-`DurationScrollPicker`, with their 48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
+`DurationScrollPicker`, the screen structure (`ScreenHeader`, `StockListItem` and the
+`ListLayout`, `FullBleedLayout` and `FormLayout` screen layouts, which inset their content by the
+system bars), with their 48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
 are in [`docs/spec/components.md`](docs/spec/components.md). JetBrains Mono is bundled in the library under
 the [SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).

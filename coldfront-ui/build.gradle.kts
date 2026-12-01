@@ -100,9 +100,9 @@ dependencies {
     api(libs.androidx.compose.ui.graphics)
     api(libs.androidx.compose.ui.text)
 
-    // isSystemInDarkTheme(), for ColdfrontTheme's default mode, and BasicText, which AppText draws
-    // with. No foundation type is public.
-    implementation(libs.androidx.compose.foundation)
+    // Foundation draws every component, and the screen layouts' content slots are its scopes
+    // (LazyListScope, BoxScope, ColumnScope: docs/spec/components.md §13), so it is `api` too.
+    api(libs.androidx.compose.foundation)
 
     // Decision 9 in #1: Material 3 is an implementation detail, never `api` (docs/spec/build.md).
     implementation(libs.androidx.compose.material3)

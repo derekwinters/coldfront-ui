@@ -24,7 +24,9 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 (`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `StatusIconButton`,
 `TransportIconButton`, `FabIconButton`) and the inputs (`Toggle`,
 `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField`,
-`DurationScrollPicker`), built on the shared control tokens
+`DurationScrollPicker`) and the screen structure (`ScreenHeader`,
+`StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
+screen layouts), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, the dashed
 outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and
@@ -33,7 +35,11 @@ is drawn with Compose Foundation (Material only for the ripple) on the shared
 `ControlFrame` (`Control.kt`), lays out a 48dp touch target, and requires a
 non-blank description wherever its drawing is not a label a screen reader can
 read. An input is controlled: it draws the value it is given and reports only
-what the user did, never on first composition.
+what the user did, never on first composition. A screen's root is one of the
+three layouts, which paint `bg` behind the system bars and inset (and consume)
+the system-bar insets for their content; nothing else applies those insets.
+Compose Foundation is an `api` dependency, since the layouts' content slots
+are its scopes; Material 3 stays `implementation`.
 
 ## Orientation
 

@@ -4,7 +4,9 @@ The controls every app builds its screens from, merged from Simple Water's and I
 `:designsystem` modules: the buttons (`Buttons.kt`, `IconButtons.kt` and `PrimaryButtonColors.kt`,
 their `DS-001` to `DS-007` and `DS-091`) and the inputs (`Toggle.kt`, `CountStepper.kt`,
 `ValueStepper.kt`, `ChoiceChips.kt` and `NumberField.kt` from Simple Water, `DurationScrollPicker.kt`
-from Interval Trainer: their `DS-008`, `DS-009`, `DS-014`, `DS-018`, `DS-019` and `DS-024`). The
+from Interval Trainer: their `DS-008`, `DS-009`, `DS-014`, `DS-018`, `DS-019` and `DS-024`) and the
+screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, their `DS-013`,
+`DS-015`, `DS-016`, `DS-020`, `DS-021` and `DS-070` to `DS-080`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -45,6 +47,16 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > a tap reports the new value and changes nothing on screen until the caller passes it back. No
 > input holds its own copy of the value in `remember` state that can drift from the caller's.
 
+> **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
+> `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
+> nothing else in an app does: a screen that pads itself for the status or navigation bar has
+> fixed the symptom on one screen, and the next screen written without that line draws under the
+> bar again. The background is not inset: `bg` fills the window behind both bars.
+
+> **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
+> `FormLayout` take the header's parameters (title, back, action) and call `ScreenHeader`
+> themselves, so a screen cannot put a different bar, or a second action, in its place.
+
 > **Invariant — the touch target is laid out, not only drawn.** Every control measures at least
 > `size.touch-target` (48dp) in both directions and the whole of that area takes the click, so a
 > control drawn smaller still gets the full target and a neighbour cannot be placed over it.
@@ -78,6 +90,9 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `radius.chip` | 8 | A choice chip's corners (COMP-070) |
 | `radius.field` | 8 | `NumberField`'s corners (COMP-080) |
 | `opacity.picker-distant` | 0.3 | A picker row one row or more from the centre (COMP-091) |
+| `size.icon` | 24 | An icon the library draws itself: the header's back arrow (COMP-101) |
+| `size.list-item.one-line` | 56 | `StockListItem`'s minimum height with a headline alone (COMP-110) |
+| `size.list-item.two-line` | 72 | … with a headline and supporting text |
 
   The status size, the stepper button and the toggle track are below the touch
   target, the toggle's knob is inside its track, and the other sizes are at least as large: the
@@ -110,6 +125,9 @@ A chip is drawn as tall as its touch target, 48dp, rather than 40dp inside it li
 the gap between drawn chips is `spacing.sm` down as well as across whatever the labels wrap to. The picker's
 0.3 is Interval Trainer's fade; its 0.7 scale and three visible rows are behaviour, stated in
 COMP-090 and COMP-091, not tokens.
+
+The structure sizes are what the apps render through Material 3: its 24dp icon grid (their back
+arrow was Material's `ArrowBack`) and its `ListItem`'s 56dp one-line and 72dp two-line rows.
 
 ## 2. Buttons
 
@@ -200,6 +218,20 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | stretch | ![stretch inputs, dark](../screenshots/components/inputs/stretch-dark.png) | ![stretch inputs, light](../screenshots/components/inputs/stretch-light.png) |
 | chores | ![chores inputs, dark](../screenshots/components/inputs/chores-dark.png) | ![chores inputs, light](../screenshots/components/inputs/chores-light.png) |
 | vocabulary | ![vocabulary inputs, dark](../screenshots/components/inputs/vocabulary-dark.png) | ![vocabulary inputs, light](../screenshots/components/inputs/vocabulary-light.png) |
+
+- **COMP-042** A structure sheet per brand and mode — a `ListLayout` (a header with a back button
+  and an icon action, `StockListItem` rows with and without supporting text and trailing content,
+  and a FAB in the bottom slot) beside a `FormLayout` (a header with a text action, centred
+  content and the primary action) — rendered inside `ColdfrontTheme(brand, darkTheme)`, is a
+  committed screenshot, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval structure, dark](../screenshots/components/structure/interval-dark.png) | ![interval structure, light](../screenshots/components/structure/interval-light.png) |
+| water | ![water structure, dark](../screenshots/components/structure/water-dark.png) | ![water structure, light](../screenshots/components/structure/water-light.png) |
+| stretch | ![stretch structure, dark](../screenshots/components/structure/stretch-dark.png) | ![stretch structure, light](../screenshots/components/structure/stretch-light.png) |
+| chores | ![chores structure, dark](../screenshots/components/structure/chores-dark.png) | ![chores structure, light](../screenshots/components/structure/chores-light.png) |
+| vocabulary | ![vocabulary structure, dark](../screenshots/components/structure/vocabulary-dark.png) | ![vocabulary structure, light](../screenshots/components/structure/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -335,6 +367,95 @@ the shortest, and wrapping 59 seconds to 00 without carrying a minute would surp
 accessibility node, the response to a value the caller changes and `enabled` are new: Interval
 Trainer's drums were plain scrolling lists, read row by row, that ignored a new value once shown.
 
+## 11. Screen header
+
+- **COMP-100** `ScreenHeader(title, modifier = Modifier, back = null, action = null)` is a row as
+  wide as it is allowed, padded `spacing.lg` left and right and `spacing.md` above and below, and at
+  least `size.touch-target` high inside that padding, so it is 72dp tall whether or not it holds a
+  button. In it, centred vertically: the back button, if any; `title` in `TextRole.Title` and `fg`,
+  starting at the padding when there is no back button and taking the width the buttons leave; and
+  the action, if any, at the end edge.
+- **COMP-101** `back`, a `ScreenHeaderBack(contentDescription, onClick)`, is a `StatusIconButton`
+  (COMP-010) drawing the library's back arrow — `size.icon` across, pointing to the start, so it
+  points right in a right-to-left layout — `spacing.sm` before the title. Its `contentDescription`
+  labels it, as COMP-013 says; a blank one fails.
+- **COMP-102** `action` is one `ScreenHeaderAction`, `spacing.sm` after the title:
+  `ScreenHeaderAction.Icon(icon, contentDescription, onClick, enabled = true)` is a
+  `StatusIconButton`, and `ScreenHeaderAction.TextAction(label, onClick, enabled = true)` draws
+  `label` in `TextRole.BodyStrong` and `fg` on a `chip` fill with the text buttons' corners,
+  padding and minimum size (COMP-004), with no outline. Both share COMP-020 to COMP-023: a click
+  calls `onClick` once, a disabled action ignores it and draws at `opacity.disabled`.
+- **COMP-103** The title is a heading to accessibility services, so a screen reader can jump to it.
+
+The header has room for exactly one action because its parameter holds exactly one: a header with
+two is a different component, added here first. The apps' `ScreenHeader` also took a `fab` slot,
+which every screen left empty (their `DS-079` puts a list screen's FAB in the list layout's bottom
+slot instead); it is not carried over.
+
+The apps drew the text action as Material's `TextButton`, its label in `accent` on nothing. `accent`
+text on `bg` falls below 4.5:1 in three presets (Water dark 2.9:1, chores dark 4.0:1 and light
+4.4:1), so the label is `fg`, and the `chip` fill is what marks it as a button — the same `fg` on
+`chip` as the icon action beside it. The minimum height is new: the apps' header was 52dp with a
+title alone and 72dp with a button, so a screen's content moved when its header gained one.
+
+## 12. Stock list item
+
+- **COMP-110** `StockListItem(headline, modifier = Modifier, supportingText = null,
+  trailingContent = null)` is a row as wide as it is allowed, padded `spacing.lg` left and right and
+  `spacing.sm` above and below, at least `size.list-item.one-line` high, or
+  `size.list-item.two-line` with `supportingText`. `headline` in `TextRole.Body` (`fg`), with
+  `supportingText` below it in `TextRole.Meta` (`dim`), starts at the padding and takes the width
+  the trailing content leaves; `trailingContent` sits `spacing.lg` after the text at the end edge,
+  and everything is centred vertically. The row has no fill: it shows whatever it is drawn on.
+- **COMP-111** The headline and the supporting text are one node to accessibility services, read
+  together; whatever `trailingContent` holds keeps its own nodes, so a `Toggle` in it is still its
+  own `Switch` that a tap on it reaches.
+
+The apps' `StockListItem` wrapped Material 3's `ListItem`. Here it is drawn with Compose Foundation
+like every other component: `ListItem` would take its text styles and colours from Material's theme
+(through the mapping in [Colour](color.md) and [Typography](typography.md)) and fill itself with
+Material's `surface`, so the row would read the roles second-hand. It keeps `ListItem`'s heights and
+padding, so a migrated screen's rows do not move.
+
+## 13. Screen layouts
+
+A screen's root is one of three layouts. Each puts the screen's content in named places; a screen
+does not arrange its own header, background or system-bar spacing.
+
+- **COMP-120** Each layout fills the space it is given — the whole window, in an edge-to-edge app —
+  with `bg`, behind the status and navigation bars too, and lays its content out inside the
+  window's system-bar insets on all four sides. It consumes those insets: content inside that pads
+  itself for the system bars again adds nothing.
+- **COMP-121** `ListLayout(title, modifier = Modifier, back = null, action = null,
+  bottomSlot = null, content)` is a `ScreenHeader` (COMP-100) of `title`, `back` and `action` at the
+  top, and below it, filling the rest, a vertically scrolling lazy list of `content` (a
+  `LazyListScope` receiver: `item { }`, `items(…) { }`). `bottomSlot`, if given — a FAB, or a bottom
+  action that sizes itself — is drawn over the list at the bottom end corner, `spacing.lg` from
+  both edges. Use it when the screen's content is a collection of like items browsed top to bottom
+  and acted on one at a time.
+- **COMP-122** `FullBleedLayout(modifier = Modifier, content)` is a free composition: `content` is a
+  `BoxScope` receiver filling the inset area, and places its own parts with `align`. Use it when the
+  screen is one focal element a header and list would compete with, such as a running countdown.
+  "Full-bleed" means no header and no list, not no insets: COMP-120 holds here too.
+- **COMP-123** `FormLayout(primaryActionText, onPrimaryAction, modifier = Modifier,
+  headerTitle = null, headerBack = null, headerAction = null, primaryActionEnabled = true,
+  content)` is a `ScreenHeader` at the top when `headerTitle` is given; `content` (a `ColumnScope`
+  receiver) centred both ways in the space between the header and the action, padded `spacing.lg`;
+  and at the bottom, centred and padded `spacing.lg`, one `PrimaryButton` of `primaryActionText`,
+  `onPrimaryAction` and `primaryActionEnabled`. A `headerBack` or `headerAction` without a
+  `headerTitle` fails with an `IllegalArgumentException`, since there is no header to put it in. Use
+  it when the screen asks the user to read or confirm something and take exactly one next step.
+
+The slots are typed to what each place holds: the header is `ScreenHeader`'s own parameters, the
+list is `LazyColumn`'s content and the form's one action is `PrimaryButton`'s, so a screen cannot
+fill them with something else. `FormLayout` gains `headerBack`, which the apps' form layout lacked,
+so a confirmation opened from another screen can return to it. The layouts' scopes
+(`LazyListScope`, `BoxScope`, `ColumnScope`) are Compose Foundation types, so Foundation is now an
+`api` dependency of the library ([Android build](build.md)).
+
+Adding a fourth layout is a change to this section first: its slots, and when to use it rather than
+one of these three.
+
 ---
 
 ## Traceability
@@ -358,6 +479,7 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
 | COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |
+| COMP-042 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/StructureScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/structure/<brand>-<mode>.png`) |
 | COMP-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ToggleTest.kt::aCheckedToggleIsAnAccentTrackWithAnOnAccentKnobAtTheEnd`, `::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart` |
 | COMP-051 | `ToggleTest.kt::aTapReportsTheOppositeOfCheckedOnce`, `::aTapTheCallerIgnoresChangesNothing`, `::aCallerThatKeepsTheValueFlipsItAndShowingItReportsNothing` |
 | COMP-052 | `ToggleTest.kt::theToggleIsOneSwitchNodeWithItsStateLabelAndEnabledState`, `::aBlankContentDescriptionFails` |
@@ -381,3 +503,13 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
 | COMP-093 | `DurationScrollPickerTest.kt::aDrumStopsAtTheEndOfItsRange`, `::aValueOutsideTheRangeShowsAtTheNearerEnd` |
 | COMP-094 | `DurationScrollPickerTest.kt::aValueTheCallerChangesMovesTheDrum`, `::setProgressThatTheCallerKeepsMovesTheDrum` |
 | COMP-095 | `DurationScrollPickerTest.kt::eachDrumIsOneAdjustableNode`, `::setProgressReportsTheValueAskedForClampedToTheRange`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankMinutesDescriptionFails`, `::aBlankSecondsDescriptionFails` |
+| COMP-100 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenHeaderTest.kt::theTitleIsTitleFgAtThePaddingWithoutABackButton`, `::theHeaderIsSeventyTwoHighWithOrWithoutAButton`, `::theHeaderWithBothButtonsIsSeventyTwoHigh`, `::theActionSitsAtTheEndEdge` |
+| COMP-101 | `ScreenHeaderTest.kt::theBackButtonComesBeforeTheTitleAndReportsATap`, `::theBackArrowPointsToTheStart`, `::theBackArrowMirrorsRightToLeft`, `::aBlankBackDescriptionFails` |
+| COMP-102 | `ScreenHeaderTest.kt::anIconActionIsAStatusIconButtonThatReportsATap`, `::aTextActionIsFgBodyStrongOnAChipFill`, `::aDisabledActionIgnoresTapsAndDrawsAtTheDisabledOpacity`, `::aDisabledIconActionIgnoresTaps`, `::anEnabledTextActionReportsEnabled`, `::aBlankIconActionDescriptionFails` |
+| COMP-103 | `ScreenHeaderTest.kt::theTitleIsAHeading` |
+| COMP-110 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/StockListItemTest.kt::theHeadlineIsBodyFgAndTheSupportingTextMetaDim`, `::aOneLineRowIsFiftySixHighAndATwoLineRowSeventyTwo`, `::theTrailingContentSitsAtTheEndEdgeCentredVertically`, `::theRowHasNoFillOfItsOwn` |
+| COMP-111 | `StockListItemTest.kt::theHeadlineAndSupportingTextAreOneNodeAndTheTrailingToggleKeepsItsOwn` |
+| COMP-120 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutInsetsTest.kt::theDispatchedInsetsReachTheComposition` (the fixture), `::theListLayoutKeepsItsContentInsideTheInsets`, `::theFullBleedLayoutKeepsItsContentInsideTheInsets`, `::theFormLayoutKeepsItsContentInsideTheInsets`; `ScreenLayoutsTest.kt::everyLayoutFillsItsSpaceWithBg` (each insets test also checks `bg` behind all four bars, and that a nested system-bar padding adds nothing) |
+| COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
+| COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
+| COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |

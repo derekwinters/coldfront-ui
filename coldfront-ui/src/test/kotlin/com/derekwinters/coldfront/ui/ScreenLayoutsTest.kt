@@ -1,0 +1,239 @@
+package com.derekwinters.coldfront.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * `ListLayout`, `FullBleedLayout` and `FormLayout`'s slots (docs/spec/components.md, COMP-120 to
+ * COMP-123), with no system-bar insets: `ScreenLayoutInsetsTest` dispatches those.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h720dp")
+class ScreenLayoutsTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val colors = TestColors
+    private val density get() = composeRule.density.density
+
+    private fun show(content: @Composable () -> Unit) {
+        composeRule.setContent { ColdfrontTheme(colors = colors) { content() } }
+    }
+
+    private val root get() = composeRule.onRoot().getUnclippedBoundsInRoot()
+
+    private val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
+    // COMP-120: each layout, given a 110 by 200dp box on recovery, fills all of it with bg.
+    @Test
+    fun everyLayoutFillsItsSpaceWithBg() {
+        show {
+            Row(Modifier.background(colors.recovery)) {
+                Box(Modifier.size(110.dp, 200.dp).testTag("list")) { ListLayout("List") { item { AppText("Row") } } }
+                Box(Modifier.size(110.dp, 200.dp).testTag("bleed")) { FullBleedLayout { } }
+                Box(Modifier.size(110.dp, 200.dp).testTag("form")) {
+                    FormLayout(primaryActionText = "Go", onPrimaryAction = {}) { AppText("Body") }
+                }
+            }
+        }
+        for (tag in listOf("list", "bleed", "form")) {
+            val image = composeRule.onNodeWithTag(tag).captureNode()
+            for ((x, y) in listOf(1.dp to 1.dp, 109.dp to 1.dp, 1.dp to 199.dp, 109.dp to 199.dp)) {
+                assertColorNear("$tag at $x, $y", colors.bg, image.pixelAt(x, y, density))
+            }
+        }
+    }
+
+    // COMP-121: the 72dp header, then the list, which scrolls.
+    @Test
+    fun theListLayoutPutsItsHeaderAboveAScrollingList() {
+        show {
+            ListLayout("Presets") {
+                items((0 until 40).toList()) { AppText("Row $it", Modifier.testTag("row $it")) }
+            }
+        }
+        assertEquals(
+            listOf("Presets"),
+            composeRule.onNode(heading).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text },
+        )
+        assertDpNear("the first row starts under the header", 72.dp, composeRule.onNodeWithTag("row 0").getUnclippedBoundsInRoot().top)
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Row 39"))
+        composeRule.onNodeWithText("Row 39").assertExists()
+    }
+
+    // COMP-121
+    @Test
+    fun theListLayoutPassesBackAndActionToItsHeader() {
+        val taps = mutableListOf<String>()
+        show {
+            ListLayout(
+                "Presets",
+                back = ScreenHeaderBack("Back", onClick = { taps += "back" }),
+                action = ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = { taps += "settings" }),
+            ) { item { AppText("Row") } }
+        }
+        composeRule.onNode(hasContentDescription("Back") and hasClickAction()).performClick()
+        composeRule.onNode(hasContentDescription("Settings") and hasClickAction()).performClick()
+        assertEquals(listOf("back", "settings"), taps)
+    }
+
+    // COMP-121: a 56dp FAB, spacing.lg from the right and bottom edges, over the list.
+    @Test
+    fun theBottomSlotSitsInTheBottomEndCorner() {
+        var taps = 0
+        show {
+            ListLayout("Presets", bottomSlot = { FabIconButton(PlusIcon, "New preset", onClick = { taps++ }) }) {
+                items((0 until 40).toList()) { AppText("Row $it") }
+            }
+        }
+        val fab = composeRule.onNode(hasContentDescription("New preset") and hasClickAction())
+        val bounds = fab.getUnclippedBoundsInRoot()
+        assertDpNear("FAB's end", root.right - 16.dp, bounds.right)
+        assertDpNear("FAB's bottom", root.bottom - 16.dp, bounds.bottom)
+        fab.performClick()
+        assertEquals(1, taps)
+    }
+
+    // COMP-122
+    @Test
+    fun theFullBleedContentPlacesItselfInTheWholeArea() {
+        show {
+            FullBleedLayout {
+                Box(Modifier.size(24.dp).align(Alignment.TopStart).testTag("start"))
+                Box(Modifier.size(24.dp).align(Alignment.Center).testTag("centre"))
+                Box(Modifier.size(24.dp).align(Alignment.BottomEnd).testTag("end"))
+            }
+        }
+        val start = composeRule.onNodeWithTag("start").getUnclippedBoundsInRoot()
+        assertDpNear("top start x", 0.dp, start.left)
+        assertDpNear("top start y", 0.dp, start.top)
+        val centre = composeRule.onNodeWithTag("centre").getUnclippedBoundsInRoot()
+        assertDpNear("centre x", root.right / 2, (centre.left + centre.right) / 2)
+        assertDpNear("centre y", root.bottom / 2, (centre.top + centre.bottom) / 2)
+        val end = composeRule.onNodeWithTag("end").getUnclippedBoundsInRoot()
+        assertDpNear("bottom end x", root.right, end.right)
+        assertDpNear("bottom end y", root.bottom, end.bottom)
+    }
+
+    // COMP-123: the content is centred between the 72dp header and the action's spacing.lg
+    // padding; the action is centred, spacing.lg above the bottom.
+    @Test
+    fun theFormLayoutCentresItsContentAboveTheOnePrimaryAction() {
+        show {
+            FormLayout(primaryActionText = "Get started", onPrimaryAction = {}, headerTitle = "Welcome") {
+                Box(Modifier.size(100.dp, 40.dp).testTag("content"))
+            }
+        }
+        composeRule.onNode(heading).assertExists()
+        val action = composeRule.onNode(hasText("Get started") and hasClickAction()).getUnclippedBoundsInRoot()
+        assertDpNear("action's bottom", root.bottom - 16.dp, action.bottom)
+        assertDpNear("action centred", root.right / 2, (action.left + action.right) / 2)
+        val content = composeRule.onNodeWithTag("content").getUnclippedBoundsInRoot()
+        assertDpNear("content centred across", root.right / 2, (content.left + content.right) / 2)
+        assertDpNear("content centred down", (72.dp + action.top - 16.dp) / 2, (content.top + content.bottom) / 2)
+    }
+
+    // COMP-123
+    @Test
+    fun theFormLayoutHasNoHeaderWithoutATitle() {
+        show {
+            FormLayout(primaryActionText = "Get started", onPrimaryAction = {}) {
+                Box(Modifier.size(100.dp, 40.dp).testTag("content"))
+            }
+        }
+        composeRule.onNode(heading).assertDoesNotExist()
+        val action = composeRule.onNode(hasText("Get started") and hasClickAction()).getUnclippedBoundsInRoot()
+        val content = composeRule.onNodeWithTag("content").getUnclippedBoundsInRoot()
+        assertDpNear("content centred down", (action.top - 16.dp) / 2, (content.top + content.bottom) / 2)
+    }
+
+    // COMP-123
+    @Test
+    fun thePrimaryActionReportsATapAndCanBeDisabled() {
+        var taps = 0
+        composeRule.setContent {
+            ColdfrontTheme(colors = colors) {
+                Row {
+                    Box(Modifier.size(180.dp, 300.dp)) {
+                        FormLayout(primaryActionText = "Go", onPrimaryAction = { taps++ }) { }
+                    }
+                    Box(Modifier.size(180.dp, 300.dp)) {
+                        FormLayout(primaryActionText = "Wait", onPrimaryAction = { taps += 10 }, primaryActionEnabled = false) { }
+                    }
+                }
+            }
+        }
+        composeRule.onNode(hasText("Go") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Wait") and hasClickAction()).assertIsNotEnabled().performClick()
+        assertEquals(1, taps)
+    }
+
+    // COMP-123
+    @Test
+    fun theFormLayoutPassesBackAndActionToItsHeader() {
+        val taps = mutableListOf<String>()
+        show {
+            FormLayout(
+                primaryActionText = "Delete",
+                onPrimaryAction = {},
+                headerTitle = "Confirm",
+                headerBack = ScreenHeaderBack("Back", onClick = { taps += "back" }),
+                headerAction = ScreenHeaderAction.TextAction("Help", onClick = { taps += "help" }),
+            ) { AppText("Delete this preset?") }
+        }
+        composeRule.onNode(hasContentDescription("Back") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Help") and hasClickAction()).performClick()
+        assertEquals(listOf("back", "help"), taps)
+    }
+
+    // COMP-123
+    @Test
+    fun aHeaderBackWithoutATitleFails() {
+        composeRule.assertFailsToCompose("headerTitle") {
+            FormLayout(primaryActionText = "Go", onPrimaryAction = {}, headerBack = ScreenHeaderBack("Back", onClick = {})) { }
+        }
+    }
+
+    // COMP-123
+    @Test
+    fun aHeaderActionWithoutATitleFails() {
+        composeRule.assertFailsToCompose("headerTitle") {
+            FormLayout(
+                primaryActionText = "Go",
+                onPrimaryAction = {},
+                headerAction = ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}),
+            ) { }
+        }
+    }
+}

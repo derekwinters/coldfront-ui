@@ -35,6 +35,15 @@
       "$description": "The duration picker's drum (COMP-090): one row's height and one drum's width.",
       "row": { "$value": 40 },
       "drum-width": { "$value": 48 }
+    },
+    "icon": {
+      "$value": 24,
+      "$description": "An icon the library draws itself, such as the screen header's back arrow (COMP-101): Material's 24 icon grid."
+    },
+    "list-item": {
+      "$description": "StockListItem's minimum height (COMP-110): a headline alone, and a headline with supporting text. Material 3's list-item heights, which both source apps render.",
+      "one-line": { "$value": 56 },
+      "two-line": { "$value": 72 }
     }
   },
   "radius": {
