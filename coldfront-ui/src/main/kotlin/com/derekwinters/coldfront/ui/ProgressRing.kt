@@ -32,6 +32,9 @@ import kotlin.math.sin
  * circle, 0 at 12 o'clock). The ring keeps its size and the component grows around it. Ticks need
  * an outer ring, and neither fraction may be NaN. The component reports [fraction], clamped, as
  * its progress.
+ *
+ * Those sizes are the default (COMP-156): given another size by [modifier] or a parent's bounds,
+ * the ring draws to fit its smaller side, centred, with the same stroke widths.
  */
 @Composable
 public fun ProgressRing(
@@ -57,7 +60,8 @@ public fun ProgressRing(
             .size((SIZE_PROGRESS_RING_DIAMETER + room * 2).dp)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(inner, 0f..1f) }
             .drawBehind {
-                val edge = SIZE_PROGRESS_RING_DIAMETER.dp.toPx() / 2
+                // COMP-156: the ring fits the bounds it is laid out at; only its diameter follows them.
+                val edge = size.minDimension / 2 - room.dp.toPx()
                 val stroke = BORDER_PROGRESS_RING_WIDTH.dp.toPx()
                 ring(edge - stroke / 2, stroke, colors.chip, arcRole.color(colors), inner)
                 if (outer != null) {
