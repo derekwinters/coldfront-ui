@@ -46,7 +46,7 @@ class FeedbackContrastTest {
     @Test
     fun undoBarTextReachesFourAndAHalf() = assertEveryPreset("the message and action, fg on chip") { it.fg to it.chip }
 
-    // COMP-155: every arc role on the chip track, outside the four known gaps.
+    // COMP-155: every arc role on the chip track, outside the two known gaps.
     @Test
     fun aRingArcReachesThreeOnItsTrackOutsideTheKnownGaps() = everyPreset.forEach { (name, colors) ->
         ArcRole.entries.filter { (name to it) !in knownRingGaps }.forEach { role ->
@@ -67,12 +67,13 @@ class FeedbackContrastTest {
     }
 
     private companion object {
-        /** COMP-155's known gaps: the arc on its chip track below 3:1. */
+        /**
+         * COMP-155's known gaps: the arc on its chip track below 3:1, an app's own colour that
+         * COLOR-014 cannot move far enough.
+         */
         val knownRingGaps = setOf(
             "Water dark" to ArcRole.Accent,
             "Chores dark" to ArcRole.Neutral,
-            "Interval light" to ArcRole.Recovery,
-            "Water light" to ArcRole.Recovery,
         )
     }
 }
