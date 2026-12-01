@@ -33,6 +33,22 @@ public fun ValueStepper(
     decrementEnabled: Boolean = true,
     incrementEnabled: Boolean = true,
 ) {
+    Stepper(label, onDecrement, onIncrement, decrementDescription, incrementDescription, modifier, decrementEnabled, incrementEnabled, labelEnabled = true)
+}
+
+/** [ValueStepper]'s row, with its label drawn at `opacity.disabled` unless [labelEnabled]. */
+@Composable
+private fun Stepper(
+    label: String,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    decrementDescription: String,
+    incrementDescription: String,
+    modifier: Modifier,
+    decrementEnabled: Boolean,
+    incrementEnabled: Boolean,
+    labelEnabled: Boolean,
+) {
     requireLabel(decrementDescription, "a stepper button's description")
     requireLabel(incrementDescription, "a stepper button's description")
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -43,6 +59,7 @@ public fun ValueStepper(
             modifier = Modifier
                 .padding(horizontal = ColdfrontTheme.spacing.sm)
                 .semantics { liveRegion = LiveRegionMode.Polite },
+            color = ColdfrontTheme.colors.fg.forState(labelEnabled),
             textAlign = TextAlign.Center,
         )
         StepperButton(PLUS, incrementDescription, incrementEnabled, onIncrement)
@@ -51,7 +68,7 @@ public fun ValueStepper(
 
 /**
  * A `−`/`+` stepper for a whole-number [count] (COMP-063, COMP-064): a [ValueStepper] whose label is
- * the count. `−` reports `count - step` and `+` reports `count + step` to [onCountChange], each
+ * the count, dimmed with the buttons when not [enabled]. `−` reports `count - step` and `+` reports `count + step` to [onCountChange], each
  * clamped to [range]; each button is disabled at its end of the range, and both when [enabled] is
  * false. [range] must not be empty and [step] must be at least 1.
  */
@@ -68,7 +85,7 @@ public fun CountStepper(
 ) {
     require(!range.isEmpty()) { "a count stepper's range must not be empty: $range" }
     require(step >= 1) { "a count stepper's step must be at least 1: $step" }
-    ValueStepper(
+    Stepper(
         label = count.toString(),
         onDecrement = { onCountChange((count - step).coerceIn(range)) },
         onIncrement = { onCountChange((count + step).coerceIn(range)) },
@@ -77,6 +94,7 @@ public fun CountStepper(
         modifier = modifier,
         decrementEnabled = enabled && count > range.first,
         incrementEnabled = enabled && count < range.last,
+        labelEnabled = enabled,
     )
 }
 

@@ -240,7 +240,9 @@ a saturated fill, so the on knob is `onAccent`, the role made to sit on `accent`
 - **COMP-064** `−` is disabled once `count` is at or below `range.first` and `+` once it is at or
   above `range.last`. A `count` outside `range` shows as it is, and the button towards the range
   reports the nearer end: 150 in `1..99` reports 99 for `−`. `enabled = false` disables both
-  buttons. An empty `range` or a `step` below 1 fails with an `IllegalArgumentException`.
+  buttons and draws the count at `opacity.disabled` too (a count at an end of its range keeps its
+  ink: only that button is disabled). An empty `range` or a `step` below 1 fails with an
+  `IllegalArgumentException`.
 
 `CountStepper` keeps the apps' 1 to 99 default, their rounds count. The apps wrote "Decrease
 rounds" and "Increase rounds" into it; a library cannot know the noun, so the descriptions are
@@ -363,7 +365,7 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
 | COMP-061 | `SteppersTest.kt::eachButtonReportsItsOwnTapOnce`, `::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity` |
 | COMP-062 | `SteppersTest.kt::eachButtonIsOneButtonNodeLabelledByItsDescription`, `::theLabelIsAPoliteLiveRegion`, `::aBlankDecrementDescriptionFails`, `::aBlankIncrementDescriptionFails` |
 | COMP-063 | `SteppersTest.kt::countStepperShowsTheCountAndStepsByOne`, `::countStepperStepsByStepClampedToTheRange` |
-| COMP-064 | `SteppersTest.kt::countStepperDisablesEachButtonAtItsEndAndShowingItReportsNothing`, `::aCountAboveTheRangeStepsDownToItsEnd`, `::aCountBelowTheRangeStepsUpToItsEnd`, `::aDisabledCountStepperDisablesBothButtons`, `::anEmptyRangeFails`, `::aStepBelowOneFails` |
+| COMP-064 | `SteppersTest.kt::countStepperDisablesEachButtonAtItsEndAndShowingItReportsNothing`, `::aCountAboveTheRangeStepsDownToItsEnd`, `::aCountBelowTheRangeStepsUpToItsEnd`, `::aDisabledCountStepperDisablesBothButtons`, `::aCountAtAnEndKeepsItsInk`, `::anEmptyRangeFails`, `::aStepBelowOneFails` |
 | COMP-070 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ChoiceChipsTest.kt::chipsAreLaidOutInEqualColumnsSpacedBySmall`, `::aSelectedChipIsAccentWithAnOnAccentBodyStrongLabel`, `::everyChipHasTheMinimumTouchTarget` |
 | COMP-071 | `ChoiceChipsTest.kt::aSelectedChipIsAccentWithAnOnAccentBodyStrongLabel`, `::anUnselectedChipIsChipWithAnFgBodyLabel` |
 | COMP-072 | `ChoiceChipsTest.kt::aTapReportsTheIndexOnceAndChangesNothingItself`, `::aCallerThatKeepsTheSelectionMovesItAndShowingItReportsNothing`, `::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
