@@ -84,9 +84,6 @@ from a palette, which is a change of its own and not part of switching packages.
   releases declare no `engines` (PUB-013): the package is plain ES modules, CSS and JSON, and the
   build's Node floor is `devEngines`, which npm never checks in an app that installs the package.
   Install a release after 0.1.0 and the warning is gone.
-- **The composite gallery script.** `test.yml`'s `composite-gallery` job downloads
-  `scripts/composite-gallery.mjs` from `chores-web-design-tokens`' `main` branch. coldfront-ui has
-  no copy of it, so the job keeps pointing at design-tokens' repository until it has one.
 
 ## Migration order
 
@@ -96,4 +93,25 @@ from a palette, which is a change of its own and not part of switching packages.
    red should differ, by the darker red above; re-record those. Any other difference is a parity
    bug to report against coldfront-ui, not a baseline to re-record.
 3. Update the comments and `docs/visual-regression.md`.
-4. Leave the composite gallery job as it is until the script has a home in coldfront-ui.
+4. Point the composite gallery job at coldfront-ui (below).
+
+## The composite gallery job
+
+`test.yml`'s `composite-gallery` job downloads `scripts/composite-gallery.mjs` from
+`chores-web-design-tokens`' `main` branch. coldfront-ui now holds that script, at the same path and
+with the same behaviour ([Repository §3](../spec/repository.md#3-the-composite-gallery-script)):
+the same arguments, the same page and the same output line. It is one file that needs only Node, so
+the job keeps downloading it with `curl`; only the URL changes, from a branch to a release tag:
+
+```sh
+curl -fsSL -o /tmp/composite-gallery.mjs \
+  https://raw.githubusercontent.com/derekwinters/coldfront-ui/vX.Y.Z/scripts/composite-gallery.mjs
+```
+
+Use the tag of the coldfront-ui release that `package.json` installs, so the gallery script and the
+tokens move together, and a change to the script reaches the app only when it moves that pin. The
+tag needs a release that contains the script: the first release made after it landed, not `v0.1.0`.
+The `node … --web .visual-baselines --android … --out gallery/index.html` step and the artifact
+upload stay as they are. The script is not in the npm tarball, which carries tokens only.
+
+This step does not depend on the others: the job can switch before or after the package does.
