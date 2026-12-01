@@ -1,0 +1,133 @@
+name: publish
+
+# Builds, checks and (on a release) publishes both outputs (docs/spec/publishing.md, decision 6 in
+# issue #1): the Android library to GitHub Packages Maven, and the npm tarball as an asset of the
+# GitHub Release, the zero-auth install that chores-web-design-tokens established.
+#
+# Reusable, and only called. With a `tag` (release-please.yml, on `release_created`) it checks out
+# the tag and publishes; with none (publish-check.yml, on every pull request) it runs every step up
+# to publishing and stops: the dry run is the release minus its last step, not an imitation of it.
+#
+# It grants itself no permissions. The caller decides: publish-check.yml holds `contents: read`;
+# release-please.yml gives this call `contents: write` (the release asset) and `packages: write`
+# (the Maven publication). No stored secret is used, only the run's own token.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag (vX.Y.Z) to publish. Empty for the dry run.
+        type: string
+        required: false
+        default: ''
+
+jobs:
+  maven:
+    name: Maven publication
+    runs-on: ubuntu-latest
+    steps:
+      # An empty ref checks out what triggered the run (the pull request); a tag checks out the
+      # release commit.
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+
+      # PUB-021: version.txt is the only version (Gradle reads it), and it must be the tag's.
+      - name: Require version.txt to match the tag
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="$(tr -d '[:space:]' < version.txt)"
+          echo "version.txt: $version, tag: $TAG"
+          test "v$version" = "$TAG"
+
+      # The same toolchain as pr.yml: JDK 17 and the Android SDK at compileSdk 35.
+      - name: Set up the JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # PUB-030: the release publication, staged into coldfront-ui/build/staging-repo. Printed so a
+      # failed check can be read against what was actually built.
+      - name: Stage the Maven publication
+        run: |
+          ./gradlew :coldfront-ui:publishReleasePublicationToStagingRepository --stacktrace
+          find coldfront-ui/build/staging-repo -type f -not -name '*.md5' -not -name '*.sha*' | sort
+          cat coldfront-ui/build/staging-repo/com/derekwinters/coldfront/coldfront-ui/*/coldfront-ui-*.pom
+
+      # PUB-001 … PUB-007
+      - name: Check the Maven publication
+        run: python3 .github/scripts/check_publication.py maven coldfront-ui/build/staging-repo "$(tr -d '[:space:]' < version.txt)"
+
+      # PUB-022, PUB-024: the same Gradle build, in the same job, so the AAR, sources jar, POM and
+      # module just checked are what is uploaded (Gradle reuses them; nothing is rebuilt).
+      - name: Publish to GitHub Packages
+        if: inputs.tag != ''
+        env:
+          ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_GitHubPackagesPassword: ${{ github.token }}
+        run: ./gradlew :coldfront-ui:publishReleasePublicationToGitHubPackagesRepository --stacktrace
+
+  npm:
+    name: npm tarball
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+
+      # PUB-021: package.json carries the same version (TOK-070); the check below holds the
+      # tarball to version.txt.
+      - name: Require version.txt to match the tag
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="$(tr -d '[:space:]' < version.txt)"
+          echo "version.txt: $version, tag: $TAG"
+          test "v$version" = "$TAG"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Build the tokens
+        run: npm run build
+
+      # PUB-010: the tarball of the dist/ just built. `--ignore-scripts` skips `prepack` (the same
+      # build again), whose log would otherwise land in the JSON on stdout, which lists every file
+      # in the tarball.
+      - name: Pack the npm tarball
+        run: |
+          mkdir -p build/npm
+          npm pack --json --ignore-scripts --pack-destination build/npm > build/npm/pack.json
+          cat build/npm/pack.json
+
+      # PUB-010, PUB-011
+      - name: Check the npm tarball
+        run: python3 .github/scripts/check_publication.py npm build/npm/pack.json package.json "$(tr -d '[:space:]' < version.txt)"
+
+      # PUB-012, PUB-023, PUB-024: the checked tarball becomes a release asset; --clobber lets a
+      # re-run replace it. It is never published to a registry.
+      - name: Attach the tarball to the release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" build/npm/*.tgz --clobber

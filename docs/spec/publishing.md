@@ -106,9 +106,10 @@ copies.
 
 - Android: GitHub Packages Maven needs credentials for every download, even of a public package.
   An app's build declares the repository with a GitHub username and a token that has
-  `read:packages` (a classic personal access token on a developer's machine; in that app's own
-  GitHub Actions, its `GITHUB_TOKEN` once the package grants that repository read access in the
-  package's settings).
+  `read:packages`: on a developer's machine a classic personal access token, kept in
+  `~/.gradle/gradle.properties`, never in the app's repository; in the app's own GitHub Actions,
+  the job's `GITHUB_TOKEN` with `packages: read`. The package inherits this repository's public
+  visibility (the Maven registry is scoped to the repository), so any such token can read it.
 - Web: the dependency is the tarball URL of PUB-023. Bumping it is a one-line change to the URL;
   Dependabot does not bump URL dependencies.
 
