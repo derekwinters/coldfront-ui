@@ -63,7 +63,7 @@
     "button": { "$value": 8, "$description": "The text buttons' corners." },
     "fab": { "$value": 16, "$description": "The floating action button's corners." },
     "chip": { "$value": 8, "$description": "A choice chip's corners." },
-    "field": { "$value": 8, "$description": "The number field's corners." },
+    "field": { "$value": 8, "$description": "The text fields' corners: the number field and the free-text field." },
     "dialog": { "$value": 28, "$description": "The alert dialog's panel's corners: Material 3's dialog shape." },
     "undo-bar": { "$value": 8, "$description": "The undo bar's corners." }
   },

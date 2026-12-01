@@ -62,15 +62,14 @@ ListLayout(
 ```
 
 Words go in `AppText` with a [text role](../theming.md#typography), and counts and scores in
-`NumericText`. The inputs, buttons and dialog are in the [gallery](../components.md).
+`NumericText`. A word the user types goes in `TextField`, and a count in `NumberField`; the
+inputs, buttons and dialog are in the [gallery](../components.md).
 
 ## Gaps
 
 - **The brand is a placeholder.** The `vocabulary` preset is shared neutrals with a violet accent
   and a coral recovery colour (decisions 10 and 31 in #1), until the app has a brand of its own.
   Changing it later changes `tokens/brand/vocabulary/` in coldfront-ui, not the app.
-- **Free text.** The library's only field is `NumberField`, which keeps digits. If the app needs
-  the user to type words, it has no library component for that yet.
 - **Anything else the app turns out to need** that the [gallery](../components.md) lacks — a
   checkbox, a card, a progress bar, bottom navigation — belongs in coldfront-ui first, as an issue
   there, rather than as a local component the app would later have to migrate off.
