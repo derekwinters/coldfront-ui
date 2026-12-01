@@ -55,21 +55,21 @@ class ScreenLayoutsTest {
 
     private val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
 
-    // COMP-120: each layout, given a 160 by 200dp box on recovery, fills all of it with bg.
+    // COMP-120: each layout, given a 110 by 200dp box on recovery, fills all of it with bg.
     @Test
     fun everyLayoutFillsItsSpaceWithBg() {
         show {
             Row(Modifier.background(colors.recovery)) {
-                Box(Modifier.size(160.dp, 200.dp).testTag("list")) { ListLayout("List") { item { AppText("Row") } } }
-                Box(Modifier.size(160.dp, 200.dp).testTag("bleed")) { FullBleedLayout { } }
-                Box(Modifier.size(160.dp, 200.dp).testTag("form")) {
+                Box(Modifier.size(110.dp, 200.dp).testTag("list")) { ListLayout("List") { item { AppText("Row") } } }
+                Box(Modifier.size(110.dp, 200.dp).testTag("bleed")) { FullBleedLayout { } }
+                Box(Modifier.size(110.dp, 200.dp).testTag("form")) {
                     FormLayout(primaryActionText = "Go", onPrimaryAction = {}) { AppText("Body") }
                 }
             }
         }
         for (tag in listOf("list", "bleed", "form")) {
             val image = composeRule.onNodeWithTag(tag).captureNode()
-            for ((x, y) in listOf(1.dp to 1.dp, 159.dp to 1.dp, 1.dp to 199.dp, 159.dp to 199.dp)) {
+            for ((x, y) in listOf(1.dp to 1.dp, 109.dp to 1.dp, 1.dp to 199.dp, 109.dp to 199.dp)) {
                 assertColorNear("$tag at $x, $y", colors.bg, image.pixelAt(x, y, density))
             }
         }
