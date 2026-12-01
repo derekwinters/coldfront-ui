@@ -663,15 +663,13 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
   the ring draws. Whatever the role, the track stays `chip`, and the outer ring keeps its `ideal`
   arc on a `line` track (COMP-151). The ring takes no `Color` for its arc.
 - **COMP-155** Against its `chip` track, the arc reaches a contrast of 3:1 (WCAG 1.4.11, a graphic
-  that carries meaning) for every arc role in every preset and mode, except the four known gaps
+  that carries meaning) for every arc role in every preset and mode, except the two known gaps
   below, which the test also holds below 3:1 so that the list is changed when one is fixed:
 
   | Preset and mode | Arc role | Arc on `chip` | Why |
   | --- | --- | --- | --- |
   | water dark | `Accent` | 2.37:1 | Simple Water's own blue, `#1361A7`, as the app drew its ring |
   | chores dark | `Neutral` | 2.18:1 | chores' own `secondary`, `#4A5568` |
-  | interval light | `Recovery` | 2.98:1 | the derived `#A88400`, chosen for 3:1 on `bg` (3.37:1) |
-  | water light | `Recovery` | 2.98:1 | the same derived `#A88400` |
 
 - **COMP-156** The sizes of COMP-150 and COMP-151 are the component's default, which a caller's
   `Modifier.size`, or a parent's smaller bounds, replaces. The ring draws to fit the size the
@@ -714,6 +712,17 @@ each of the three arcs contrasts more with `chip` than with `line` (in `interval
 both its edges, and `chip` is what Simple Water's ring, the library's first, is drawn on. The
 known gaps of COMP-155 are colour values, to be fixed in the colours (COLOR-014), not by changing
 which role the track is.
+
+Interval's and Water's light `recovery`, a value this library derived, was a gap at 2.98:1 and is
+now `#A78300`, 3.02:1 (the derived rule of COLOR §7 holds a shape colour to 3:1 on `chip`). The two
+gaps left are apps' own colours that COLOR-014 cannot move far enough: Water's blue needs about
++0.06 in HSL lightness (`#1671C2`) and chores' `secondary` +0.09 (`#5D6A82`), against the rule's
+0.02. Water's `accent` also fills its primary button, selection and toggles, so a move that size
+would change the brand, not the ring; chores' `secondary` would need a second raw-value exception
+to COLOR-013 that its web app, on design-tokens 0.4.0, would not see. Nor can the track move: Water's
+arc would reach 3:1 only on a `chip` darker than the screen's `bg`, and chores' on no colour at all,
+black included. They stay until an app changes
+its own colour.
 
 ## 17. Text field
 

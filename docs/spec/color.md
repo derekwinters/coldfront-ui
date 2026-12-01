@@ -168,9 +168,11 @@ Dark is listed first. *Derived* marks a value the source app does not ship (COLO
 dark palette, and Interval Trainer, Simple Water and Simple Stretch have no `success`, `warning`
 or `points`. Their derived values follow one rule: keep the hue and the structure, and take the
 lightness that holds the contrast rules of §5 on the light `bg` (at least 3:1 for a colour that is
-drawn as a shape, 4.5:1 for a fill that carries `onAccent` or text). The light neutrals are a
-mirror of the dark ones: `bg` `#FAFAFA`, `fg` `#121212`, `dim` `#5F6368`, `line` `#D6D6D6`,
-`chip` `#ECECEC`. `success`, `warning` and `points` are `#4CAF50`, `#FFA726` and chores' gold
+drawn as a shape, 4.5:1 for a fill that carries `onAccent` or text). A colour drawn as a shape also
+reaches 3:1 on `chip`, where the progress ring draws its arc (COMP-155): `recovery`, first derived
+as `#A88400` for 3:1 on `bg` alone (2.98:1 on `chip`), is `#A78300`, 3.02:1 on `chip` and 3.42:1
+on `bg`. The light neutrals are a mirror of the dark ones: `bg` `#FAFAFA`, `fg` `#121212`, `dim`
+`#5F6368`, `line` `#D6D6D6`, `chip` `#ECECEC`. `success`, `warning` and `points` are `#4CAF50`, `#FFA726` and chores' gold
 `#C9A84C` in dark, and `#2E7D32`, `#B26A00` and `#8B6914` in light.
 
 ### interval — Interval Trainer
@@ -187,7 +189,7 @@ Source: `designsystem/.../DesignSystemColors.kt` `Default` (accent is its `work`
 | `chip` | `#262626` | `#ECECEC` *derived* |
 | `accent` | `#2ECC71` | `#1B7F44` *derived* |
 | `onAccent` | `#121212` | `#FAFAFA` *derived* |
-| `recovery` | `#F5C518` | `#A88400` *derived* |
+| `recovery` | `#F5C518` | `#A78300` *derived* |
 | `neutral` | `#8A93A3` | `#6B7482` *derived* |
 | `destructive` | `#E53D39` *adjusted* (app: `#E53935`) | `#C62828` *derived* |
 | `ideal` | `#818589` *derived* (Simple Water's brand grey) | `#6E7276` *derived* |
@@ -209,7 +211,7 @@ Source: `designsystem/.../DesignSystemColors.kt` `Default` (`onAccent` is `fg`, 
 | `chip` | `#262626` | `#ECECEC` *derived* |
 | `accent` | `#1361A7` | `#1361A7` *derived* (unchanged: it holds 6.1:1 on light) |
 | `onAccent` | `#F5F5F5` | `#FAFAFA` *derived* |
-| `recovery` | `#F5C518` | `#A88400` *derived* |
+| `recovery` | `#F5C518` | `#A78300` *derived* |
 | `neutral` | `#8A93A3` | `#6B7482` *derived* |
 | `destructive` | `#E53D39` *adjusted* (app: `#E53935`) | `#C62828` *derived* |
 | `ideal` | `#818589` | `#6E7276` *derived* |
