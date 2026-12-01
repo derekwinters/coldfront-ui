@@ -368,6 +368,51 @@ Trainer's running screen does. [Spec](spec/components.md#16-progress-ring)
     ![vocabulary progress ring arcs, dark](screenshots/components/progress-ring/vocabulary-dark.png)
     ![vocabulary progress ring arcs, light](screenshots/components/progress-ring/vocabulary-light.png)
 
+## Progress
+
+A bar for progress towards a goal, and a spinner for waiting of unknown length. Both are `accent` on
+a track in the fill an input rests on, `chip` on a screen and `bg` in a card or a dialog, and take
+no colour: a status such as "behind" goes in text beside them. Each sheet shows Simple Stretch's
+goals for a day and chores' points towards a goal in a card, and the spinner where chores shows
+one: a loading screen, over a caption, in a card row, and beside a disabled button while a form
+saves. The spinners are drawn at the start of their turn.
+
+=== "interval"
+
+    ![interval progress, dark](screenshots/components/progress/interval-dark.png)
+    ![interval progress, light](screenshots/components/progress/interval-light.png)
+
+=== "water"
+
+    ![water progress, dark](screenshots/components/progress/water-dark.png)
+    ![water progress, light](screenshots/components/progress/water-light.png)
+
+=== "stretch"
+
+    ![stretch progress, dark](screenshots/components/progress/stretch-dark.png)
+    ![stretch progress, light](screenshots/components/progress/stretch-light.png)
+
+=== "chores"
+
+    ![chores progress, dark](screenshots/components/progress/chores-dark.png)
+    ![chores progress, light](screenshots/components/progress/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary progress, dark](screenshots/components/progress/vocabulary-dark.png)
+    ![vocabulary progress, light](screenshots/components/progress/vocabulary-light.png)
+
+### `ProgressBar`
+
+A 4dp bar as wide as it is allowed, filled from the start by a fraction from 0 to 1, announced as a
+percentage. [Spec](spec/components.md#20-progress-bar-and-loading-spinner)
+
+### `LoadingSpinner`
+
+A 40dp ring whose quarter arc turns once a second while something loads, announced as in progress;
+it needs no description. Given another size, it draws to fit with the same 4dp stroke.
+[Spec](spec/components.md#20-progress-bar-and-loading-spinner)
+
 ## Text
 
 Text is drawn in a role, never at a size ([Theming](theming.md#typography)). Typography is the same

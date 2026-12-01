@@ -72,6 +72,7 @@ screenshots on every device.
 | `HorizontalDivider()` under each list row (`GoalsScreen`, `StretchesScreen`, `SchedulesScreen`, `SkipDaysScreen`, `SettingsScreen`, `SessionScreen`'s `SessionRow`) and between today's upcoming and past reminders (`HomeScreen`) | `HorizontalDivider()`, in `line` (Stretch's `outlineVariant` already) |
 | `Card(Modifier.fillMaxWidth())` with a `Column` or `Row` padded 12dp: the daily score and `StatCard` (`TrendsScreens`), each reminder time (`ScheduleEditScreen`) | `Card(Modifier.fillMaxWidth()) { … }` (`Modifier.weight(1f)` for the stat cards), without the 12dp padding, which the card now applies (`spacing.md`); a `Row` inside keeps its own layout. The reminder card's `IconButton` becomes a `StatusIconButton` |
 | `WarningCard` (`HomeScreen`): a `Card` filled `errorContainer` | not a `Card`: the card takes no colour, and `errorContainer` is not a role (a gap, below) |
+| `LinearProgressIndicator(progress = { done / target }, Modifier.fillMaxWidth())` under each of the day's goals (`TrendsScreens`) | `ProgressBar(g.done.toFloat() / g.target)`, which fills the width itself and clamps the fraction: 4dp in `accent` on a `chip` track, filled from the start, without Material 1.3's gap and stop dot ([COMP-190](../spec/components.md#20-progress-bar-and-loading-spinner)); the count beside the name stays the app's text |
 | `Checkbox` as a `ListItem`'s `leadingContent` (`SessionScreen`'s `SessionRow`, with the progress as supporting text) | `StockListItem(entry.name, supportingText = progressLabel(entry), trailingContent = { Checkbox(checked, { onToggle() }, contentDescription = entry.name) })`. `StockListItem` has no leading slot, so the box moves to the end of the row; the `secondaryContainer` highlight has no role (a gap, below) |
 
 ## Gaps
@@ -88,7 +89,6 @@ What Stretch uses that the library has no component for. Each stays a Material w
   `SkipDaysScreen` (`FabIconButton` is icon only).
 - **The warning card**: `HomeScreen`'s `WarningCard` is filled `errorContainer`, which no role
   carries, and `Card` takes no colour; it stays a Material `Card` until there is a warning surface.
-- **A progress bar**: `LinearProgressIndicator` (`TrendsScreens`).
 - **The goal ring.** `GoalRingImage` in `ui/home/HomeRing.kt` draws several arcs, one per goal;
   `ProgressRing` draws one arc and an optional outer ring.
 - **The charts** in `ui/trends/TrendCharts.kt` and the widget's renderer
@@ -112,5 +112,5 @@ What Stretch uses that the library has no component for. Each stays a Material w
    `ListLayout`.
 4. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
    is still a gap; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`
-   (its warning card stays), `TrendsScreens` (its cards are `Card`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
+   (its warning card stays), `TrendsScreens` (its cards are `Card`s and its goal bars `ProgressBar`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.
