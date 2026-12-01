@@ -373,7 +373,7 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
 | COMP-074 | `ChoiceChipsTest.kt::descriptionsReplaceTheLabels`, `::noOptionsFails`, `::noColumnsFails`, `::descriptionsOfAnotherLengthFail` |
 | COMP-080 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `::theValueIsNumericStatAndTheSuffixIsMeta`, `::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; the `accent` cursor is drawn only while the field is focused and blinking, so it is checked by eye, not by a test |
 | COMP-081 | `NumberFieldTest.kt::onlyDigitsAreKept`, `::atMostFiveDigitsAreKept`, `::aChangeThatFiltersToTheSameValueReportsNothingAndNeitherDoesShowingIt` |
-| COMP-082 | `NumberFieldTest.kt::theFieldAsksForTheNumberKeyboardAndDone`, `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField` |
+| COMP-082 | `NumberFieldTest.kt::theFieldAsksForTheNumberKeyboardAndDone`, `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField`, `::nextWithoutACallbackStillMovesFocus` |
 | COMP-083 | `NumberFieldTest.kt::theFieldIsOneEditableNodeLabelledByItsDescription`, `::aBlankContentDescriptionFails`, `::aTapAnywhereOnTheFieldFocusesIt` |
 | COMP-090 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DurationScrollPickerTest.kt::thePickerIsSizedAsOneField`, `::theDigitsAndTheColonAreNumericInline` |
 | COMP-091 | `DurationScrollPickerTest.kt::theGivenValueIsTheCentredFullSizeRow`; the fade is in the COMP-041 screenshots |

@@ -190,6 +190,18 @@ class NumberFieldTest {
         assertEquals(1, actions)
     }
 
+    // COMP-082: without an onImeAction the action key still does the platform's part.
+    @Test
+    fun nextWithoutACallbackStillMovesFocus() {
+        show {
+            NumberField(value = "70", onValueChange = {}, contentDescription = "Weight", imeAction = ImeAction.Next)
+            NumberField(value = "180", onValueChange = {}, contentDescription = "Height")
+        }
+        field("Weight").performClick()
+        field("Weight").performImeAction()
+        field("Height").assertIsFocused()
+    }
+
     // COMP-083: one editable node labelled by its description.
     @Test
     fun theFieldIsOneEditableNodeLabelledByItsDescription() {
