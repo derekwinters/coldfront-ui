@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -51,7 +52,8 @@ class DatePickerTest {
     /** Shows a picker that owns its date the way a real caller does, recording each report. */
     private class Host(
         date: LocalDate,
-        val range: ClosedRange<LocalDate> = LocalDate.of(1900, 1, 1)..LocalDate.of(2100, 12, 31),
+        val minDate: LocalDate = LocalDate.of(1900, 1, 1),
+        val maxDate: LocalDate = LocalDate.of(2100, 12, 31),
         val enabled: Boolean = true,
         val keeps: Boolean = true,
     ) {
@@ -74,7 +76,8 @@ class DatePickerTest {
                         monthDescription = "Month",
                         yearDescription = "Year",
                         modifier = Modifier.background(colors.bg).testTag(PICKER),
-                        range = host.range,
+                        minDate = host.minDate,
+                        maxDate = host.maxDate,
                         enabled = host.enabled,
                     )
                 }
@@ -202,7 +205,7 @@ class DatePickerTest {
     // COMP-241, COMP-245: the day drum holds the shown month's days, the year drum the range's years.
     @Test
     fun theDayDrumHoldsTheDaysOfTheMonthOnShow() {
-        val host = Host(LocalDate.of(2026, 2, 10), range = LocalDate.of(2020, 1, 1)..LocalDate.of(2030, 12, 31))
+        val host = Host(LocalDate.of(2026, 2, 10), minDate = LocalDate.of(2020, 1, 1), maxDate = LocalDate.of(2030, 12, 31))
         show(host)
         assertEquals(1f..28f, drum("Day").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].range)
         assertEquals(2020f..2030f, drum("Year").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].range)
@@ -232,7 +235,7 @@ class DatePickerTest {
     // COMP-241: a date outside the range becomes its nearer end.
     @Test
     fun aDateOutsideTheRangeBecomesItsNearerEnd() {
-        val host = Host(LocalDate.of(2026, 12, 8), range = LocalDate.of(2026, 12, 1)..LocalDate.of(2027, 6, 30), keeps = false)
+        val host = Host(LocalDate.of(2026, 12, 8), minDate = LocalDate.of(2026, 12, 1), maxDate = LocalDate.of(2027, 6, 30), keeps = false)
         show(host)
         drum("Year").performSemanticsAction(SemanticsActions.SetProgress) { it(2027f) }
         drum("Day").performSemanticsAction(SemanticsActions.SetProgress) { it(1f) }
@@ -246,7 +249,7 @@ class DatePickerTest {
     // COMP-242: a date before the range shows as its start, and nothing is reported.
     @Test
     fun aDateOutsideTheRangeShowsAtTheNearerEndAndReportsNothing() {
-        val host = Host(LocalDate.of(2026, 11, 15), range = LocalDate.of(2026, 12, 1)..LocalDate.of(2100, 12, 31))
+        val host = Host(LocalDate.of(2026, 11, 15), minDate = LocalDate.of(2026, 12, 1), maxDate = LocalDate.of(2100, 12, 31))
         show(host)
         assertCentred("Dec", "Month")
         assertCentred("01", "Day")
@@ -256,17 +259,17 @@ class DatePickerTest {
 
     // COMP-242
     @Test
-    fun aRangeEndingBeforeItStartsFails() = composeRule.assertFailsToCompose("range") {
+    fun aMaxDateBeforeTheMinDateFails() = composeRule.assertFailsToCompose("maxDate") {
         DatePicker(
             LocalDate.of(2026, 12, 8), {}, "Day", "Month", "Year",
-            range = LocalDate.of(2027, 1, 1)..LocalDate.of(2026, 1, 1),
+            minDate = LocalDate.of(2027, 1, 1), maxDate = LocalDate.of(2026, 1, 1),
         )
     }
 
     // COMP-246: a month scrolled before the range reports the range's start, and the drums show it.
     @Test
     fun aMonthScrolledOutOfTheRangeReturnsToTheRange() {
-        val host = Host(LocalDate.of(2026, 12, 8), range = LocalDate.of(2026, 12, 1)..LocalDate.of(2100, 12, 31))
+        val host = Host(LocalDate.of(2026, 12, 8), minDate = LocalDate.of(2026, 12, 1), maxDate = LocalDate.of(2100, 12, 31))
         show(host)
         swipe("Dec", up = false)
         assertEquals(listOf(LocalDate.of(2026, 12, 1)), host.reports)
@@ -341,7 +344,7 @@ class DatePickerTest {
         composeRule.waitForIdle()
         val image = composeRule.onNodeWithTag(PICKER).captureNode()
         val density = composeRule.density.density
-        val corner = image.toPixelMapCorner(density)
+        val corner = image.toPixelMap()[(2 * density).toInt(), image.height - (2 * density).toInt()]
         assertColorNear("the picker's bottom start corner", colors.chip, corner)
     }
 
@@ -362,10 +365,6 @@ class DatePickerTest {
     fun aBlankYearDescriptionFails() = composeRule.assertFailsToCompose("description") {
         DatePicker(LocalDate.of(2026, 12, 8), {}, dayDescription = "Day", monthDescription = "Month", yearDescription = "")
     }
-
-    /** The pixel 2dp in from the image's bottom start corner: beside the drums, under the date. */
-    private fun androidx.compose.ui.graphics.ImageBitmap.toPixelMapCorner(density: Float) =
-        toPixelMap()[(2 * density).toInt(), height - (2 * density).toInt()]
 
     private companion object {
         const val PICKER = "date-picker"

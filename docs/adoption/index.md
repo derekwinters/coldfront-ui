@@ -42,5 +42,5 @@ edge-to-edge and pads nothing for the bars itself.
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.
 
-- **A date or time picker.** Stretch and chores-web-android draw these from Material 3, which the
-  library keeps out of its API.
+None today: the date and time pickers, the last gap two apps shared, are `DatePicker` and
+`TimePicker`.

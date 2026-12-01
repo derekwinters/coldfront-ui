@@ -1577,8 +1577,8 @@ What those call sites use that these deliberately do not take:
 ## 23. Date and time pickers
 
 - **COMP-240** `DatePicker(date, onDateChange, dayDescription, monthDescription, yearDescription,
-  modifier = Modifier, range = LocalDate.of(1900, 1, 1)..LocalDate.of(2100, 12, 31), enabled =
-  true)` is the date written out in the locale's full form (`FormatStyle.FULL`: "Tuesday,
+  modifier = Modifier, minDate = LocalDate.of(1900, 1, 1), maxDate = LocalDate.of(2100, 12, 31),
+  enabled = true)` is the date written out in the locale's full form (`FormatStyle.FULL`: "Tuesday,
   December 8, 2026" in `en-US`) in `TextRole.Body` and `fg`, centred, `spacing.sm` above three
   drums, `spacing.sm` apart: the day, the month and the year, in the order the locale's medium
   date pattern names them (month, day, year in `en-US`; day, month, year in `en-GB`). The locale
@@ -1587,14 +1587,15 @@ What those call sites use that these deliberately do not take:
   wide, its rows two digits; the month drum `size.picker.word-drum-width` wide, its rows the
   locale's short month names; the year drum `size.picker.drum-width` wide, its rows four digits.
 - **COMP-241** The day drum holds the days of the month on show (28 to 31 of them), the month drum
-  the twelve months, and the year drum the years of `range`. A drum that settles on a row reports
+  the twelve months, and the year drum the years from `minDate` to `maxDate`. A drum that settles on a row reports
   the date with that row's day, month or year and the other two units as the picker shows them; a
   day past the end of the month it lands in becomes that month's last day (31 January to February
-  is 28 February, or 29th in a leap year), and a date outside `range` becomes the nearer end of
-  it. `onDateChange` is called only when that date differs from the one shown.
-- **COMP-242** A `date` outside `range` is shown as the nearer end of it, and nothing is reported
-  until the user moves a drum. A `range` whose start is after its end fails with an
-  `IllegalArgumentException`.
+  is 28 February, or 29th in a leap year), and a date before `minDate` or after `maxDate` becomes
+  that end. `onDateChange` is called only when that date differs from the one shown.
+- **COMP-242** A `date` before `minDate` or after `maxDate` is shown as that end, and nothing is
+  reported until the user moves a drum. A `maxDate` before `minDate` fails with an
+  `IllegalArgumentException`. (The bounds are two dates rather than a `ClosedRange`: `LocalDate` is
+  `Comparable<ChronoLocalDate>`, so Kotlin's `..` cannot make a `ClosedRange<LocalDate>`.)
 - **COMP-243** `TimePicker(time, onTimeChange, hourDescription, minuteDescription,
   periodDescription, modifier = Modifier, is24Hour = DateFormat.is24HourFormat(context), enabled =
   true)` is an hour drum and a minute drum, each `size.picker.drum-width` wide, joined by a fixed
@@ -1615,14 +1616,14 @@ What those call sites use that these deliberately do not take:
   "8", the month in full, "December", the year "2026", the hour "7" or "19", the minute "30", the
   period "PM"), its rows as range information and a set-progress action, which reports as a
   settled scroll does. The range information is the value for the day (1 to the month's length),
-  the month (1 to 12), the year (the range's years), the minute (0 to 59) and the 24-hour hour (0
+  the month (1 to 12), the year (`minDate`'s to `maxDate`'s), the minute (0 to 59) and the 24-hour hour (0
   to 23), and the row's position for the 12-hour hour (0 for 12 to 11 for 11) and the period (0
   and 1). A disabled picker does not scroll, has no set-progress actions, reports each drum
   disabled and draws at `opacity.disabled`. A blank description fails with an
   `IllegalArgumentException`.
 - **COMP-246** A drum the user moved to a value the caller does not take returns to the value the
-  caller passes: when the report is ignored, or changed (a date outside the range becomes its
-  end), the drum moves to what the caller shows, without another report. The same holds for
+  caller passes: when the report is ignored, or changed (a date past `minDate` or `maxDate` becomes
+  that end), the drum moves to what the caller shows, without another report. The same holds for
   `DurationScrollPicker`'s drums, which share them.
 - **COMP-247** Neither picker has a fill: each draws on whatever is behind it, the same on a
   screen's `bg` as on a dialog's or a card's `chip` panel, so there is nothing for COMP-136 to
@@ -1630,7 +1631,7 @@ What those call sites use that these deliberately do not take:
   on `chip`.
 - **COMP-248** A pickers sheet per brand and mode — on `bg`, a `DatePicker`, a 12-hour and a
   24-hour `TimePicker`, each enabled and then disabled; and beside them two dialog panels, Simple
-  Stretch's skip-a-day date (a range starting on the day shown) and its reminder time on a 12-hour
+  Stretch's skip-a-day date (`minDate` the day shown) and its reminder time on a 12-hour
   clock — rendered inside `ColdfrontTheme(brand, darkTheme)` in `en-US`, is a committed
   screenshot, verified on every pull request. The panels are drawn in the sheet, as COMP-043
   draws them.
@@ -1684,9 +1685,9 @@ What those call sites use that these deliberately do not take:
 - **A "Today" action** (chores' Next Due): `AlertDialog` has one affirmative and one cancel. A
   caller moves its pending date to today with its own `TextButton` in the dialog's content, or
   leaves it out; a third dialog action would be a decision in #1.
-- **Selectable dates other than a range** (Material's `SelectableDates`): Stretch's rule, today
-  and later, is a range from today. Rows outside the range are drawn as the others; the drum moves
-  back into the range when it settles (COMP-246).
+- **Selectable dates other than a first and last** (Material's `SelectableDates`): Stretch's rule,
+  today and later, is `minDate = today`. Rows past either end are drawn as the others; the drum
+  moves back to the end when it settles (COMP-246).
 - **Date ranges, typed entry and a clock dial** (Material's `DateRangePicker`, its input mode and
   `TimeInput`): no call site uses them; chores' date-range filter is two single dates.
 - **Seconds, and minute steps**: no call site picks seconds or rounds minutes.
@@ -1829,7 +1830,7 @@ What those call sites use that these deliberately do not take:
 | COMP-230 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationContrastTest.kt::theLabelReachesFourAndAHalfOnChip`, `::theIconsReachThree`, `::theIndicatorReachesThreeOnChipOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree`, `::aBadgeReachesThreeOnItsRingAndOnBg`, `::aCountsTextReachesFourAndAHalf` |
 | COMP-240 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DatePickerTest.kt::theDrumsFollowTheLocalesOrderUnderTheWrittenDate`, `::theDrumsFollowTheBritishOrder`, `::theDrumsAreSizedAndDrawnAsThePickersDrums`, `::theWrittenDateIsBodyInFg`; the COMP-248 screenshots |
 | COMP-241 | `DatePickerTest.kt::scrollingTheDayDrumReportsTheDayInTheShownMonth`, `::theDayDrumHoldsTheDaysOfTheMonthOnShow`, `::aDayPastTheEndOfTheNewMonthBecomesItsLastDay`, `::aDateOutsideTheRangeBecomesItsNearerEnd` |
-| COMP-242 | `DatePickerTest.kt::aDateOutsideTheRangeShowsAtTheNearerEndAndReportsNothing`, `::aRangeEndingBeforeItStartsFails` |
+| COMP-242 | `DatePickerTest.kt::aDateOutsideTheRangeShowsAtTheNearerEndAndReportsNothing`, `::aMaxDateBeforeTheMinDateFails` |
 | COMP-243 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TimePickerTest.kt::aTwentyFourHourPickerIsTwoDrumsAndAColon`, `::aTwelveHourPickerAddsThePeriodDrum`, `::theDefaultClockFollowsTheDevicesTwentyFourHourSetting`, `::theDefaultClockFollowsTheDevicesTwelveHourSetting`; the COMP-248 screenshots |
 | COMP-244 | `TimePickerTest.kt::scrollingTheMinuteDrumKeepsTheHour`, `::theTwelveHourDrumKeepsTheHoursHalfOfTheDay`, `::movingThePeriodMovesTheTimeTwelveHours`, `::twelveIsNoonInPmAndMidnightInAm`, `::aTimeWithSecondsIsShownAndReportedAsItsMinute` |
 | COMP-245 | `DatePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aDateTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankDayDescriptionFails`, `::aBlankMonthDescriptionFails`, `::aBlankYearDescriptionFails`; `TimePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aTwentyFourHourDrumReadsItsHour`, `::aTimeTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankHourDescriptionFails`, `::aBlankMinuteDescriptionFails`, `::aBlankPeriodDescriptionFails` |

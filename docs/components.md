@@ -145,6 +145,66 @@ password. [Spec](spec/components.md#17-text-field)
 Minutes and seconds on two scrolling drums that clamp at their ends; each drum is one adjustable
 control to a screen reader. [Spec](spec/components.md#10-duration-scroll-picker)
 
+## Date and time pickers
+
+A date or a time of day on scrolling drums, the duration picker's: the date as day, month and year
+in the order the locale writes them, under the date written out in full, and the time as hour and
+minute, with AM and PM on a 12-hour clock. The pickers are content, not dialogs: to choose a date
+in a dialog, put the picker in `AlertDialog`'s content, hold the date being chosen in your own
+state, and commit it in `onConfirm`. Each sheet shows the pickers enabled and disabled, and Simple
+Stretch's skip-a-day and reminder-time dialogs.
+
+=== "interval"
+
+    ![interval pickers, dark](screenshots/components/pickers/interval-dark.png)
+    ![interval pickers, light](screenshots/components/pickers/interval-light.png)
+
+=== "water"
+
+    ![water pickers, dark](screenshots/components/pickers/water-dark.png)
+    ![water pickers, light](screenshots/components/pickers/water-light.png)
+
+=== "stretch"
+
+    ![stretch pickers, dark](screenshots/components/pickers/stretch-dark.png)
+    ![stretch pickers, light](screenshots/components/pickers/stretch-light.png)
+
+=== "chores"
+
+    ![chores pickers, dark](screenshots/components/pickers/chores-dark.png)
+    ![chores pickers, light](screenshots/components/pickers/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary pickers, dark](screenshots/components/pickers/vocabulary-dark.png)
+    ![vocabulary pickers, light](screenshots/components/pickers/vocabulary-light.png)
+
+```kotlin
+var pending by remember { mutableStateOf(LocalTime.of(10, 0)) }
+AlertDialog(
+    title = "Reminder time",
+    confirmText = "OK",
+    onConfirm = { onConfirm(pending) },
+    onDismissRequest = onDismiss,
+    cancelText = "Cancel",
+    content = { TimePicker(pending, { pending = it }, "Hour", "Minute", "AM or PM") },
+)
+```
+
+### `DatePicker`
+
+`DatePicker(date, onDateChange, dayDescription, monthDescription, yearDescription)` with an
+optional `minDate` and `maxDate` (Simple Stretch's "today and later" is `minDate = today`). A
+`LocalDate` in and out: no milliseconds and no time zone. A day past the end of a new month becomes
+its last, and a date past either end becomes that end.
+[Spec](spec/components.md#23-date-and-time-pickers)
+
+### `TimePicker`
+
+`TimePicker(time, onTimeChange, hourDescription, minuteDescription, periodDescription)`, a
+`LocalTime` to the minute. It follows the device's 12- or 24-hour setting unless you pass
+`is24Hour`. [Spec](spec/components.md#23-date-and-time-pickers)
+
 ## Checkbox and radio buttons
 
 Controls for choosing: any number of things, or one of several. Each sheet shows them enabled and

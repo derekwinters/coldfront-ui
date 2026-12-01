@@ -108,7 +108,7 @@ private fun PickersSheet(title: String, modifier: Modifier = Modifier) {
                     content = {
                         DatePicker(
                             SheetDate, {}, "Day", "Month", "Year",
-                            range = SheetDate..LocalDate.of(2100, 12, 31),
+                            minDate = SheetDate,
                         )
                     },
                 )

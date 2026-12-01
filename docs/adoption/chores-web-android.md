@@ -63,6 +63,7 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | chores-web-android today | coldfront-ui |
 | --- | --- |
 | `AlertDialog` (17 uses, among them `CompleterPickerDialog`, `ChoreFiltersDialog`, the theme and user dialogs) | `AlertDialog`, where the body is text or a library input |
+| `DatePickerDialog` with `DatePicker` (Next Due in `ChoreFormScreen`, `DateFilterField`'s start and end in `ActivityLogScreen`), from an ISO date or none, with OK and Cancel | `AlertDialog(title = label, confirmText = "OK", cancelText = "Cancel", onConfirm = { onValueChange(pending.toString()); showDatePicker = false }, …, content = { DatePicker(pending, { pending = it }, "Day", "Month", "Year") })`, with `pending` starting at `LocalDate.parse(value)` or, with no date or an unparseable one, today. The UTC-midnight millisecond conversion goes ([COMP-240](../spec/components.md#23-date-and-time-pickers)). A drum always shows a date, so there is no "no selection": OK with nothing set now sets the date shown, and Cancel still sets nothing. The chore form's Today has no third dialog action; a `TextButton("Today")` in the content can set `pending` to today, which OK then commits |
 | `Switch` | `Toggle` |
 | `FilterChip` | `ChoiceChips` |
 | `TopAppBar` | `ScreenHeader`, through a screen layout |
@@ -123,9 +124,10 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 - **The text fields `TextField` does not cover** ([Text field](../spec/components.md#17-text-field)):
   the password fields in `LoginScreen` and `SetupScreen` (`PasswordVisualTransformation`; a password
   keyboard fails in `TextField`), the theme editor's `isError` on an invalid hex colour, and the
-  read-only fields with a date-picker icon (`ChoreFormScreen`, `ActivityLogScreen`), which are
-  date pickers rather than text. The read-only fields that open a menu are `SelectField`s.
-- **Date pickers**: `DatePicker` and `DatePickerDialog`, and the app's own `DateFilterField`.
+  read-only fields with a date-picker icon (`ChoreFormScreen`, `ActivityLogScreen`): the dialog
+  they open is `AlertDialog` with a `DatePicker` (above), but the field itself, a date shown
+  read-only with a calendar `IconButton` that opens it, stays the app's `OutlinedTextField`. The
+  read-only fields that open a menu are `SelectField`s.
 - **The top bar**: `ChoresApp`'s `TopAppBar` holds the avatar menu, the notification bell and,
   on the chore list, Add chore; `ScreenHeader` takes one action, so the bar stays the app's, with
   the library's `StatusIconButton`s and badge in it.
@@ -149,7 +151,7 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
    at every change, especially to surfaces.
 3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
    buttons (the filters and completer dialogs, the chore form's types and constraints), icon
-   buttons, dialogs whose body is text or library inputs, dividers, cards (the log rows, the
+   buttons, dialogs whose body is text or library inputs (the date pickers' dialogs among them), dividers, cards (the log rows, the
    chore rows, the dashboard and user cards), progress (the loading spinners, the saving
    buttons and the dashboard's points bars), and menus (the user menu, the chore-list filter
    menus, and the timezone, due-hour and poll-interval fields as `SelectField`s), the bottom
