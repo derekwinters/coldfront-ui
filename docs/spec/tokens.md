@@ -7,9 +7,9 @@ ESM module, and the chores palettes as JSON).
 
 Section 1 is the spacing scale as the Android library exposes it: each token family is a Kotlin
 type in `com.derekwinters.coldfront.ui`, read from composition through a `CompositionLocal`.
-Sections 2 to 6 are the token source and its build. The colour roles' per-app values, their outputs
-and `ColdfrontTheme` are [Colour](color.md); the typography tokens and the type roles are
-[Typography](typography.md).
+Sections 2 to 7 are the token source and its build, and section 8 is chores' Kotlin constants. The
+colour roles' per-app values, their outputs and `ColdfrontTheme` are [Colour](color.md); the
+typography tokens and the type roles are [Typography](typography.md).
 
 ---
 
@@ -62,7 +62,9 @@ tokens (TOK-031), read from the generated Kotlin (TOK-050).
 
 > **Invariant — generated Kotlin is `internal`.** The library's public API stays hand-written
 > (`Spacing`, `ColdfrontColors`, `ColdfrontTypography`), so renaming a token never silently changes the public
-> API, and explicit API mode keeps reviewing what is public.
+> API, and explicit API mode keeps reviewing what is public. The one exception is chores'
+> constants (§8): `ChoresTokens` is public and generated, and its names are pinned instead, to
+> design-tokens 0.4.0's (TOK-081) and to the ones chores-web-android reads (TOK-083).
 
 > **Invariant — a brand never changes another brand's output.** Each brand is built on its own,
 > from its own folder, so adding or changing one brand's tokens cannot rename or revalue a
@@ -183,12 +185,10 @@ library has shipped since #19, and chores' values are what chores-web-frontend r
 Neither is rewritten to match the other here; a reconciliation would be a `fix:` to one of them,
 decided in #1 first.
 
-**No chores Kotlin.** design-tokens also emitted `DesignTokens.kt`
-(`com.derekwinters.chores.tokens`) for chores-web-android. That file is not carried over:
-chores-web-android keeps design-tokens until it migrates, and then reaches chores' values through
-the `chores` brand preset and `ColdfrontTheme` (#5), not a second set of public constants. Every
-chores value, Android ones included (`elevation.N.android`, `font.family.*.android`), is still in
-`dist/web/chores/tokens.js`, which TOK-061 holds to design-tokens.
+**chores' Kotlin.** design-tokens also emitted `DesignTokens.kt`
+(`com.derekwinters.chores.tokens`) for chores-web-android, which reads its spacing, radii, sizes,
+elevation, motion, alpha and component tiers. Its colours are the `chores` preset's
+([Colour](color.md)); everything else is `ChoresTokens` (§8).
 
 ## 6. Brand colour sets
 
@@ -219,6 +219,49 @@ entry to `ColdfrontBrand`, and list its values on the colour page. A set may ali
   refuses to install or run this repository's scripts on an older Node, and not as `engines`,
   which npm would check in every app that installs the package (PUB-013). The workflows that build
   the tokens, `tokens.yml` and `publish.yml`, set up Node 22.
+
+## 8. chores' Kotlin constants
+
+chores-web-android reads 56 constants of design-tokens' `DesignTokens.kt` that are not colours,
+from eleven of its objects: `Space` (all nine steps), `Radius`, `Stroke`, `Elevation`, `Motion`,
+`Size`, `Icon`, `Avatar`, `Alpha`, `Typography` (the brand title) and `Component` (the pill
+badge, chore row, card, top bar and notification tokens). Its `ui/theme/Tokens.kt` turns them
+into `Dp` and shapes and holds no values of its own. coldfront-ui generates the same objects from
+chores' token tree, so the app drops design-tokens by changing its imports, and draws nothing
+differently (decision 1 in #1: coldfront-ui supersedes design-tokens; #39).
+
+> **Invariant — chores' constants are design-tokens', not a second vocabulary.** `ChoresTokens`
+> carries chores' own values under design-tokens' names for chores-web-android's own screens. The
+> library's components never read it: they read `ColdfrontTheme` and the shared control tokens,
+> like every other app's. `ColdfrontTheme.spacing` stays the shared scale; chores' `space` scale
+> is not offered through the theme.
+
+> **Invariant — a value lives in one place, here too.** `ChoresTokens.kt` is generated from
+> `tokens/brand/chores/design-tokens/`, the tree chores' web output is built from, and never
+> written by hand; a chores value changes in the tree and reaches both outputs.
+
+- **TOK-080** The build writes
+  `coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/chores/ChoresTokens.kt` from chores'
+  design-tokens tree: package `com.derekwinters.coldfront.ui.chores`, a do-not-edit banner, and
+  one `public object ChoresTokens` holding exactly the `public object`s `Space`, `Radius`,
+  `Stroke`, `Elevation`, `Motion`, `Size`, `Icon`, `Avatar`, `Alpha`, `Typography` and
+  `Component`, in that order. It holds no colour (chores' colours are the `chores` preset's) and no
+  `FontWeight`, which chores-web-android does not read (the type roles carry their own weights).
+- **TOK-081** Each of those objects declares exactly the constants of the object of the same name
+  in design-tokens 0.4.0's `DesignTokens.kt` (`test/fixtures/design-tokens-0.4.0/DesignTokens.kt`,
+  design-tokens' own Android output at its `v0.4.0` tag), in the same order, with the same name
+  and the same literal, each a `public const val` typed `Int` for a whole-number literal and
+  `Float` for an `f` literal, as design-tokens' inferred types were. A string value (`radius.circle`
+  `50%`, a web-only elevation or a text transform) has no constant, as in design-tokens.
+- **TOK-082** The committed `ChoresTokens.kt` is exactly what the build generates from the
+  committed sources; CI fails a pull request whose generated Kotlin is stale (`tokens.yml`, as for
+  TOK-051).
+- **TOK-083** The 56 constants chores-web-android reads are public in the library under
+  `ChoresTokens`, with design-tokens 0.4.0's names, values and types, so each of its call sites
+  compiles and draws as before with `ChoresTokens` in place of `DesignTokens`. Removing or renaming
+  one is a breaking change (decision 5 in #1).
+- **TOK-084** No Kotlin source of the library other than `ChoresTokens.kt` refers to
+  `ChoresTokens`.
 
 ---
 
@@ -254,3 +297,8 @@ entry to `ColdfrontBrand`, and list its values on the colour page. A set may ali
 | TOK-072 | `test/package.test.js` › *TOK-072* |
 | TOK-073 | `vitest.config.js` (`coverage.thresholds`), run by `.github/workflows/tokens.yml` |
 | TOK-074 | `test/package.test.js` › *TOK-074* |
+| TOK-080 | `test/chores-kotlin.test.js` › *TOK-080* |
+| TOK-081 | `test/chores-kotlin.test.js` › *TOK-081* |
+| TOK-082 | `test/chores-kotlin.test.js` › *TOK-082*; `.github/workflows/tokens.yml` step *Require the generated Kotlin to be current* |
+| TOK-083 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/chores/ChoresTokensTest.kt::theConstantsChoresWebAndroidReadsKeepDesignTokensValues`, `::everyObjectIsDesignTokensObject` |
+| TOK-084 | `test/chores-kotlin.test.js` › *TOK-084* |

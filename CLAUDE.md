@@ -16,7 +16,8 @@ GitHub Packages, the npm tarball on the GitHub Release), the docs site, the
 pull-request checks, the Android library build (`:coldfront-ui`) with its
 coverage and screenshot gates, the token source with its build (the shared
 spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
-`chores-web-design-tokens` 0.4.0), and colour: every brand's dark and light
+`chores-web-design-tokens` 0.4.0, with its non-colour constants generated as
+the public `ChoresTokens` for chores-web-android, `docs/spec/tokens.md` §8), and colour: every brand's dark and light
 role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
 `ColdfrontTheme` (`docs/spec/color.md`); and typography: the five text roles and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
@@ -70,9 +71,9 @@ are its scopes; Material 3 stays `implementation`.
   give every colour role a value; `chores` also keeps design-tokens 0.4.0's tree
   and six palettes, unchanged). `build.js` and `src/` build it with Style
   Dictionary into the web package under `dist/` (not committed) and into
-  `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt` and
-  `GeneratedBrandColors.kt` (committed, never edited by hand: change `tokens/`,
-  run `npm run build`, commit both). Adding a brand: `docs/spec/tokens.md` §6. Tests under
+  `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt`,
+  `GeneratedBrandColors.kt` and `chores/ChoresTokens.kt` (committed, never edited by hand: change `tokens/`,
+  run `npm run build`, commit them). `ChoresTokens` is the only public generated Kotlin; no library component reads it. Adding a brand: `docs/spec/tokens.md` §6. Tests under
   `test/` are the token specification (`docs/spec/tokens.md`), at 100%
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.

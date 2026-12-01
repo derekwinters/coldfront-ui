@@ -16,8 +16,9 @@ export async function buildIntoTemp({ root = ROOT } = {}) {
   const outDir = join(dir, "dist");
   const kotlinFile = join(dir, "GeneratedTokens.kt");
   const brandKotlinFile = join(dir, "GeneratedBrandColors.kt");
-  await build({ root, outDir, kotlinFile, brandKotlinFile });
-  return { dir, outDir, kotlinFile, brandKotlinFile };
+  const choresKotlinFile = join(dir, "chores/ChoresTokens.kt");
+  await build({ root, outDir, kotlinFile, brandKotlinFile, choresKotlinFile });
+  return { dir, outDir, kotlinFile, brandKotlinFile, choresKotlinFile };
 }
 
 export const readText = (path) => readFileSync(path, "utf8");
