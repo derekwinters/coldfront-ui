@@ -312,14 +312,14 @@ one to the next from the keyboard. The minimum height is new too: the apps drew 
 - **COMP-092** A drum reports only once the user has scrolled it and it has settled: it snaps a row
   to the centre and calls `onDurationChange` with that row's value and the other unit's current
   value (never one captured when the picker appeared), and only if the row differs from the value
-  given. Showing the picker reports nothing.
+  the drum shows (the value given, clamped to the range). Showing the picker reports nothing.
 - **COMP-093** A drum stops at the ends of its range; it does not wrap from 59 to 00. A value given
   outside its range is shown at the nearer end and nothing is reported until the user scrolls.
 - **COMP-094** When the caller passes a different value, the drum moves to it without reporting.
 - **COMP-095** Each drum is one adjustable node: its description (`minutesDescription`,
   `secondsDescription`), its value as its state description, its range as range information, and a
   set-progress action that reports the value asked for, rounded and clamped to the range, as the
-  user's choice. The rows themselves are hidden from accessibility services. A disabled picker does
+  user's choice (when it differs from the value shown, as in COMP-092). The rows themselves are hidden from accessibility services. A disabled picker does
   not scroll, has no set-progress action, reports itself disabled and draws at `opacity.disabled`. A
   blank description fails with an `IllegalArgumentException`.
 
