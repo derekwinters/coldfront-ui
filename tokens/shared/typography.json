@@ -1,0 +1,159 @@
+{
+  "font": {
+    "weight": {
+      "$type": "fontWeight",
+      "$description": "The two weights the roles use (TYPE-001).",
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700
+      }
+    },
+    "family": {
+      "$description": "The numeric roles' face (TYPE-001, TYPE-010). On Android it is the bundled JetBrains Mono resource, so the Kotlin build leaves it out; the text roles use the platform's sans and name no family.",
+      "numeric": {
+        "$type": "fontFamily",
+        "$value": [
+          "JetBrains Mono",
+          "ui-monospace",
+          "monospace"
+        ]
+      }
+    }
+  },
+  "typography": {
+    "$type": "dimension",
+    "$description": "The five text roles and three numeric roles (docs/spec/typography.md, TYPE-001): sizes, line heights and letter spacing in sp on Android and px on the web.",
+    "title": {
+      "$description": "Title: screen and card titles.",
+      "size": {
+        "$value": 20
+      },
+      "line-height": {
+        "$value": 28
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.bold}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "body": {
+      "$description": "Body: ordinary text.",
+      "size": {
+        "$value": 16
+      },
+      "line-height": {
+        "$value": 24
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "body-strong": {
+      "$description": "BodyStrong: names and emphasised body text.",
+      "size": {
+        "$value": 16
+      },
+      "line-height": {
+        "$value": 24
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.bold}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "meta": {
+      "$description": "Meta: captions, hints and secondary details, drawn in dim.",
+      "size": {
+        "$value": 13
+      },
+      "line-height": {
+        "$value": 18
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "section": {
+      "$description": "Section: letter-spaced section headers, drawn in dim.",
+      "size": {
+        "$value": 13
+      },
+      "line-height": {
+        "$value": 18
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.bold}"
+      },
+      "letter-spacing": {
+        "$value": 1
+      }
+    },
+    "numeric-large": {
+      "$description": "Numeric Large (Interval Trainer's timer.large): the one big value on a screen, such as a countdown or today's total.",
+      "size": {
+        "$value": 64
+      },
+      "line-height": {
+        "$value": 72
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "numeric-stat": {
+      "$description": "Numeric Stat (timer.stat): goals, stepper and field values, totals.",
+      "size": {
+        "$value": 20
+      },
+      "line-height": {
+        "$value": 28
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    },
+    "numeric-inline": {
+      "$description": "Numeric Inline (timer.inline): a value inside a list row.",
+      "size": {
+        "$value": 16
+      },
+      "line-height": {
+        "$value": 24
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$value": 0
+      }
+    }
+  }
+}
