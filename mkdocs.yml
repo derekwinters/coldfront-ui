@@ -51,3 +51,4 @@ nav:
       - Android build: spec/build.md
       - Tokens: spec/tokens.md
       - Colour: spec/color.md
+      - Typography: spec/typography.md

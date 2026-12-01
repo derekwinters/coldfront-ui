@@ -21,18 +21,23 @@ Both outputs share one version, cut by release-please from Conventional Commits.
 
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
-Dictionary into the web package and into the Kotlin the library reads) and colour exist so far:
-every brand's dark and light colour roles, and `ColdfrontTheme`:
+Dictionary into the web package and into the Kotlin the library reads), colour and typography
+exist so far: every brand's dark and light colour roles, `ColdfrontTheme`, and the text and
+numeric roles:
 
 ```kotlin
 ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
-    Text("Hi", color = ColdfrontTheme.colors.fg)
+    AppText("Today", role = TextRole.Title)
+    NumericText("1,470", NumericRole.Large)     // JetBrains Mono, tabular figures
 }
 ```
 
 On the web, `@derekwinters/coldfront-ui/<brand>/colors.css` declares `--color-<role>` (dark on
 `:root`, light under `[data-theme="light"]`) and `/<brand>/colors` exports the same as JavaScript.
-The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
+The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
+type roles (also on the web as `--typography-<role>-<property>`) in
+[`docs/spec/typography.md`](docs/spec/typography.md). JetBrains Mono is bundled in the library under
+the [SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
 
 ## Building the tokens
@@ -60,4 +65,5 @@ release-please reads. See [`CLAUDE.md`](CLAUDE.md) for the rules.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled JetBrains Mono font is under the
+[SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt).
