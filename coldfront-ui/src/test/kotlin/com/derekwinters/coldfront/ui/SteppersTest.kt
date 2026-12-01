@@ -270,6 +270,14 @@ class SteppersTest {
         button("Fewer rounds").performClick()
         button("More rounds").performClick()
         assertEquals(emptyList<Int>(), host.reports)
+        assertEquals("the count's ink", colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("5").color)
+    }
+
+    // COMP-064: a count at an end of its range is not disabled, only its button is.
+    @Test
+    fun aCountAtAnEndKeepsItsInk() {
+        showCount(Host(1))
+        assertEquals(colors.fg, composeRule.textStyleOf("1").color)
     }
 
     // COMP-064
