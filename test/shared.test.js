@@ -43,9 +43,11 @@ describe("TOK-041: dist/web/tokens.js", () => {
     const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 };
     expect(mod.spacing).toEqual(spacing);
     expect(mod.default.spacing).toEqual(spacing);
-    // font and typography are TYPE-003 (test/typography.test.js).
-    expect(Object.keys(mod).sort()).toEqual(["default", "font", "spacing", "typography"]);
-    expect(Object.keys(mod.default).sort()).toEqual(["font", "spacing", "typography"]);
+    // font and typography are TYPE-003 (test/typography.test.js); size, radius, border and
+    // opacity are COMP-002 (test/controls.test.js).
+    const groups = ["border", "font", "opacity", "radius", "size", "spacing", "typography"];
+    expect(Object.keys(mod).sort()).toEqual([...groups, "default"].sort());
+    expect(Object.keys(mod.default).sort()).toEqual(groups);
   });
 });
 

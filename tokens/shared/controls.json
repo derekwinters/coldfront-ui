@@ -1,0 +1,37 @@
+{
+  "size": {
+    "$type": "dimension",
+    "$description": "Control sizes (docs/spec/components.md, COMP-001): dp on Android, px on the web.",
+    "touch-target": {
+      "$value": 48,
+      "$description": "The minimum touch target of every control, whatever its drawn size."
+    },
+    "icon-button": {
+      "$description": "The drawn sizes of the three icon-button roles.",
+      "status": { "$value": 38, "$description": "Status role: a circle, approximately 36 to 40, inside the 48 touch target." },
+      "transport": { "$value": 50, "$description": "Transport role: the running-screen controls, a circle." },
+      "fab": { "$value": 56, "$description": "Floating action button role." }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Corner radii (COMP-001).",
+    "button": { "$value": 8, "$description": "The text buttons' corners." },
+    "fab": { "$value": 16, "$description": "The floating action button's corners." }
+  },
+  "border": {
+    "$type": "dimension",
+    "$description": "Border strokes (COMP-001).",
+    "dashed": {
+      "$description": "The secondary button's dashed outline, drawn inside its edge.",
+      "width": { "$value": 2 },
+      "dash": { "$value": 4 },
+      "gap": { "$value": 2 }
+    }
+  },
+  "opacity": {
+    "$type": "number",
+    "$description": "Opacities (COMP-001).",
+    "disabled": { "$value": 0.38, "$description": "A disabled control's fill and ink." }
+  }
+}
