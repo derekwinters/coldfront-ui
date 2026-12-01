@@ -31,6 +31,8 @@ const TOKENS = [
   ["size.checkbox", "dimension", 18],
   ["size.radio-button.diameter", "dimension", 20],
   ["size.radio-button.dot", "dimension", 8],
+  ["size.progress-bar.height", "dimension", 4],
+  ["size.loading-spinner.diameter", "dimension", 40],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
@@ -47,6 +49,7 @@ const TOKENS = [
   ["border.progress-ring.tick-width", "dimension", 2],
   ["border.selection.width", "dimension", 2],
   ["border.divider.width", "dimension", 1],
+  ["border.loading-spinner.width", "dimension", 4],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -124,6 +127,11 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "border.progress-ring.outer-width").value).toBeLessThan(lookup(tokens, "border.progress-ring.width").value);
     expect(lookup(tokens, "border.progress-ring.width").value * 2).toBeLessThan(lookup(tokens, "size.progress-ring.diameter").value);
   });
+
+  it("leaves the loading spinner a clear centre inside its stroke", () => {
+    const tokens = readJson(SOURCE);
+    expect(lookup(tokens, "border.loading-spinner.width").value * 2).toBeLessThan(lookup(tokens, "size.loading-spinner.diameter").value);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -150,13 +158,16 @@ describe("COMP-002: the web output", () => {
       dialog: { "min-width": 280, "max-width": 560 },
       "progress-ring": { diameter: 220, "outer-gap": 4, "tick-length": 4 },
       checkbox: 18,
-      "radio-button": { diameter: 20, dot: 8 } });
+      "radio-button": { diameter: 20, dot: 8 },
+      "progress-bar": { height: 4 },
+      "loading-spinner": { diameter: 40 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12 });
     expect(mod.border).toEqual({
       dashed: { width: 2, dash: 4, gap: 2 },
       "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 },
       selection: { width: 2 },
-      divider: { width: 1 } });
+      divider: { width: 1 },
+      "loading-spinner": { width: 4 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -196,6 +207,9 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val BORDER_SELECTION_WIDTH: Int = 2",
       "internal const val RADIUS_CARD: Int = 12",
       "internal const val BORDER_DIVIDER_WIDTH: Int = 1",
+      "internal const val SIZE_PROGRESS_BAR_HEIGHT: Int = 4",
+      "internal const val SIZE_LOADING_SPINNER_DIAMETER: Int = 40",
+      "internal const val BORDER_LOADING_SPINNER_WIDTH: Int = 4",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {

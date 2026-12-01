@@ -12,7 +12,9 @@ screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, 
 apps drew their own or Material's) and the borderless `TextButton` (COMP-007, new: Simple Stretch
 and chores-web-android use Material's) and the checkbox and radio buttons (§18, new: Simple Stretch
 and chores-web-android use Material's `Checkbox` and `RadioButton`) and the divider and the card
-(§19, new: Simple Stretch and chores-web-android use Material's `HorizontalDivider` and `Card`). The
+(§19, new: Simple Stretch and chores-web-android use Material's `HorizontalDivider` and `Card`) and
+the progress bar and the loading spinner (§20, new: Simple Stretch and chores-web-android use
+Material's `LinearProgressIndicator` and `CircularProgressIndicator`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -29,10 +31,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, any other
 > labelled action `TextButton`, an icon-only action one of the three icon buttons, a checkbox
 > `Checkbox` or `CheckboxRow`, a choice of one among labelled options `RadioGroup`, and a dialog
-> `AlertDialog`, a rule between rows `HorizontalDivider`, and a surface that groups content `Card`.
+> `AlertDialog`, a rule between rows `HorizontalDivider`, a surface that groups content `Card`,
+> progress towards a goal on a line `ProgressBar`, and waiting of unknown length `LoadingSpinner`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
-> `AlertDialog`, `HorizontalDivider` and `Card` are not on an app's compile classpath at all; the
+> `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator` and
+> `CircularProgressIndicator` are not on an app's compile classpath at all; the
 > components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
 > Material only for the ripple.
 
@@ -83,6 +87,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > theme's roles (`ArcRole`), resolved from `ColdfrontTheme.colors` as the component draws. It is
 > never a `Color`, so a brand preset, an app's own `ColdfrontColors` or a chores runtime palette
 > still reaches it, and a caller cannot paint a value the contrast rules have not seen.
+
+> **Invariant — progress is drawn in `accent` on the resting fill, and the caller picks neither.**
+> `ProgressBar` and `LoadingSpinner` take no colour and no role: the indicator is `accent` and its
+> track is the fill an input rests on, `chip` on a screen and `bg` on a dialog's panel or a card
+> (COMP-192, COMP-196). A status a caller wants to show beside progress (on track, behind) is said
+> in text beside it, never only in the indicator's colour.
 
 > **Invariant — a text field never draws a password in clear.** `TextField` draws what is typed
 > as it is, so it refuses a password keyboard (COMP-164) rather than show a password on screen and
@@ -164,6 +174,9 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `border.selection.width` | 2 | The unchecked checkbox's and unselected radio button's outline, and the check's stroke (COMP-170, COMP-175) |
 | `radius.card` | 12 | `Card`'s corners (COMP-182) |
 | `border.divider.width` | 1 | `HorizontalDivider`'s thickness (COMP-180) |
+| `size.progress-bar.height` | 4 | `ProgressBar`'s height (COMP-190) |
+| `size.loading-spinner.diameter` | 40 | `LoadingSpinner`'s ring, outer edge to outer edge (COMP-194) |
+| `border.loading-spinner.width` | 4 | … its stroke |
 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
@@ -207,6 +220,10 @@ colour; here the selected circle is filled `accent` and the dot is `onAccent` (C
 The surface sizes are what Simple Stretch and chores-web-android render through Material 3's `Card`
 and `HorizontalDivider`: the card's medium shape, 12dp corners (chores' own `Corner.md`, which it
 uses for the shadow it draws around a selected theme card), and the divider's 1dp thickness.
+
+The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
+`LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
+48dp indicator less its 4dp inset) with a 4dp stroke.
 
 The structure sizes are what the apps render through Material 3: its 24dp icon grid (their back
 arrow was Material's `ArrowBack`) and its `ListItem`'s 56dp one-line and 72dp two-line rows.
@@ -431,6 +448,23 @@ the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, 
 | stretch | ![stretch surfaces, dark](../screenshots/components/surfaces/stretch-dark.png) | ![stretch surfaces, light](../screenshots/components/surfaces/stretch-light.png) |
 | chores | ![chores surfaces, dark](../screenshots/components/surfaces/chores-dark.png) | ![chores surfaces, light](../screenshots/components/surfaces/chores-light.png) |
 | vocabulary | ![vocabulary surfaces, dark](../screenshots/components/surfaces/vocabulary-dark.png) | ![vocabulary surfaces, light](../screenshots/components/surfaces/vocabulary-light.png) |
+
+- **COMP-047** A progress sheet per brand and mode — on `bg`, Simple Stretch's goals for a day (a
+  goal's name and count over a `ProgressBar`, met, partly met and not started), and a `Card` holding
+  two bars side by side with their values, as chores' dashboard draws a person's points; beside
+  them the `LoadingSpinner` where chores-web-android shows one: alone in a screen's content area, over
+  a caption (the database gate), in a card in place of a chore row's actions, and beside a disabled
+  `PrimaryButton` while a form saves — rendered inside `ColdfrontTheme(brand, darkTheme)` with the
+  test clock paused at the spinner's start (COMP-194), is a committed screenshot, verified on every
+  pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval progress, dark](../screenshots/components/progress/interval-dark.png) | ![interval progress, light](../screenshots/components/progress/interval-light.png) |
+| water | ![water progress, dark](../screenshots/components/progress/water-dark.png) | ![water progress, light](../screenshots/components/progress/water-light.png) |
+| stretch | ![stretch progress, dark](../screenshots/components/progress/stretch-dark.png) | ![stretch progress, light](../screenshots/components/progress/stretch-light.png) |
+| chores | ![chores progress, dark](../screenshots/components/progress/chores-dark.png) | ![chores progress, light](../screenshots/components/progress/chores-light.png) |
+| vocabulary | ![vocabulary progress, dark](../screenshots/components/progress/vocabulary-dark.png) | ![vocabulary progress, light](../screenshots/components/progress/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -1089,6 +1123,104 @@ What those call sites use that these deliberately do not take:
 - **A divider's colour, thickness or inset, and a `VerticalDivider`**: no call site sets any of
   them or draws a vertical rule; an inset divider is `Modifier.padding(start = …)`.
 
+## 20. Progress bar and loading spinner
+
+- **COMP-190** `ProgressBar(fraction, modifier = Modifier)` is a bar as wide as it is allowed and
+  exactly `size.progress-bar.height` high, with fully rounded ends (a corner radius of half its
+  height). Its track is the whole bar, in the resting fill (COMP-192); over it, from the start edge,
+  an `accent` indicator `fraction` of the bar's width after clamping it to 0 to 1, clipped to the
+  bar's rounded shape, so it starts rounded and ends square. A fraction of 0 or below draws the
+  track only; 1 or above, the whole bar `accent`. In a right-to-left layout the start edge is the
+  right. It is drawn with Compose Foundation, never Material's `LinearProgressIndicator`, and takes
+  no colour and no role.
+- **COMP-191** A `fraction` that is not a number (NaN) fails with an `IllegalArgumentException`,
+  for the bar as for the ring (COMP-152).
+- **COMP-192** The track of the bar and of the spinner is the fill an input rests on (COMP-136,
+  COMP-184): `chip` on a screen, `bg` on a dialog's panel or inside a `Card`, so the track stays
+  visible on the surface it sits on. The indicator is `accent` on either.
+- **COMP-193** The bar is one node to accessibility services with progress range information: the
+  clamped `fraction` in the range 0 to 1, announced as a percentage, as the ring is (COMP-153). It
+  has no click action and no text of its own; what the progress is of is the caller's to say beside
+  it.
+- **COMP-194** `LoadingSpinner(modifier = Modifier)` is a ring `size.loading-spinner.diameter`
+  across, outer edge to outer edge, centred in the component: a track of stroke
+  `border.loading-spinner.width` in the resting fill (COMP-192) and over it an `accent` arc a
+  quarter of the circle long with round caps. The arc turns clockwise, one whole turn every 1000ms
+  at a constant speed, for as long as the spinner is composed: when it first draws, it runs from 12
+  to 3 o'clock; 250ms later from 3 to 6. The component is the ring, 40dp square by default; a
+  caller's `Modifier.size`, or a parent's smaller bounds, replaces that, and the ring draws to fit
+  the smaller side, centred, with the stroke at its token width, as the ring does (COMP-156). It is
+  drawn with Compose Foundation, never Material's `CircularProgressIndicator`, and takes no colour
+  and no role.
+
+  **Invariant:** nothing the spinner draws falls outside the bounds it is laid out at, and no width
+  but the diameter is derived from them.
+
+- **COMP-195** The spinner is one node to accessibility services with indeterminate progress range
+  information (`ProgressBarRangeInfo.Indeterminate`), so a screen reader announces that something is
+  in progress, not a percentage. It has no click action, no text and requires no description: what
+  is loading is the screen's to say, and a spinner alone in a loading screen is announced as in
+  progress, as Material's is.
+- **COMP-196** In every preset and mode, `accent`, the indicator, reaches a contrast of 3:1 (WCAG
+  1.4.11) against `chip` and against `bg` — its track and its surroundings on a screen, the other
+  way round on a panel or in a card (COMP-192) — except the known gap below, which the test also
+  holds below 3:1 so that the list is changed when it is fixed:
+
+  | Preset and mode | Against `chip` | Against `bg` | Why |
+  | --- | --- | --- | --- |
+  | water dark | 2.37:1 | 2.94:1 | Simple Water's own blue, `#1361A7`, the ring's known gap too (COMP-155) |
+
+The call sites are Simple Stretch's and chores-web-android's; Simple Water and Interval Trainer draw
+no Material progress indicator (their progress is `ProgressRing`). Stretch's trends screen draws one
+`LinearProgressIndicator(progress = { done / target }, Modifier.fillMaxWidth())` under each of the
+day's goals, beneath the goal's name and its "done/target" count. chores-web-android's dashboard
+draws two in each person's card, the points of the last 7 and 30 days towards their goals,
+`fillMaxWidth()` with a transparent track and the indicator in the trend's colour (success,
+warning or error), which is also the colour of the value printed above it. Both are determinate:
+no call site draws a linear indicator without a fraction.
+
+chores-web-android draws `CircularProgressIndicator` 29 times, always indeterminate, at Material's
+default 40dp, in four places: alone in the middle of a screen's content area while it loads (the
+dashboard, the chore list, the activity, auth and points logs, the user and theme screens, every
+settings screen), above a caption while the database starts (`DbReadinessGate`), in an expanded chore
+row in place of its action buttons while one runs, and inside a `Button`, before its label, while
+a form saves or a login checks (`Modifier.padding(end = Space.sm)`, at 16dp `IconSize.sm` in the
+login, setup and auth-gate screens). No call site draws a determinate circular indicator: that is
+`ProgressRing`.
+
+The bar's indicator is `accent` and the bar takes no colour, so chores' trend colour moves off the
+bar: the value above it keeps the trend colour, which already says it in text, and the bar shows
+progress only. An indicator in `warning` would fail 3:1 in chores light (2.37:1 on `bg`), and
+colour alone cannot say "behind" to someone who cannot tell the colours apart (WCAG 1.4.1). Its
+transparent track becomes `bg` inside the card (COMP-192), which shows the remaining distance where
+chores showed none.
+
+The spinner has a track, as the ring and the bar do and as Material's indeterminate circle does not,
+so the circle it turns around is visible before the arc has moved; and it turns at one speed with a
+fixed quarter arc rather than Material's growing and shrinking one, which is enough to say "busy"
+and is simpler to hold still in a screenshot. The quarter, the 1000ms turn and the linear speed are
+behaviour, stated here, not tokens, as the picker's scale is (COMP-090).
+
+The spinner inside a button has no counterpart: the library's buttons draw a label and nothing else,
+and a spinner as wide as their padding would change their size as it appeared. A form that saves
+shows its button disabled with a `LoadingSpinner` beside it. The 16dp size those buttons asked for
+was for the inside of a button only, so it is not a token; a caller that needs another size passes
+`Modifier.size` and the spinner draws to fit.
+
+What those call sites use that these deliberately do not take:
+
+- **A colour or role for the indicator or the track**: chores' trend colours and transparent track
+  (above). `ArcRole` stays the ring's, whose phases are told apart by colour; no bar or spinner call
+  site does that.
+- **An indeterminate bar and a determinate spinner**: no call site draws either; a determinate
+  circle is `ProgressRing`.
+- **Material 3's gap between indicator and track and its stop indicator**, which Material 1.3 added
+  to the linear bar: the bar is one rounded track with the indicator over it.
+- **A spinner inside a button**, and its 16dp size (above).
+- **A `progress` lambda** as Material's newer API takes: the bar takes a `Float`, as the ring does.
+- **Reduced motion**: the spinner turns at the speed the system's animator scale gives it, as every
+  Compose animation does; it has no still state of its own.
+
 ---
 
 ## Traceability
@@ -1192,3 +1324,11 @@ What those call sites use that these deliberately do not take:
 | COMP-184 | `CardTest.kt::anUncheckedToggleInACardRestsOnBgAndACheckedOneOnAccent`, `::aFieldAndAStepperButtonInACardRestOnBg`; the COMP-046 screenshots |
 | COMP-185 | `CardTest.kt::aTapAnywhereOnAClickableCardCallsOnClickOnce`, `::aClickableCardIsOneButtonNodeReadingItsContent`, `::aClickableCardHasTheMinimumTouchTarget`, `::aControlInAClickableCardKeepsItsOwnNodeAndTap`; the ripple is drawn only while pressed, so it is checked by eye |
 | COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |
+| COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress/<brand>-<mode>.png`) |
+| COMP-190 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressBarTest.kt::theBarIsAsWideAsAllowedAndItsHeightHigh`, `::theIndicatorFillsTheFractionFromTheStart`, `::anEmptyFractionDrawsTheTrackOnly`, `::aFractionAboveOneFillsTheBar`, `::aFractionBelowZeroIsTheTrackOnly`, `::theEndsAreRounded`, `::inARightToLeftLayoutTheIndicatorStartsAtTheRight` |
+| COMP-191 | `ProgressBarTest.kt::aNaNFractionFails` |
+| COMP-192 | `ProgressBarTest.kt::inACardTheTrackIsBg`, `::inADialogTheTrackIsBg`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LoadingSpinnerTest.kt::inACardTheTrackIsBg`; the COMP-047 screenshots |
+| COMP-193 | `ProgressBarTest.kt::theBarReportsItsClampedFractionAsProgress`, `::aFractionInsideTheRangeIsReportedAsItIs`, `::theBarHasNoClickActionAndNoText` |
+| COMP-194 | `LoadingSpinnerTest.kt::theSpinnerIsTheDiameterSquare`, `::whenItFirstDrawsTheArcRunsFromTwelveToThree`, `::theArcTurnsAQuarterEvery250ms`, `::theArcTurnsOnceASecondAndRepeats`, `::theRingIsItsStrokeWideAndTheCentreIsClear`, `::aSmallerSizeDrawsTheRingInsideIt`, `::aWideSizeFitsTheRingToItsHeight` |
+| COMP-195 | `LoadingSpinnerTest.kt::theSpinnerReportsIndeterminateProgress`, `::theSpinnerHasNoClickActionAndNoText` |
+| COMP-196 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressContrastTest.kt::theIndicatorReachesThreeOnChipAndBgOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree` |
