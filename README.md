@@ -3,7 +3,7 @@
 The shared UI design system for the Coldfront Studio apps: one token source with two outputs, so
 every app is built from the same semantic roles and components while keeping its own brand.
 
-## Planned outputs
+## Outputs
 
 - **Android library** for Jetpack Compose — Maven `com.derekwinters.coldfront:coldfront-ui`,
   Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`, with a brand preset
@@ -15,7 +15,64 @@ every app is built from the same semantic roles and components while keeping its
   `chores-web-design-tokens`, whose tokens become the `chores` brand: `@derekwinters/coldfront-ui/chores`,
   `/chores/tokens.css` and `/chores/themes.json` carry exactly design-tokens 0.4.0's values and names.
 
-Both outputs share one version, cut by release-please from Conventional Commits.
+Both outputs share one version, cut by release-please from Conventional Commits, and each release
+publishes both ([`docs/spec/publishing.md`](docs/spec/publishing.md)).
+
+## Getting started
+
+Pin an exact release (replace `X.Y.Z`; the releases are listed on the
+[Releases page](https://github.com/derekwinters/coldfront-ui/releases)).
+
+### Android (Gradle)
+
+The library is on GitHub Packages, which asks for a token on every download, even of a public
+package. Declare the repository in the app's `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            name = "coldfrontUi"
+            url = uri("https://maven.pkg.github.com/derekwinters/coldfront-ui")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
+                password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
+            }
+            content { includeGroup("com.derekwinters.coldfront") }
+        }
+    }
+}
+```
+
+and depend on it in the module:
+
+```kotlin
+dependencies {
+    implementation("com.derekwinters.coldfront:coldfront-ui:X.Y.Z")
+}
+```
+
+On a developer's machine, put `gpr.user` (your GitHub username) and `gpr.key` (a classic personal
+access token with the `read:packages` scope) in `~/.gradle/gradle.properties`, never in the app's
+repository. In the app's GitHub Actions, give the job `permissions: packages: read` and pass
+`GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the Gradle step (`GITHUB_ACTOR` is already set).
+
+The library needs Kotlin 2.0, Compose BOM 2024.12.01, `minSdk` 26 and `compileSdk` 35 or newer
+([compatibility floor](docs/spec/build.md#compatibility-floor)).
+
+### Web (npm)
+
+The package is not on a registry. Each release carries the tarball as an asset, which installs with
+no credentials (also in a Docker build), so depend on its URL in `package.json`:
+
+```json
+"@derekwinters/coldfront-ui": "https://github.com/derekwinters/coldfront-ui/releases/download/vX.Y.Z/derekwinters-coldfront-ui-X.Y.Z.tgz"
+```
+
+Dependabot does not bump URL dependencies: upgrading is a change to the two version numbers in that
+URL.
 
 ## Status
 

@@ -53,3 +53,4 @@ nav:
       - Colour: spec/color.md
       - Typography: spec/typography.md
       - Components: spec/components.md
+      - Publishing: spec/publishing.md

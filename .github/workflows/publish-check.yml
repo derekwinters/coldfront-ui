@@ -1,0 +1,20 @@
+name: publish-check
+
+# The publishing dry run (docs/spec/publishing.md §4, PUB-030): every pull request runs publish.yml
+# exactly as a release would, with no tag, so it builds and stages the Maven publication, packs the
+# npm tarball and checks both, and publishes nothing. A change that would ship a broken
+# publication fails here, not on release day.
+#
+# It runs on every pull request rather than on a paths filter, so it can be made a required
+# check: a required check a filter skips stays pending forever. Its token is read-only.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    name: dry run
+    uses: ./.github/workflows/publish.yml

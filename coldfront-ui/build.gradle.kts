@@ -4,13 +4,14 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 // The Android library every app depends on: Maven com.derekwinters.coldfront:coldfront-ui, Kotlin
-// package com.derekwinters.coldfront.ui (docs/spec/build.md).
+// package com.derekwinters.coldfront.ui (docs/spec/build.md, docs/spec/publishing.md).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kover)
     alias(libs.plugins.roborazzi)
+    `maven-publish`
 }
 
 android {
@@ -29,6 +30,13 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // PUB-002: one publication, the release AAR with its sources jar.
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
     }
 
     testOptions {
@@ -88,6 +96,67 @@ tasks.withType<Test>().configureEach {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         showCauses = true
         showStackTraces = true
+    }
+}
+
+// PUB-001: version.txt is the only version. release-please writes it and nothing else does; there
+// is no -Pversion override, so a release can only publish the version its tag names (PUB-021).
+val releaseVersion: String =
+    providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText.get().trim()
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "com.derekwinters.coldfront"
+            artifactId = "coldfront-ui"
+            version = releaseVersion
+            // AGP creates the `release` component once the project is evaluated. Its POM maps `api`
+            // to compile scope and `implementation` to runtime (PUB-004, PUB-005).
+            afterEvaluate { from(components["release"]) }
+            // PUB-003
+            pom {
+                name.set("coldfront-ui")
+                description.set(
+                    "The shared UI design system for Derek's apps: Jetpack Compose components and " +
+                        "brand themes built from one token source.",
+                )
+                url.set("https://github.com/derekwinters/coldfront-ui")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("derekwinters")
+                        name.set("Derek Winters")
+                    }
+                }
+                scm {
+                    connection.set("scm:git:https://github.com/derekwinters/coldfront-ui.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/derekwinters/coldfront-ui.git")
+                    url.set("https://github.com/derekwinters/coldfront-ui")
+                }
+            }
+        }
+    }
+    repositories {
+        // PUB-022: a release publishes here with the workflow's GITHUB_TOKEN, passed as the
+        // GitHubPackagesUsername and GitHubPackagesPassword Gradle properties. Only a task that
+        // publishes to this repository asks for them.
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/derekwinters/coldfront-ui")
+            credentials(PasswordCredentials::class)
+        }
+        // PUB-030: the dry run stages the same publication here, under the build directory, and
+        // checks it (.github/scripts/check_publication.py). Not ~/.m2, which CI caches for
+        // Robolectric.
+        maven {
+            name = "Staging"
+            url = uri(layout.buildDirectory.dir("staging-repo"))
+        }
     }
 }
 

@@ -11,7 +11,8 @@ The plan is issue #14 (roadmap) and the decisions of record are issue #1. Read
 #1 before making a design decision; a new decision is recorded there, not only
 in a pull request.
 
-**What exists today**: ai-sdlc, the release flow, the docs site, the
+**What exists today**: ai-sdlc, the release flow with publishing (Maven to
+GitHub Packages, the npm tarball on the GitHub Release), the docs site, the
 pull-request checks, the Android library build (`:coldfront-ui`) with its
 coverage and screenshot gates, the token source with its build (the shared
 spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
@@ -74,8 +75,10 @@ are its scopes; Material 3 stays `implementation`.
   resources carry a `coldfront_` prefix so an app's own resource of the same
   name cannot replace them.
 - `.github/scripts/` — repository tooling in Python, with its tests under
-  `.github/scripts/tests/`. Today that is the pull-request title check, and
-  tests that hold the release-please config to the 0.x policy (REPO-005).
+  `.github/scripts/tests/`. Today that is the pull-request title check, the
+  checks on the artifacts a release publishes (`check_publication.py`), and
+  tests that hold the release-please config to the 0.x policy (REPO-005) and
+  the publishing workflows to their shape (`docs/spec/publishing.md`).
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
   assemble. `tokens.yml` runs the token tests with coverage, builds, and fails
@@ -83,7 +86,8 @@ are its scopes; Material 3 stays `implementation`.
   `mkdocs build --strict` on every pull request and publishes it to GitHub
   Pages from `main`; `pr-title-lint.yml` checks the title; `scripts.yml` runs
   the tooling tests at 100% line coverage (`.coveragerc`); `release-please.yml`
-  cuts releases. Files carrying an `# ai-sdlc:` header are managed by ai-sdlc
+  cuts releases and calls `publish.yml` to publish them; `publish-check.yml`
+  runs `publish.yml` as a dry run on every pull request. Files carrying an `# ai-sdlc:` header are managed by ai-sdlc
   (below) — do not edit them by hand.
 - `.ai-sdlc/` — ai-sdlc's configuration (`repo-config.yml`, ours to edit) and
   the files `adopt` manages (pin, house rules, `adoption.md`).
@@ -123,8 +127,22 @@ line. Treat the rule below as non-negotiable, not a style preference.
 
 One version covers both outputs (decision 5 in #1). It lives in `version.txt`,
 written by release-please and by nothing else; release-please also writes it into
-`package.json` (`extra-files`), and the Gradle build reads it from the same
-release when publishing lands (#12).
+`package.json` (`extra-files`), and the Gradle build reads it for the Maven
+publication's version (there is no `-Pversion`).
+
+Each release publishes both outputs (`docs/spec/publishing.md`): when
+release-please reports `release_created`, `release-please.yml` calls the
+reusable `publish.yml` with the tag, which checks that `version.txt` matches
+it, stages and checks the Maven publication and publishes it to GitHub
+Packages (`com.derekwinters.coldfront:coldfront-ui`), and packs, checks and
+attaches the npm tarball to the GitHub Release (no npm registry: the release
+asset is the zero-auth install, decision 6 in #1). It is chained from
+release-please's output because a release made with `GITHUB_TOKEN` triggers no
+other workflow. `publish-check.yml` runs the same workflow with no tag on every
+pull request: the dry run, which publishes nothing. The checks are
+`.github/scripts/check_publication.py`; a new `api` or `implementation`
+dependency, or a change to what the AAR or tarball must hold, is a change to
+that script's expectations and to PUB-004 … PUB-011.
 
 Token-change severity maps to commit type like this (decision 5 in #1, the same
 table `chores-web-design-tokens` uses):
