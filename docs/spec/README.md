@@ -6,6 +6,8 @@ same pull request.
 | Page | IDs | Covers |
 | --- | --- | --- |
 | [repository.md](repository.md) | REPO-001 … REPO-004 | Pull request titles and the checks that guard `main` |
+| [build.md](build.md) | BUILD-001 … BUILD-014 | The Android library build, its compatibility floor and the pull request gates |
+| [tokens.md](tokens.md) | TOK-001 … TOK-020 | Design tokens: the spacing scale |
 
 ## Requirement IDs
 
