@@ -50,3 +50,4 @@ nav:
       - Repository: spec/repository.md
       - Android build: spec/build.md
       - Tokens: spec/tokens.md
+      - Colour: spec/color.md
