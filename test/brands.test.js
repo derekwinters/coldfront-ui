@@ -1,5 +1,5 @@
 // The brand colour sets and their outputs (docs/spec/color.md §2, §3, §5): COLOR-010 … COLOR-013,
-// COLOR-020 … COLOR-023 and COLOR-040 … COLOR-042.
+// COLOR-020 … COLOR-023 and COLOR-040 … COLOR-043.
 import { describe, it, expect, beforeAll } from "vitest";
 import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -106,7 +106,6 @@ describe("COLOR-012: each brand carries its source app's values", () => {
     chip: "#262626",
     recovery: "#F5C518",
     neutral: "#8A93A3",
-    destructive: "#E53935",
   };
   const APP_VALUES = {
     interval: {
@@ -156,6 +155,32 @@ describe("COLOR-012: each brand carries its source app's values", () => {
   );
 });
 
+describe("COLOR-014: an app value that fails §5 is adjusted, keeping its hue", () => {
+  // [brand, mode, role, the app's value, the adjusted value]
+  const ADJUSTED = [
+    ["interval", "dark", "destructive", "#E53935", "#E53D39"],
+    ["water", "dark", "destructive", "#E53935", "#E53D39"],
+    ["chores", "light", "destructive", "#D32F2F", "#CD2B2B"],
+  ];
+  // HSL hue in degrees and lightness in [0, 1].
+  function hueAndLightness(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { hue: (h * 60 + 360) % 360, lightness: (max + min) / 2 };
+  }
+
+  it.each(ADJUSTED)("%s %s %s", (brand, mode, role, app, adjusted) => {
+    expect(resolvedSet(brand, mode)[role].toUpperCase()).toBe(adjusted);
+    const before = hueAndLightness(app);
+    const after = hueAndLightness(adjusted);
+    expect(Math.abs(after.hue - before.hue), "the hue is kept").toBeLessThan(1);
+    expect(Math.abs(after.lightness - before.lightness), "only the lightness moves, and little").toBeLessThan(0.02);
+  });
+});
+
 describe("COLOR-013: the chores sets alias chores' own semantic tokens", () => {
   const MAPPING = {
     bg: "background",
@@ -174,10 +199,15 @@ describe("COLOR-013: the chores sets alias chores' own semantic tokens", () => {
     points: "points",
   };
 
+  // The one raw value: design-tokens' light `error` fails COLOR-043, and chores' semantic tokens
+  // are held to design-tokens 0.4.0 (TOK-060 … TOK-062), so the adjusted value (COLOR-014) is
+  // written in the role set instead.
+  const RAW = { light: { destructive: "#CD2B2B" } };
+
   it.each(MODES)("%s", (mode) => {
     const set = readJson(join(BRAND_DIR, "chores", `${mode}.json`));
     for (const role of ROLES) {
-      expect(set.color[role].$value, role).toBe(`{color.${mode}.${MAPPING[role]}}`);
+      expect(set.color[role].$value, role).toBe(RAW[mode]?.[role] ?? `{color.${mode}.${MAPPING[role]}}`);
     }
   });
 });
@@ -280,6 +310,13 @@ describe("contrast, every brand and mode", () => {
     it.each(everySet)("%s %s", (brand, mode) => {
       const s = resolvedSet(brand, mode);
       expect(contrast(s.dim, s.bg)).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  describe("COLOR-043: the better of fg and bg on destructive is at least 4.5:1", () => {
+    it.each(everySet)("%s %s", (brand, mode) => {
+      const s = resolvedSet(brand, mode);
+      expect(Math.max(contrast(s.fg, s.destructive), contrast(s.bg, s.destructive))).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

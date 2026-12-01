@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Simple Water's dark palette: designsystem DesignSystemColors.Default (on-accent is fg, its primaryButtonInk). success, warning and points are derived (docs/spec/color.md §7).",
+    "$description": "Simple Water's dark palette: designsystem DesignSystemColors.Default (on-accent is fg, its primaryButtonInk). destructive is adjusted from #E53935 for 4.5:1 (COLOR-014); success, warning and points are derived (docs/spec/color.md §7).",
     "bg": {
       "$value": "#121212"
     },
@@ -30,7 +30,7 @@
       "$value": "#8A93A3"
     },
     "destructive": {
-      "$value": "#E53935"
+      "$value": "#E53D39"
     },
     "ideal": {
       "$value": "#818589"

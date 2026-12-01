@@ -21,7 +21,8 @@ presets are made of. This page is the contract for both.
 > **Invariant — a brand value is written once, in its token file.** A preset is generated from
 > `tokens/brand/<brand>/<mode>.json`; its values are never repeated by hand in Kotlin, CSS or
 > JavaScript. The chores sets alias chores' own semantic tokens rather than copying their hex
-> values, so a chores colour still has one source.
+> values, so a chores colour still has one source (the one adjusted value, COLOR-013, has no
+> semantic token to alias).
 
 > **Invariant — every role, every brand, every mode.** A brand set that leaves a role out, or names
 > a role the vocabulary does not have, fails the build; it is never filled in with a default. The
@@ -32,9 +33,14 @@ presets are made of. This page is the contract for both.
 > type, so an app builds from these roles, not from `MaterialTheme.colorScheme`.
 
 > **Invariant — an app's own colour is kept, a derived one is listed.** Where a source app ships a
-> value for a role, the preset uses it unchanged. Every value an app does not ship (light sets of
-> the dark-only apps, roles an app lacks) is derived, and appears in the tables below marked
-> *derived*.
+> value for a role, the preset uses it unchanged, unless it fails a contrast rule of §5. Every
+> value an app does not ship (light sets of the dark-only apps, roles an app lacks) is derived, and
+> appears in the tables below marked *derived*.
+
+> **Invariant — an adjustment keeps the hue.** An app value that fails §5 keeps its hue and moves
+> its lightness the least that meets the rule; it is never swapped for another colour, and the
+> rule is never met by changing which role is drawn on it. The tables mark it *adjusted* with the
+> app's own value beside it.
 
 ## 1. The roles
 
@@ -84,7 +90,14 @@ its `bg` reaches 4.5:1.
   this mapping: `bg` ← `background`, `fg` ← `text`, `dim` ← `text-muted`, `line` ← `surface2`,
   `chip` ← `surface`, `accent` ← `primary`, `on-accent` ← `on-primary`, `recovery` ← `accent`,
   `neutral` ← `secondary`, `destructive` ← `error`, `ideal` ← `text-muted`, `success`,
-  `warning` and `points` ← themselves.
+  `warning` and `points` ← themselves. The one exception is the light `destructive`, the raw
+  adjusted value `#CD2B2B` (COLOR-014): design-tokens' `error`, `#d32f2f`, fails COLOR-043, and
+  chores' semantic tokens stay design-tokens 0.4.0's (TOK-060 … TOK-062), so the adjustment is
+  made in the role set and not in the tree it aliases.
+- **COLOR-014** An app value that fails a rule of §5 is adjusted: its HSL hue is kept (within
+  1°) and its lightness moved by less than 0.02, the least that meets the rule. The adjusted
+  values are Interval Trainer's and Simple Water's dark `destructive`, `#E53935` → `#E53D39`, and
+  chores' light `destructive`, `#d32f2f` → `#CD2B2B` (COLOR-043).
 
 ## 3. The outputs
 
@@ -117,8 +130,15 @@ in both modes. Held both on the token sets (Vitest) and on the Kotlin presets.
 - **COLOR-040** Body text: `fg` on `bg` is at least 4.5:1.
 - **COLOR-041** Primary-button text: `onAccent` on `accent` is at least 4.5:1.
 - **COLOR-042** Secondary text: `dim` on `bg` is at least 3:1.
+- **COLOR-043** Destructive-button text: whichever of `fg` and `bg` contrasts more with
+  `destructive` (the ink `DestructiveButton` draws, COMP-006, and `onError`, COLOR-060) is at
+  least 4.5:1 on it.
 
-Every source app's own values pass, so no app value was changed to meet them.
+Every source app's own values meet COLOR-040 … COLOR-042. COLOR-043 was missed by
+`destructive` alone: `#E53935` reached 4.43:1 on Interval Trainer's and Simple Water's dark `bg`
+(and on Vocabulary's, which copies it), and chores' light `#d32f2f` 4.26:1 on its `bg`, with
+neither `fg` nor white doing better. Those three values are adjusted (COLOR-014): `#E53D39` reaches
+4.51:1 on `#121212` and `#CD2B2B` 4.52:1 on `#f0ede6`.
 
 ## 6. `ColdfrontTheme`
 
@@ -169,7 +189,7 @@ Source: `designsystem/.../DesignSystemColors.kt` `Default` (accent is its `work`
 | `onAccent` | `#121212` | `#FAFAFA` *derived* |
 | `recovery` | `#F5C518` | `#A88400` *derived* |
 | `neutral` | `#8A93A3` | `#6B7482` *derived* |
-| `destructive` | `#E53935` | `#C62828` *derived* |
+| `destructive` | `#E53D39` *adjusted* (app: `#E53935`) | `#C62828` *derived* |
 | `ideal` | `#818589` *derived* (Simple Water's brand grey) | `#6E7276` *derived* |
 | `success` | `#4CAF50` *derived* | `#2E7D32` *derived* |
 | `warning` | `#FFA726` *derived* | `#B26A00` *derived* |
@@ -191,7 +211,7 @@ Source: `designsystem/.../DesignSystemColors.kt` `Default` (`onAccent` is `fg`, 
 | `onAccent` | `#F5F5F5` | `#FAFAFA` *derived* |
 | `recovery` | `#F5C518` | `#A88400` *derived* |
 | `neutral` | `#8A93A3` | `#6B7482` *derived* |
-| `destructive` | `#E53935` | `#C62828` *derived* |
+| `destructive` | `#E53D39` *adjusted* (app: `#E53935`) | `#C62828` *derived* |
 | `ideal` | `#818589` | `#6E7276` *derived* |
 | `success` | `#4CAF50` *derived* | `#2E7D32` *derived* |
 | `warning` | `#FFA726` *derived* | `#B26A00` *derived* |
@@ -229,7 +249,8 @@ place by the app; it is kept because the app ships it and it holds 7.8:1 on `#7F
 
 ### chores — chores
 
-Source: chores' semantic tokens (design-tokens 0.4.0), aliased by the mapping of COLOR-013.
+Source: chores' semantic tokens (design-tokens 0.4.0), aliased by the mapping of COLOR-013, but
+for the adjusted light `destructive`.
 
 | Role | Dark | Light |
 | --- | --- | --- |
@@ -242,7 +263,7 @@ Source: chores' semantic tokens (design-tokens 0.4.0), aliased by the mapping of
 | `onAccent` | `#ffffff` (`on-primary`) | `#ffffff` (`on-primary`) |
 | `recovery` | `#73B1DD` (`accent`) | `#b8860b` (`accent`) |
 | `neutral` | `#4a5568` (`secondary`) | `#7a7a6a` (`secondary`) |
-| `destructive` | `#e05c6a` (`error`) | `#d32f2f` (`error`) |
+| `destructive` | `#e05c6a` (`error`) | `#CD2B2B` *adjusted* (`error`: `#d32f2f`) |
 | `ideal` | `#7899b8` (`text-muted`) *derived* | `#555555` (`text-muted`) *derived* |
 | `success` | `#3db87a` | `#558b2f` |
 | `warning` | `#e8a930` | `#e0860b` |
@@ -269,7 +290,7 @@ violet `accent` and a coral `recovery`, distinct from every other preset.
 | `onAccent` | `#121212` | `#FAFAFA` |
 | `recovery` | `#FF8A65` | `#C2502E` |
 | `neutral` | `#8A93A3` | `#6B7482` |
-| `destructive` | `#E53935` | `#C62828` |
+| `destructive` | `#E53D39` | `#C62828` |
 | `ideal` | `#818589` | `#6E7276` |
 | `success` | `#4CAF50` | `#2E7D32` |
 | `warning` | `#FFA726` | `#B26A00` |
@@ -289,6 +310,10 @@ function.
   colours, so `fg`, `dim`, `onAccent`, `ideal` and `points` come from the chores light set when
   `background`'s relative luminance is above 0.5 and from the dark set otherwise: the rule
   chores-web-frontend and chores-web-android already use.
+
+A palette's `error` is taken as given: the `paper` palette, chores' own light colours, still
+carries design-tokens' `#d32f2f`, so it is the light preset but for `destructive` (COLOR-014). A
+household's palette is the server's data, which this library does not adjust.
 
 ## 9. Swatch sheets
 
@@ -317,6 +342,7 @@ function.
 | COLOR-011 | `test/brands.test.js` › *COLOR-011* |
 | COLOR-012 | `test/brands.test.js` › *COLOR-012*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontBrandTest.kt::presetsCarryTheirAppsValues` |
 | COLOR-013 | `test/brands.test.js` › *COLOR-013* |
+| COLOR-014 | `test/brands.test.js` › *COLOR-014*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ChoresPaletteTest.kt::choresPaperPaletteIsTheLightPresetButForItsError` |
 | COLOR-020 | `test/brands.test.js` › *COLOR-020* |
 | COLOR-021 | `test/brands.test.js` › *COLOR-021* |
 | COLOR-022 | `test/package.test.js` › *TOK-042* |
@@ -326,6 +352,7 @@ function.
 | COLOR-040 | `test/brands.test.js` › *COLOR-040*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::bodyTextReachesFourAndAHalf` |
 | COLOR-041 | `test/brands.test.js` › *COLOR-041*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::primaryButtonTextReachesFourAndAHalf` |
 | COLOR-042 | `test/brands.test.js` › *COLOR-042*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::secondaryTextReachesThree` |
+| COLOR-043 | `test/brands.test.js` › *COLOR-043*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::destructiveButtonTextReachesFourAndAHalf`, `FeedbackContrastTest.kt::theDestructiveAffirmativeReachesFourAndAHalf` |
 | COLOR-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheBrandsColorsAndSpacing`, `::spacingDefaultsToTheDefaultScale` |
 | COLOR-051 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::followsTheSystemLightSetting`, `::followsTheSystemDarkSetting` |
 | COLOR-052 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesAppColorsUnchanged` |

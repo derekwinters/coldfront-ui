@@ -37,7 +37,9 @@ Raise the app's own BOM to match in the same change, so the build file says what
 The roles map onto chores' tokens as decision 28 in #1 and
 [Colour](../spec/color.md#chores-chores) set out: `bg` is `background`, `chip` is `surface`,
 `line` is `surface2`, `accent` is `primary`, `recovery` is chores' `accent`, `neutral` is
-`secondary`, `destructive` is `error`.
+`secondary`, `destructive` is `error`. The one exception is the light preset's `destructive`,
+`#CD2B2B` rather than design-tokens' `#d32f2f`, which no text colour reaches 4.5:1 on (COLOR-014);
+a palette from `/theme` keeps its own `error`, so the `paper` palette still draws `#d32f2f`.
 
 ### What the Material widgets will see
 
