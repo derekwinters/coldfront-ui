@@ -33,6 +33,9 @@ const TOKENS = [
   ["size.radio-button.dot", "dimension", 8],
   ["size.progress-bar.height", "dimension", 4],
   ["size.loading-spinner.diameter", "dimension", 40],
+  ["size.menu.min-width", "dimension", 112],
+  ["size.menu.max-width", "dimension", 280],
+  ["size.menu.margin", "dimension", 48],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
@@ -41,6 +44,7 @@ const TOKENS = [
   ["radius.undo-bar", "dimension", 8],
   ["radius.checkbox", "dimension", 2],
   ["radius.card", "dimension", 12],
+  ["radius.menu", "dimension", 4],
   ["border.dashed.width", "dimension", 2],
   ["border.dashed.dash", "dimension", 4],
   ["border.dashed.gap", "dimension", 2],
@@ -50,6 +54,7 @@ const TOKENS = [
   ["border.selection.width", "dimension", 2],
   ["border.divider.width", "dimension", 1],
   ["border.loading-spinner.width", "dimension", 4],
+  ["border.menu.width", "dimension", 1],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -132,6 +137,13 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     const tokens = readJson(SOURCE);
     expect(lookup(tokens, "border.loading-spinner.width").value * 2).toBeLessThan(lookup(tokens, "size.loading-spinner.diameter").value);
   });
+
+  it("keeps the menu's minimum width below its maximum, and its margin at least a touch target", () => {
+    const tokens = readJson(SOURCE);
+    expect(lookup(tokens, "size.menu.min-width").value).toBeLessThan(lookup(tokens, "size.menu.max-width").value);
+    expect(lookup(tokens, "size.menu.margin").value).toBeGreaterThanOrEqual(lookup(tokens, "size.touch-target").value);
+    expect(lookup(tokens, "radius.menu").value * 2).toBeLessThan(lookup(tokens, "size.touch-target").value);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -160,14 +172,16 @@ describe("COMP-002: the web output", () => {
       checkbox: 18,
       "radio-button": { diameter: 20, dot: 8 },
       "progress-bar": { height: 4 },
-      "loading-spinner": { diameter: 40 } });
-    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12 });
+      "loading-spinner": { diameter: 40 },
+      menu: { "min-width": 112, "max-width": 280, margin: 48 } });
+    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12, menu: 4 });
     expect(mod.border).toEqual({
       dashed: { width: 2, dash: 4, gap: 2 },
       "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 },
       selection: { width: 2 },
       divider: { width: 1 },
-      "loading-spinner": { width: 4 } });
+      "loading-spinner": { width: 4 },
+      menu: { width: 1 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -210,6 +224,11 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_PROGRESS_BAR_HEIGHT: Int = 4",
       "internal const val SIZE_LOADING_SPINNER_DIAMETER: Int = 40",
       "internal const val BORDER_LOADING_SPINNER_WIDTH: Int = 4",
+      "internal const val SIZE_MENU_MIN_WIDTH: Int = 112",
+      "internal const val SIZE_MENU_MAX_WIDTH: Int = 280",
+      "internal const val SIZE_MENU_MARGIN: Int = 48",
+      "internal const val RADIUS_MENU: Int = 4",
+      "internal const val BORDER_MENU_WIDTH: Int = 1",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {

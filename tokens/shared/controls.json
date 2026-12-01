@@ -72,6 +72,12 @@
     "loading-spinner": {
       "$description": "LoadingSpinner's ring, outer edge to outer edge (COMP-194): Material 3's circular indicator, which the source apps render.",
       "diameter": { "$value": 40 }
+    },
+    "menu": {
+      "$description": "DropdownMenu's panel (COMP-200, COMP-202): Material 3's menu widths, which chores-web-android renders, and the window margin it keeps above and below, at least a touch target so a tap outside it can always reach the screen.",
+      "min-width": { "$value": 112 },
+      "max-width": { "$value": 280 },
+      "margin": { "$value": 48 }
     }
   },
   "radius": {
@@ -84,7 +90,8 @@
     "dialog": { "$value": 28, "$description": "The alert dialog's panel's corners: Material 3's dialog shape." },
     "undo-bar": { "$value": 8, "$description": "The undo bar's corners." },
     "checkbox": { "$value": 2, "$description": "The checkbox's corners (COMP-170)." },
-    "card": { "$value": 12, "$description": "The card's corners (COMP-182): Material 3's medium shape, which both source apps render." }
+    "card": { "$value": 12, "$description": "The card's corners (COMP-182): Material 3's medium shape, which both source apps render." },
+    "menu": { "$value": 4, "$description": "The menu panel's corners (COMP-200): Material 3's extra-small shape, which chores-web-android's menus render." }
   },
   "border": {
     "$type": "dimension",
@@ -112,6 +119,10 @@
     "loading-spinner": {
       "$description": "LoadingSpinner's stroke (COMP-194): Material 3's circular indicator's.",
       "width": { "$value": 4 }
+    },
+    "menu": {
+      "$description": "The menu panel's dim outline, drawn inside its edge (COMP-200).",
+      "width": { "$value": 1 }
     }
   },
   "opacity": {
