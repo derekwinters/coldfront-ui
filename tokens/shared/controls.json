@@ -64,6 +64,14 @@
       "$description": "A RadioGroup option's drawn circle and the selected option's dot (COMP-175), inside the 48 touch target.",
       "diameter": { "$value": 20 },
       "dot": { "$value": 8 }
+    },
+    "progress-bar": {
+      "$description": "ProgressBar's height (COMP-190): Material 3's linear indicator, which the source apps render.",
+      "height": { "$value": 4 }
+    },
+    "loading-spinner": {
+      "$description": "LoadingSpinner's ring, outer edge to outer edge (COMP-194): Material 3's circular indicator, which the source apps render.",
+      "diameter": { "$value": 40 }
     }
   },
   "radius": {
@@ -100,6 +108,10 @@
     "divider": {
       "$description": "The divider's thickness (COMP-180): Material 3's, which both source apps render.",
       "width": { "$value": 1 }
+    },
+    "loading-spinner": {
+      "$description": "LoadingSpinner's stroke (COMP-194): Material 3's circular indicator's.",
+      "width": { "$value": 4 }
     }
   },
   "opacity": {

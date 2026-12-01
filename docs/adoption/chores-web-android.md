@@ -82,6 +82,10 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `Card` with `Modifier.clickable` and its content padded `Space.md` or `Space.lg`: the chore row (`ChoreListScreen`), the activity log entry, the points log entry, the dashboard's person (`DashboardScreen`) | `Card(modifier, onClick = …) { … }`, the padding dropped (the card pads `spacing.md`, 12dp, so the dashboard's 16dp cards draw tighter); the ripple follows the corners and the card is one button read by its text. The outer `padding` stays the caller's |
 | `Card` without a click: `AuthLogRow`, the user rows (`UserManagementScreen`, whose edit area and delete button keep their own taps), `UserDetailScreen`'s stats and redemptions, `ChoresStatsPanel` | `Card(modifier) { … }`, the padding dropped; `surfaceVariant` (`surface2`) on the stats panel becomes `chip` (`surface`), the fill chores' web app gives cards |
 | `Card` with `elevation = Elevations.level2` and `Space.xl` padding: the `LoginScreen` and `SetupScreen` panels | `Card(Modifier.widthIn(max = Sizes.formMax)) { … }`: flat, padded 12dp, a visible change; or `FormLayout` if the screen moves to one |
+| `CircularProgressIndicator(Modifier.align(Alignment.Center))` while a screen loads (`DashboardScreen`, `ChoreListScreen`, `ActivityLogScreen`, `AuthLogScreen`, `PointsLogScreen`, `UserManagementScreen`, `UserDetailScreen`, `ThemeAdminScreen`, `ThemePreferenceScreen`, `NotificationLogScreen` and every settings screen), and the bare one in `ChoreFormScreen` and above `DbReadinessGate`'s caption | `LoadingSpinner(Modifier.align(Alignment.Center))`, or `LoadingSpinner()`: the same 40dp, in `accent` on a `chip` track (Material drew no track), and announced as in progress ([COMP-194, COMP-195](../spec/components.md#20-progress-bar-and-loading-spinner)) |
+| `CircularProgressIndicator(Modifier.padding(end = Space.sm))` in an expanded chore row in place of its action buttons (`ChoreListScreen`) | `LoadingSpinner(Modifier.padding(end = Space.sm))`; inside the chore row's `Card` its track is `bg` (COMP-192) |
+| `CircularProgressIndicator` inside a `Button` before its label while a form saves or a login checks (`ChoreFormScreen`, `SettingsScreen`, `SettingsGeneralScreen`, `SettingsAuthScreen`, `SettingsAboutScreen`, `SettingsChoresScreen`, and at `IconSize.sm` in `LoginScreen`, `SetupScreen` and `AuthGateScreen`) | `PrimaryButton("Save", onClick, enabled = !isSaving)` with `if (isSaving) LoadingSpinner()` beside it in a `Row`: the library's buttons draw text only, so the spinner moves out of the button, at 40dp. Material drew it in `primary` on the `primary` fill, where it barely showed |
+| `LinearProgressIndicator(progress, Modifier.fillMaxWidth(), color = trendColor(trend), trackColor = Color.Transparent)` in `DashboardScreen`'s `ProgressRow` | `ProgressBar(progress, Modifier.padding(top = Space.xs))`: `accent` on a `bg` track inside the person's `Card` (COMP-192). The bar takes no colour, so the trend stays on the value above it (`AppText(…, color = …)` in `success`, `warning` or `destructive`), and the bar no longer repeats it, a visible change |
 | The Even days only and Odd days only `RadioButton`s, where a tap on the selected one clears it | `RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -> … })`: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to `null`, and `selectedIndex = null` shows neither |
 
 ## The fixed values
@@ -114,8 +118,6 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
   `ActivityLogScreen`, the settings screens), which are pickers and menus rather than text.
 - **Menus and date pickers**: `DropdownMenu`, `DatePicker` and
   `DatePickerDialog`, and the app's own `DateFilterField` and `PollIntervalPicker`.
-- **Progress**: `CircularProgressIndicator` (29 uses, mostly loading states) and
-  `LinearProgressIndicator`.
 - **Navigation and badges**: the `NavigationBar` with `BadgedBox`/`Badge` counts in
   `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
   badge dot (`StatusIconButton` has no badge).
@@ -137,8 +139,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
    at every change, especially to surfaces.
 3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
    buttons (the filters and completer dialogs, the chore form's types and constraints), icon
-   buttons, dialogs whose body is text or library inputs, dividers, and cards (the log rows, the
-   chore rows, the dashboard and user cards).
+   buttons, dialogs whose body is text or library inputs, dividers, cards (the log rows, the
+   chore rows, the dashboard and user cards), and progress (the loading spinners, the saving
+   buttons and the dashboard's points bars).
 4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
    `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
    remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency
