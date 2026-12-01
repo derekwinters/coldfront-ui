@@ -32,9 +32,10 @@
       "value-width": { "$value": 96 }
     },
     "picker": {
-      "$description": "The duration picker's drum (COMP-090): one row's height and one drum's width.",
+      "$description": "The scroll pickers' drums (COMP-090, COMP-240, COMP-243): one row's height, a drum of numbers' width, and a drum of words' width (a short month or period name).",
       "row": { "$value": 40 },
-      "drum-width": { "$value": 48 }
+      "drum-width": { "$value": 48 },
+      "word-drum-width": { "$value": 72 }
     },
     "icon": {
       "$value": 24,

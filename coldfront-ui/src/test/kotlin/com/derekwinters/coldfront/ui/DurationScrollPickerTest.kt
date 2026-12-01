@@ -212,6 +212,17 @@ class DurationScrollPickerTest {
         assertEquals(emptyList<Pair<Int, Int>>(), host.reports)
     }
 
+    // COMP-094, COMP-246: a scroll the caller does not take returns the drum to the caller's value.
+    @Test
+    fun aScrollTheCallerIgnoresReturnsTheDrum() {
+        val host = Host(minutes = 0, seconds = 30, keeps = false)
+        show(host)
+        swipe("30", up = true)
+        assertEquals(1, host.reports.size)
+        assertCentred("30")
+        assertEquals("30", drum("Seconds").fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+    }
+
     // COMP-095: each drum is one adjustable node with its description, state and range.
     @OptIn(ExperimentalComposeUiApi::class)
     @Test

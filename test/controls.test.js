@@ -20,6 +20,7 @@ const TOKENS = [
   ["size.number-field.value-width", "dimension", 96],
   ["size.picker.row", "dimension", 40],
   ["size.picker.drum-width", "dimension", 48],
+  ["size.picker.word-drum-width", "dimension", 72],
   ["size.icon", "dimension", 24],
   ["size.list-item.one-line", "dimension", 56],
   ["size.list-item.two-line", "dimension", 72],
@@ -112,6 +113,7 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     }
     expect(lookup(tokens, "size.toggle.knob").value).toBeLessThan(lookup(tokens, "size.toggle.height").value);
     expect(lookup(tokens, "size.picker.drum-width").value).toBeGreaterThanOrEqual(target);
+    expect(lookup(tokens, "size.picker.word-drum-width").value).toBeGreaterThan(lookup(tokens, "size.picker.drum-width").value);
   });
 
   it("draws the checkbox and the radio button smaller than the touch target, the dot inside its circle", () => {
@@ -188,7 +190,7 @@ describe("COMP-002: the web output", () => {
       "stepper-button": 26,
       toggle: { width: 44, height: 24, knob: 18 },
       "number-field": { "value-width": 96 },
-      picker: { row: 40, "drum-width": 48 },
+      picker: { row: 40, "drum-width": 48, "word-drum-width": 72 },
       icon: 24,
       "list-item": { "one-line": 56, "two-line": 72 },
       dialog: { "min-width": 280, "max-width": 560 },
@@ -231,6 +233,7 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_NUMBER_FIELD_VALUE_WIDTH: Int = 96",
       "internal const val SIZE_PICKER_ROW: Int = 40",
       "internal const val SIZE_PICKER_DRUM_WIDTH: Int = 48",
+      "internal const val SIZE_PICKER_WORD_DRUM_WIDTH: Int = 72",
       "internal const val SIZE_ICON: Int = 24",
       "internal const val SIZE_LIST_ITEM_ONE_LINE: Int = 56",
       "internal const val SIZE_LIST_ITEM_TWO_LINE: Int = 72",
