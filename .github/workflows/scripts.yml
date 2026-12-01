@@ -2,7 +2,8 @@ name: scripts
 
 # Tests the repository tooling under .github/scripts/ and holds it to 100% line
 # coverage (.coveragerc). Today that is the pull-request title check that
-# pr-title-lint.yml runs.
+# pr-title-lint.yml runs, and the tests that hold the release-please config to
+# the pre-1.0 policy (REPO-005).
 
 on:
   pull_request:

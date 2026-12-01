@@ -53,7 +53,8 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
   resources carry a `coldfront_` prefix so an app's own resource of the same
   name cannot replace them.
 - `.github/scripts/` — repository tooling in Python, with its tests under
-  `.github/scripts/tests/`. Today that is the pull-request title check.
+  `.github/scripts/tests/`. Today that is the pull-request title check, and
+  tests that hold the release-please config to the 0.x policy (REPO-005).
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
   assemble. `tokens.yml` runs the token tests with coverage, builds, and fails
