@@ -1,0 +1,42 @@
+# This repository's ai-sdlc configuration. Hand-written; the only file under
+# `.ai-sdlc/` that ai-sdlc reads and never rewrites (it appends `skills:` once,
+# on first adoption, and then leaves this file alone).
+#
+# Schema: docs/spec/configuration.md in ai-sdlc, at the commit recorded in
+# `ai-sdlc.pin`.
+
+# Everything below the pipeline. `substrate` is implied. `pipeline` is left out
+# on purpose: its triage step waits for a human approval, and work here runs
+# unattended (decision 11 in issue #1).
+capabilities:
+  - hygiene       # Conventional Commit titles, one closing keyword per PR
+  - consistency   # spec <-> test traceability
+  - labels        # label taxonomy applied from labels.core.yml + labels.repo.yml
+  - release       # release-please, driven by the squash-merge titles
+
+# The humans who own this repository. A list, even when it is one person.
+owners:
+  - derekwinters
+
+# Milestones are named after versions, so they sort as semver.
+milestone_ordering: semver
+
+# The command that runs the whole test suite. Today the only code in the
+# repository is the pull-request title check under .github/scripts/, so this
+# runs its tests. It is replaced when the Gradle build and the token build land
+# (`./gradlew test` and `npm test`), and stays the single command that runs
+# everything.
+commands:
+  test: python3 -m unittest discover -s .github/scripts/tests
+
+# Which ai-sdlc skills this repository installs. `skills-update` opens a
+# pull request when one of them changes upstream, and a name removed here
+# is uninstalled on the next run.
+#
+# Seeded once by `adopt` from the capabilities above, and never touched
+# again: this list is yours. Add to it, prune it, or set it to `[]` to
+# install none — whatever is here is what a later adoption will honour.
+skills:
+  - github-api
+  - routines
+  - release-flow
