@@ -28,18 +28,23 @@ const TOKENS = [
   ["size.progress-ring.diameter", "dimension", 220],
   ["size.progress-ring.outer-gap", "dimension", 4],
   ["size.progress-ring.tick-length", "dimension", 4],
+  ["size.checkbox", "dimension", 18],
+  ["size.radio-button.diameter", "dimension", 20],
+  ["size.radio-button.dot", "dimension", 8],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
   ["radius.field", "dimension", 8],
   ["radius.dialog", "dimension", 28],
   ["radius.undo-bar", "dimension", 8],
+  ["radius.checkbox", "dimension", 2],
   ["border.dashed.width", "dimension", 2],
   ["border.dashed.dash", "dimension", 4],
   ["border.dashed.gap", "dimension", 2],
   ["border.progress-ring.width", "dimension", 12],
   ["border.progress-ring.outer-width", "dimension", 4],
   ["border.progress-ring.tick-width", "dimension", 2],
+  ["border.selection.width", "dimension", 2],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -93,6 +98,18 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.picker.drum-width").value).toBeGreaterThanOrEqual(target);
   });
 
+  it("draws the checkbox and the radio button smaller than the touch target, the dot inside its circle", () => {
+    const tokens = readJson(SOURCE);
+    const target = lookup(tokens, "size.touch-target").value;
+    for (const path of ["size.checkbox", "size.radio-button.diameter"]) {
+      expect(lookup(tokens, path).value, path).toBeLessThan(target);
+    }
+    const diameter = lookup(tokens, "size.radio-button.diameter").value;
+    expect(lookup(tokens, "size.radio-button.dot").value).toBeLessThan(diameter);
+    expect(lookup(tokens, "border.selection.width").value * 2).toBeLessThan(lookup(tokens, "size.checkbox").value);
+    expect(lookup(tokens, "radius.checkbox").value * 2).toBeLessThan(lookup(tokens, "size.checkbox").value);
+  });
+
   it("makes a list row at least the touch target high, and a two-line row taller than a one-line row", () => {
     const tokens = readJson(SOURCE);
     const oneLine = lookup(tokens, "size.list-item.one-line").value;
@@ -129,11 +146,14 @@ describe("COMP-002: the web output", () => {
       icon: 24,
       "list-item": { "one-line": 56, "two-line": 72 },
       dialog: { "min-width": 280, "max-width": 560 },
-      "progress-ring": { diameter: 220, "outer-gap": 4, "tick-length": 4 } });
-    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8 });
+      "progress-ring": { diameter: 220, "outer-gap": 4, "tick-length": 4 },
+      checkbox: 18,
+      "radio-button": { diameter: 20, dot: 8 } });
+    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2 });
     expect(mod.border).toEqual({
       dashed: { width: 2, dash: 4, gap: 2 },
-      "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 } });
+      "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 },
+      selection: { width: 2 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -166,6 +186,11 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val BORDER_DASHED_WIDTH: Int = 2",
       "internal const val BORDER_DASHED_DASH: Int = 4",
       "internal const val BORDER_DASHED_GAP: Int = 2",
+      "internal const val SIZE_CHECKBOX: Int = 18",
+      "internal const val SIZE_RADIO_BUTTON_DIAMETER: Int = 20",
+      "internal const val SIZE_RADIO_BUTTON_DOT: Int = 8",
+      "internal const val RADIUS_CHECKBOX: Int = 2",
+      "internal const val BORDER_SELECTION_WIDTH: Int = 2",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {

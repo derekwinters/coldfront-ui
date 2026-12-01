@@ -540,6 +540,39 @@ class AlertDialogTest {
         assertColorNear("checked track", colors.accent, input("On").captureNode().pixelAt(8.dp, 24.dp, density))
     }
 
+    // COMP-136: an unchecked checkbox's box rests on bg inside its dim outline; a checked one keeps accent.
+    @Test
+    fun anUncheckedCheckboxInThePanelRestsOnBgAndACheckedOneOnAccent() {
+        showPanel {
+            Panel(
+                text = null,
+                content = {
+                    Column {
+                        Checkbox(checked = false, onCheckedChange = {}, contentDescription = "Off")
+                        Checkbox(checked = true, onCheckedChange = {}, contentDescription = "On")
+                    }
+                },
+            )
+        }
+        val off = input("Off").captureNode()
+        assertColorNear("unchecked box", colors.bg, off.pixelAt(20.dp, 20.dp, density))
+        assertColorNear("unchecked outline", colors.dim, off.pixelAt(16.dp, 24.dp, density))
+        assertColorNear("outside the box, the panel", colors.chip, off.pixelAt(13.dp, 24.dp, density))
+        assertColorNear("checked box", colors.accent, input("On").captureNode().pixelAt(17.dp, 31.dp, density))
+    }
+
+    // COMP-136: an unselected radio button's circle rests on bg; the selected one keeps accent.
+    @Test
+    fun anUnselectedRadioButtonInThePanelRestsOnBgAndTheSelectedOneOnAccent() {
+        showPanel {
+            Panel(text = null, content = { RadioGroup(listOf("Alex", "Sam"), selectedIndex = 1, onSelect = {}) })
+        }
+        val alex = button("Alex").captureNode()
+        assertColorNear("unselected circle", colors.bg, alex.pixelAt(19.dp, 24.dp, density))
+        assertColorNear("outline", colors.dim, alex.pixelAt(15.dp, 24.dp, density))
+        assertColorNear("selected circle", colors.accent, button("Sam").captureNode().pixelAt(16.5.dp, 24.dp, density))
+    }
+
     // COMP-136, COMP-023: a disabled input in the panel is bg at the disabled opacity over the panel.
     @Test
     fun aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip() {
