@@ -53,5 +53,3 @@ What more than one app uses and the library does not provide yet. Each guide lis
 - **A field inside a dialog draws no box**, since both fill with `chip`
   ([#31](https://github.com/derekwinters/coldfront-ui/issues/31)). Simple Water's settings and
   custom-amount dialogs hold `NumberField`s.
-- **The destructive button's contrast** is below 4.5:1 in some presets
-  ([#30](https://github.com/derekwinters/coldfront-ui/issues/30)).

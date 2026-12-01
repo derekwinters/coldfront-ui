@@ -48,7 +48,7 @@ class ColorSchemeMappingTest {
     // COLOR-060: onError is whichever of fg and bg contrasts more with destructive.
     @Test
     fun onErrorIsTheMoreContrastingInk() {
-        val water = ColdfrontBrand.Water.dark // #E53935: bg 4.4:1, fg 3.9:1
+        val water = ColdfrontBrand.Water.dark // #E53D39: bg 4.5:1, fg 3.8:1
         assertEquals(water.bg, coldfrontColorScheme(water).onError)
         val deepRed = water.copy(destructive = Color(0xFF8B0000)) // fg far ahead of bg
         assertEquals(deepRed.fg, coldfrontColorScheme(deepRed).onError)

@@ -83,7 +83,9 @@ The library settled the points where Simple Water and Interval Trainer disagreed
 contrast failures; the [decisions](../decisions.md) say why. On Simple Water's screens:
 
 - The destructive button's text is dark on the red, whichever of `fg` and `bg` contrasts more
-  (decision 41). Primary buttons are unchanged: Water's `onAccent` is its `fg`.
+  (decision 41), and the red is a shade lighter, `#E53D39` for `#E53935`, so that text reaches
+  4.5:1 ([Colour](../spec/color.md), COLOR-014). Primary buttons are unchanged: Water's `onAccent`
+  is its `fg`.
 - The header is always 72dp tall, and its text action is `fg` on a `chip` fill (decisions 54, 55).
 - The undo bar's action is `fg`, not `accent` (decision 60).
 - Text rows grow slightly: the text roles now have line heights (decision 35).

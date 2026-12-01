@@ -531,19 +531,18 @@ one of these three.
   each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
   `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
 - **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
-  (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill
-  (COLOR-041), except where `destructive` itself is the limit: the destructive affirmative's text
-  reaches 4.43:1 in Interval, Water and Vocabulary dark and 4.26:1 in chores light, the most either
-  `fg` or `bg` reaches on those `destructive` values (COMP-006), and 4.5:1 in every other preset.
+  (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill:
+  `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
+  and `bg` on `destructive` (COMP-006, COLOR-043).
 
 The apps drew both actions as Material's `TextButton`: a destructive affirmative as `destructive`
 text and any other as `accent` text, both bare on the panel. On the `chip` panel `destructive` text
 is 3.6:1 in Interval, Water and Vocabulary dark and `accent` text falls to 2.4:1 in Water dark, so
 the affirmative is the library's own filled button instead — the destructive one in `destructive`,
 which marks it as destructive more plainly than red text did — and its text contrast is the
-buttons' (COMP-004, COMP-006). The four destructive figures under 4.5:1 are the `destructive` values
-of those presets, shared with `DestructiveButton` everywhere; raising them is a colour `fix:`, not a
-dialog change. Cancel stays quiet: `dim` text on nothing, as the apps drew it.
+buttons' (COMP-004, COMP-006). The destructive text once fell to 4.43:1 in Interval, Water and
+Vocabulary dark and 4.26:1 in chores light; that was those presets' `destructive` values, shared
+with `DestructiveButton` everywhere, and was fixed in the colours (COLOR-014), not the dialog. Cancel stays quiet: `dim` text on nothing, as the apps drew it.
 
 The component keeps the apps' name, `AlertDialog`. Material 3 is not on an app's compile classpath
 through this library, and an app that has Material 3 of its own imports one `AlertDialog` or the
@@ -668,7 +667,7 @@ another size passes its own `Modifier.size`, and the strokes keep their widths.
 | COMP-132 | `AlertDialogTest.kt::cancelIsBeforeTheAffirmativeAtTheEndEdge`, `::theOrderMirrorsRightToLeft`, `::theAffirmativeIsAPrimaryButton`, `::aDestructiveAffirmativeIsADestructiveButton`, `::cancelIsDimBodyStrongOnThePanel`, `::withoutCancelTextTheAffirmativeIsAlone`, `::aDisabledAffirmativeIgnoresTapsAndIsDimmed` |
 | COMP-133 | `AlertDialogTest.kt::theAffirmativeCallsOnConfirmOnce`, `::cancelCallsOnCancelOnce`, `::cancelWithoutOnCancelCallsOnDismissRequest`, `::backCallsOnDismissRequest`, `::aTapOutsideCallsOnDismissRequest`, `::nothingClosesTheDialogButTheCaller` |
 | COMP-134 | `AlertDialogTest.kt::theDialogIsShownInAWindowOfItsOwn`, `::theTitleIsAHeadingAndEachActionAButton`, `::aBlankTitleFails`, `::aBlankConfirmTextFails`, `::aBlankCancelTextFails` |
-| COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalfButWhereDestructiveIsTheLimit` |
+| COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalf` |
 | COMP-140 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/UndoBarTest.kt::theBarIsAChipFillWithItsCornersAndPadding`, `::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd`, `::theBarIsAtLeastTheTouchTargetHigh`, `::theBarFillsTheListLayoutsBottomSlot`; `FeedbackContrastTest.kt::undoBarTextReachesFourAndAHalf` |
 | COMP-141 | `UndoBarTest.kt::aTapOnTheActionCallsOnActionOnce`, `::theBarStaysUntilTheCallerRemovesIt` |
 | COMP-142 | `UndoBarTest.kt::theMessageIsAPoliteLiveRegionAndTheActionAButton`, `::aBlankMessageFails`, `::aBlankActionLabelFails` |

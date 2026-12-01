@@ -22,7 +22,7 @@ now has `implementation(project(":designsystem"))`. The app is at the library's 
 | `AppTheme { … }` in `MainActivity.onCreate` and the screens' previews | `ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = true) { … }` |
 | `AppTheme.colors`, `DesignSystemColors` (`DesignSystemColors.kt`) | `ColdfrontTheme.colors`, `ColdfrontColors` |
 | `DesignSystemColors.work` | `accent` (the green; [Colour](../spec/color.md#interval-interval-trainer)) |
-| `recovery`, `neutral`, `bg`, `fg`, `dim`, `line`, `chip`, `destructive` | the same names |
+| `recovery`, `neutral`, `bg`, `fg`, `dim`, `line`, `chip`, `destructive` | the same names (`destructive` a shade lighter, `#E53D39` for `#E53935`, so the destructive button's text reaches 4.5:1; COLOR-014) |
 | `AppTheme.spacing`, `Spacing` (`Spacing.kt`) | `ColdfrontTheme.spacing`, `Spacing`: the same six steps and values |
 | `AppTheme.timerTypography.large` / `.stat` / `.inline` (`TimerTypography.kt`) | `ColdfrontTheme.typography.numericLarge` / `.numericStat` / `.numericInline`, or `NumericText(text, NumericRole.Large)` |
 | `designSystemColorScheme` (`ColorSchemeMapping.kt`) | done inside `ColdfrontTheme` |
