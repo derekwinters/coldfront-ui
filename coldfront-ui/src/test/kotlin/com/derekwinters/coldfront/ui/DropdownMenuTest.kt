@@ -163,13 +163,14 @@ class DropdownMenuTest {
     // COMP-200: a very long label stops the panel at its maximum width and wraps.
     @Test
     fun aWideMenuIsTheMaximumWidth() {
-        // Long enough for three or more lines of Body (24dp each) at 256dp: two would fit the 48dp row.
+        // Long enough for three or more lines of Body at 256dp: two (24dp each, less Compose's trim
+        // above the first and below the last) would fit the 48dp row.
         val long = "Every assignee on the household's account, sorted by name, then by the date they joined the household"
         showPanel { MenuPanel(Modifier.testTag(PANEL)) { DropdownMenuItem(long, onClick = {}, modifier = Modifier.testTag(FIRST)) } }
         val panel = bounds(PANEL)
         assertDpNear("width", 280.dp, panel.right - panel.left)
         val label = composeRule.onNodeWithText(long, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertTrue("the label wraps: ${label.bottom - label.top}", label.bottom - label.top >= 72.dp - 0.5.dp)
+        assertTrue("the label wraps: ${label.bottom - label.top}", label.bottom - label.top > 48.dp)
         val item = bounds(FIRST)
         assertTrue("the row grows with it: ${item.bottom - item.top}", item.bottom - item.top > 48.dp)
     }
