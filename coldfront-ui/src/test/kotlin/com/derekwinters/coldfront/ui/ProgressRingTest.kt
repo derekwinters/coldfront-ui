@@ -51,12 +51,17 @@ class ProgressRingTest {
         fraction: Float,
         outerFraction: Float? = null,
         outerTicks: List<Float> = emptyList(),
+        arcRole: ArcRole? = null,
         content: @Composable () -> Unit = {},
     ) {
         composeRule.setContent {
             ColdfrontTheme(colors = colors) {
                 Box(Modifier.background(colors.bg).padding(16.dp)) {
-                    ProgressRing(fraction, Modifier.testTag(RING), outerFraction, outerTicks) { content() }
+                    if (arcRole == null) {
+                        ProgressRing(fraction, Modifier.testTag(RING), outerFraction, outerTicks) { content() }
+                    } else {
+                        ProgressRing(fraction, Modifier.testTag(RING), outerFraction, outerTicks, arcRole) { content() }
+                    }
                 }
             }
         }
@@ -219,6 +224,52 @@ class ProgressRingTest {
         show(0.6f) { AppText("1,470") }
         val text = composeRule.onNodeWithText("1,470").fetchSemanticsNode()
         assertFalse(SemanticsProperties.ProgressBarRangeInfo in text.config)
+    }
+
+    // COMP-154: a quarter in recovery from 12 to 3 o'clock; the rest is still the chip track.
+    @Test
+    fun aRecoveryArcIsRecoveryOnTheChipTrack() {
+        show(0.25f, arcRole = ArcRole.Recovery)
+        val image = ring()
+        for (degrees in listOf(15.0, 45.0, 75.0)) assertAt(image, degrees, 104.0, colors.recovery, "recovery arc")
+        for (degrees in listOf(120.0, 225.0, 315.0)) assertAt(image, degrees, 104.0, colors.chip, "track")
+    }
+
+    // COMP-154
+    @Test
+    fun aNeutralArcIsNeutralOnTheChipTrack() {
+        show(0.25f, arcRole = ArcRole.Neutral)
+        val image = ring()
+        for (degrees in listOf(15.0, 45.0, 75.0)) assertAt(image, degrees, 104.0, colors.neutral, "neutral arc")
+        for (degrees in listOf(120.0, 225.0, 315.0)) assertAt(image, degrees, 104.0, colors.chip, "track")
+    }
+
+    // COMP-154: passing Accent draws what leaving the role out draws.
+    @Test
+    fun anAccentArcIsTheDefault() {
+        show(0.25f, arcRole = ArcRole.Accent)
+        val image = ring()
+        for (degrees in listOf(15.0, 45.0, 75.0)) assertAt(image, degrees, 104.0, colors.accent, "accent arc")
+        for (degrees in listOf(120.0, 225.0, 315.0)) assertAt(image, degrees, 104.0, colors.chip, "track")
+    }
+
+    // COMP-154: the role is the inner arc's only; the outer ring is still ideal on line.
+    @Test
+    fun theArcRoleLeavesTheOuterRingIdealOnLine() {
+        show(0.5f, outerFraction = 0.5f, arcRole = ArcRole.Recovery)
+        val image = ring()
+        assertAt(image, 90.0, 104.0, colors.recovery, "ring")
+        assertAt(image, 90.0, 116.0, colors.ideal, "outer arc")
+        assertAt(image, 270.0, 116.0, colors.line, "outer track")
+    }
+
+    // COMP-154: each role reads its own colour role from the colours it is given.
+    @Test
+    fun eachArcRoleNamesItsColourRole() {
+        assertEquals(listOf(ArcRole.Accent, ArcRole.Recovery, ArcRole.Neutral), ArcRole.entries)
+        assertEquals(colors.accent, ArcRole.Accent.color(colors))
+        assertEquals(colors.recovery, ArcRole.Recovery.color(colors))
+        assertEquals(colors.neutral, ArcRole.Neutral.color(colors))
     }
 
     private companion object {

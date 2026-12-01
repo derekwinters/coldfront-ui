@@ -6,7 +6,8 @@ import org.junit.Test
 
 /**
  * WCAG contrast of the dialog's and the undo bar's text in every preset and mode
- * (docs/spec/components.md, COMP-135, COMP-137 and COMP-140), with [wcagContrast] as the oracle.
+ * (docs/spec/components.md, COMP-135, COMP-137 and COMP-140), and of the progress ring's arc on its
+ * track (COMP-155), with [wcagContrast] as the oracle.
  */
 class FeedbackContrastTest {
 
@@ -44,4 +45,34 @@ class FeedbackContrastTest {
     // COMP-140
     @Test
     fun undoBarTextReachesFourAndAHalf() = assertEveryPreset("the message and action, fg on chip") { it.fg to it.chip }
+
+    // COMP-155: every arc role on the chip track, outside the four known gaps.
+    @Test
+    fun aRingArcReachesThreeOnItsTrackOutsideTheKnownGaps() = everyPreset.forEach { (name, colors) ->
+        ArcRole.entries.filter { (name to it) !in knownRingGaps }.forEach { role ->
+            val ratio = wcagContrast(role.color(colors), colors.chip)
+            assertTrue("$name: the $role arc on chip is ${"%.2f".format(ratio)}:1, below 3:1", ratio >= 3.0)
+        }
+    }
+
+    // COMP-155: a gap that has been fixed must leave the list, so the list stays the truth.
+    @Test
+    fun theKnownRingGapsAreStillBelowThree() {
+        val presets = everyPreset.toMap()
+        knownRingGaps.forEach { (name, role) ->
+            val colors = presets.getValue(name)
+            val ratio = wcagContrast(role.color(colors), colors.chip)
+            assertTrue("$name: the $role arc on chip is ${"%.2f".format(ratio)}:1, no longer a gap", ratio < 3.0)
+        }
+    }
+
+    private companion object {
+        /** COMP-155's known gaps: the arc on its chip track below 3:1. */
+        val knownRingGaps = setOf(
+            "Water dark" to ArcRole.Accent,
+            "Chores dark" to ArcRole.Neutral,
+            "Interval light" to ArcRole.Recovery,
+            "Water light" to ArcRole.Recovery,
+        )
+    }
 }

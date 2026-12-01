@@ -38,6 +38,7 @@ public fun ProgressRing(
     modifier: Modifier = Modifier,
     outerFraction: Float? = null,
     outerTicks: List<Float> = emptyList(),
+    arcRole: ArcRole = ArcRole.Accent,
     content: @Composable BoxScope.() -> Unit,
 ) {
     require(!fraction.isNaN()) { "a progress ring's fraction must be a number, not NaN" }
@@ -100,4 +101,19 @@ private fun DrawScope.ring(radius: Float, stroke: Float, track: Color, arc: Colo
             style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
     }
+}
+
+/** The colour role a [ProgressRing]'s arc is drawn in (COMP-154). */
+public enum class ArcRole {
+    /** `accent`, the default. */
+    Accent,
+
+    /** `recovery`. */
+    Recovery,
+
+    /** `neutral`. */
+    Neutral,
+    ;
+
+    internal fun color(colors: ColdfrontColors): Color = colors.accent
 }
