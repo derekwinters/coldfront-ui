@@ -88,7 +88,6 @@ private fun SurfacesSheet(title: String, modifier: Modifier = Modifier) {
                 StockListItem("Neck roll", trailingContent = { NumericText("0:30", role = NumericRole.Inline) })
                 HorizontalDivider()
                 StockListItem("Hamstring", trailingContent = { NumericText("1:00", role = NumericRole.Inline) })
-                HorizontalDivider()
                 // chores' settings sections: the caller pads the divider.
                 HorizontalDivider(Modifier.padding(vertical = spacing.lg))
                 AppText("Timezone", role = TextRole.BodyStrong, modifier = Modifier.padding(horizontal = spacing.lg))
