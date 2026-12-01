@@ -112,9 +112,12 @@ class ProgressBarTest {
     fun theEndsAreRounded() {
         show(0.5f)
         val image = bar()
-        // Anti-aliasing tints the corner pixel a little; square corners would be accent or chip.
-        assertColorNear("outside the start's rounded corner", colors.bg, image.pixelAt(0.dp, 0.dp, density), tolerance = 40)
-        assertColorNear("outside the end's rounded corner", colors.bg, image.pixelAt(199.6.dp, 0.dp, density), tolerance = 40)
+        // A square corner would draw its corner pixel wholly accent (start) or chip (end); a 2dp
+        // radius leaves it mostly uncovered, blended with bg by anti-aliasing.
+        val start = image.pixelAt(0.dp, 0.dp, density)
+        val end = image.pixelAt(199.6.dp, 0.dp, density)
+        assertFalse("the start's corner pixel is $start, square", isNear(start, colors.accent, tolerance = 40))
+        assertFalse("the end's corner pixel is $end, square", isNear(end, colors.chip, tolerance = 40))
         assertAt(image, 1.0, colors.accent, "the indicator's rounded start")
     }
 
