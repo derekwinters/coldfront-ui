@@ -36,6 +36,11 @@ const TOKENS = [
   ["size.menu.min-width", "dimension", 112],
   ["size.menu.max-width", "dimension", 280],
   ["size.menu.margin", "dimension", 48],
+  ["size.navigation-bar.height", "dimension", 80],
+  ["size.navigation-bar.indicator-width", "dimension", 64],
+  ["size.navigation-bar.indicator-height", "dimension", 32],
+  ["size.badge.dot", "dimension", 6],
+  ["size.badge.count", "dimension", 18],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
@@ -55,6 +60,7 @@ const TOKENS = [
   ["border.divider.width", "dimension", 1],
   ["border.loading-spinner.width", "dimension", 4],
   ["border.menu.width", "dimension", 1],
+  ["border.badge.width", "dimension", 2],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -144,6 +150,24 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.menu.margin").value).toBeGreaterThanOrEqual(lookup(tokens, "size.touch-target").value);
     expect(lookup(tokens, "radius.menu").value * 2).toBeLessThan(lookup(tokens, "size.touch-target").value);
   });
+
+  it("fits the navigation bar's indicator and its icon inside the bar, the bar at least a touch target high", () => {
+    const tokens = readJson(SOURCE);
+    const height = lookup(tokens, "size.navigation-bar.height").value;
+    const indicatorHeight = lookup(tokens, "size.navigation-bar.indicator-height").value;
+    expect(height).toBeGreaterThanOrEqual(lookup(tokens, "size.touch-target").value);
+    expect(indicatorHeight).toBeLessThan(height);
+    expect(lookup(tokens, "size.icon").value).toBeLessThan(indicatorHeight);
+    expect(lookup(tokens, "size.icon").value).toBeLessThan(lookup(tokens, "size.navigation-bar.indicator-width").value);
+  });
+
+  it("draws the badge's dot smaller than its count, and both smaller than the icon they sit on", () => {
+    const tokens = readJson(SOURCE);
+    const icon = lookup(tokens, "size.icon").value;
+    expect(lookup(tokens, "size.badge.dot").value).toBeLessThan(lookup(tokens, "size.badge.count").value);
+    expect(lookup(tokens, "size.badge.count").value).toBeLessThan(icon);
+    expect(lookup(tokens, "border.badge.width").value * 2).toBeLessThan(lookup(tokens, "size.badge.dot").value);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -173,7 +197,9 @@ describe("COMP-002: the web output", () => {
       "radio-button": { diameter: 20, dot: 8 },
       "progress-bar": { height: 4 },
       "loading-spinner": { diameter: 40 },
-      menu: { "min-width": 112, "max-width": 280, margin: 48 } });
+      menu: { "min-width": 112, "max-width": 280, margin: 48 },
+      "navigation-bar": { height: 80, "indicator-width": 64, "indicator-height": 32 },
+      badge: { dot: 6, count: 18 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12, menu: 4 });
     expect(mod.border).toEqual({
       dashed: { width: 2, dash: 4, gap: 2 },
@@ -181,7 +207,8 @@ describe("COMP-002: the web output", () => {
       selection: { width: 2 },
       divider: { width: 1 },
       "loading-spinner": { width: 4 },
-      menu: { width: 1 } });
+      menu: { width: 1 },
+      badge: { width: 2 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -229,6 +256,12 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_MENU_MARGIN: Int = 48",
       "internal const val RADIUS_MENU: Int = 4",
       "internal const val BORDER_MENU_WIDTH: Int = 1",
+      "internal const val SIZE_NAVIGATION_BAR_HEIGHT: Int = 80",
+      "internal const val SIZE_NAVIGATION_BAR_INDICATOR_WIDTH: Int = 64",
+      "internal const val SIZE_NAVIGATION_BAR_INDICATOR_HEIGHT: Int = 32",
+      "internal const val SIZE_BADGE_DOT: Int = 6",
+      "internal const val SIZE_BADGE_COUNT: Int = 18",
+      "internal const val BORDER_BADGE_WIDTH: Int = 2",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {
