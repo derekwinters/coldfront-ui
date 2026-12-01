@@ -26,11 +26,10 @@ class ChoresPaletteTest {
         assertEquals(ColdfrontBrand.Chores.dark, dark)
     }
 
-    // COLOR-070: chores' paper palette (themes/paper.json) is the chores light preset but for
-    // destructive: the palette keeps design-tokens' error, #D32F2F (TOK-062), where the preset's is
-    // adjusted to #CD2B2B for COLOR-043 (COLOR-013, COLOR-014).
+    // COLOR-070: chores' paper palette (themes/paper.json) is exactly the chores light preset: its
+    // error carries the adjusted #CD2B2B (COLOR-014), made in chores' tree (TOK-066).
     @Test
-    fun choresPaperPaletteIsTheLightPresetButForItsError() {
+    fun choresPaperPaletteIsTheLightPreset() {
         val paper = ColdfrontColors.fromChoresPalette(
             background = Color(0xFFF0EDE6),
             surface = Color(0xFFFAF8F3),
@@ -40,9 +39,9 @@ class ChoresPaletteTest {
             accent = Color(0xFFB8860B),
             success = Color(0xFF558B2F),
             warning = Color(0xFFE0860B),
-            error = Color(0xFFD32F2F),
+            error = Color(0xFFCD2B2B),
         )
-        assertEquals(ColdfrontBrand.Chores.light.copy(destructive = Color(0xFFD32F2F)), paper)
+        assertEquals(ColdfrontBrand.Chores.light, paper)
     }
 
     // COLOR-070: each slot reaches its role, and the text roles follow the background.

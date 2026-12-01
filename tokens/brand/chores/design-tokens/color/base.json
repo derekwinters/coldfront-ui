@@ -21,7 +21,7 @@
       "olive-600": { "$type": "color", "$value": "#7a7a6a" },
       "green-700": { "$type": "color", "$value": "#558b2f" },
       "amber-600": { "$type": "color", "$value": "#e0860b" },
-      "red-700": { "$type": "color", "$value": "#d32f2f" },
+      "red-700": { "$type": "color", "$value": "#cd2b2b", "$description": "design-tokens 0.4.0's #d32f2f, its lightness lowered to reach 4.5:1 as chores' light error (COLOR-014, TOK-066)." },
       "ink-900": { "$type": "color", "$value": "#1a1a1a" },
       "gray-600": { "$type": "color", "$value": "#555555" },
 

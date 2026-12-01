@@ -123,19 +123,27 @@ test reaches under the 100% coverage gate (BUILD-011).
 ## 5. The `chores` brand
 
 Decision 1 in #1 absorbs `chores-web-design-tokens` here as the `chores` brand. Its token tree
-and its six runtime palettes are copied unchanged from design-tokens 0.4.0, into
+and its six runtime palettes were copied from design-tokens 0.4.0, into
 `tokens/brand/chores/design-tokens/` and `tokens/brand/chores/themes/`, and its build keeps
 design-tokens' naming, so chores-web-frontend can switch packages by changing import paths alone
-(that migration is later work in that repository). The test fixture
-`test/fixtures/design-tokens-0.4.0/` is design-tokens' own build output at its `v0.4.0` tag.
+(that migration is later work in that repository). coldfront-ui now owns those tokens, so a value
+may change here, but only as the divergence table of TOK-066 lists it: everything else stays
+design-tokens 0.4.0's. The test fixture `test/fixtures/design-tokens-0.4.0/` is design-tokens' own
+build output at its `v0.4.0` tag, and is never edited.
+
+> **Invariant — parity is checked against the untouched fixture.** The parity tests apply
+> TOK-066's table to design-tokens 0.4.0's own output and compare; a divergence is never made by
+> editing the fixture, and never left out of the table.
 
 - **TOK-060** `dist/web/chores/tokens.css` declares exactly the custom properties of
-  design-tokens 0.4.0's `tokens.css`, in the same order, each with the same value.
+  design-tokens 0.4.0's `tokens.css`, in the same order, each with the same value but for TOK-066's
+  divergences, and is otherwise the same file apart from the generator's name in the banner.
 - **TOK-061** `dist/web/chores/tokens.js` exports exactly what design-tokens 0.4.0's
-  `tokens.js` exports, named and default, deep-equal.
-- **TOK-062** `dist/web/chores/themes.json` equals design-tokens 0.4.0's `themes.json`: the six
-  palettes `dark`, `light`, `charcoal`, `paper`, `pink`, `frog` in that order, keyed by the
-  backend `/theme` API field names (role `background` is field `bg`).
+  `tokens.js` exports, named and default, deep-equal but for TOK-066's divergences, and is
+  otherwise the same file apart from the banner.
+- **TOK-062** `dist/web/chores/themes.json` equals design-tokens 0.4.0's `themes.json` but for
+  TOK-066's divergences: the six palettes `dark`, `light`, `charcoal`, `paper`, `pink`, `frog` in
+  that order, keyed by the backend `/theme` API field names (role `background` is field `bg`).
 - **TOK-063** Each palette source in `tokens/brand/chores/themes/` defines exactly the nine
   runtime roles (`background`, `surface`, `surface2`, `primary`, `secondary`, `accent`,
   `success`, `warning`, `error`). A palette file beyond the six built-ins is emitted after them,
@@ -146,6 +154,27 @@ design-tokens' naming, so chores-web-frontend can switch packages by changing im
   indices).
 - **TOK-065** design-tokens' decisions of record still hold: no border colour token, `points`
   the same in the light and dark sets, no `info` slot.
+- **TOK-066** chores' web output differs from design-tokens 0.4.0 in exactly the values of this
+  table, each changed at its source in `tokens/brand/chores/`. Every listed value is 0.4.0's
+  before and coldfront-ui's after; a value not listed is 0.4.0's.
+
+  | Output | Token | design-tokens 0.4.0 | coldfront-ui | Source | Why |
+  | --- | --- | --- | --- | --- | --- |
+  | `tokens.js` | `color.light.error` | `#d32f2f` | `#cd2b2b` | `design-tokens/color/base.json` › `base.color.red-700` | COLOR-043, adjusted by COLOR-014 |
+  | `themes.json` | `paper.error` | `#d32f2f` | `#cd2b2b` | `themes/paper.json` › `error` | the same: `paper` is chores' light set as a palette, and chores-web-frontend's default |
+
+  `tokens.css` declares only the dark set, so it has no divergence. The other palettes keep their
+  own `error`: `light` (`#cc0000`) and `charcoal` (`#999999`) already meet TOK-067, and `pink`'s
+  and `frog`'s are gaps (below).
+- **TOK-067** In chores' web output, `error` is at least 4.5:1 on `background` and on `surface`
+  for chores' own colour sets: `tokens.js` `color.dark` and `color.light`, and `themes.json`'s
+  `dark`, `light`, `charcoal` and `paper` palettes (where `background` is `bg`). Both are surfaces
+  chores-web-frontend draws `error` text on.
+
+**Gaps.** `pink` and `frog` draw `error` `#ef5350` at 3.49:1 and 2.80:1 on their `bg` (3.16:1 and
+1.86:1 on `surface`). They are household palettes with a light, saturated background, and moving
+their red to 4.5:1 is far beyond COLOR-014's limit: a brand colour change for chores' owner, not a
+contrast adjustment.
 
 **Two spacing scales.** chores keeps its own `space` scale (`xs` 4, `sm` 8, `md` 12, `lg` 16,
 `xl` 24, plus `none`, `2xs` and `2xl`…`5xl`), which disagrees with the shared `spacing` scale at
@@ -218,6 +247,8 @@ entry to `ColdfrontBrand`, and list its values on the colour page. A set may ali
 | TOK-063 | `test/chores.test.js` › *TOK-063* |
 | TOK-064 | `test/chores.test.js` › *TOK-064* |
 | TOK-065 | `test/chores.test.js` › *TOK-065* |
+| TOK-066 | `test/chores.test.js` › *TOK-066* |
+| TOK-067 | `test/chores.test.js` › *TOK-067* |
 | TOK-070 | `test/package.test.js` › *TOK-070* |
 | TOK-071 | `test/package.test.js` › *TOK-071* |
 | TOK-072 | `test/package.test.js` › *TOK-072* |

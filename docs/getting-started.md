@@ -115,4 +115,5 @@ import { dark, light } from "@derekwinters/coldfront-ui/water/colors";
 The dark set is on `:root`; set `data-theme="light"` on an element to switch it and everything in
 it to the light set. chores keeps design-tokens 0.4.0's names and palettes at
 `@derekwinters/coldfront-ui/chores`, `/chores/tokens.css` and `/chores/themes.json`, so
-chores-web-frontend switches by changing its import paths ([Tokens](spec/tokens.md)).
+chores-web-frontend switches by changing its import paths; the one value that differs is the light
+red, adjusted to 4.5:1 ([Tokens](spec/tokens.md#5-the-chores-brand), TOK-066).

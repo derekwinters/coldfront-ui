@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "chores' light roles, aliasing its semantic tokens (design-tokens/color/semantic-light.json) by the mapping of COLOR-013, but for destructive: design-tokens' error #d32f2f adjusted to #CD2B2B for 4.5:1 (COLOR-014).",
+    "$description": "chores' light roles, aliasing its semantic tokens (design-tokens/color/semantic-light.json) by the mapping of COLOR-013.",
     "bg": {
       "$value": "{color.light.background}"
     },
@@ -30,7 +30,7 @@
       "$value": "{color.light.secondary}"
     },
     "destructive": {
-      "$value": "#CD2B2B"
+      "$value": "{color.light.error}"
     },
     "ideal": {
       "$value": "{color.light.text-muted}"

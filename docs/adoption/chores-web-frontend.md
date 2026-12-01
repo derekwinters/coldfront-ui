@@ -6,9 +6,25 @@ The chores web client (React, Vite, MUI) takes its CSS custom properties, its to
 six palettes from the design-tokens package, `@derekwinters/design-tokens` 0.4.0, installed from a
 GitHub Release tarball of `chores-web-design-tokens`. coldfront-ui supersedes that package and
 ships the same files under its `chores` subpath, the same apart from the generated-file banner
-(decision 23 in #1, [Tokens §5](../spec/tokens.md#5-the-chores-brand)), so switching is a change of
-package and of import paths. Nothing renders differently, and the app's visual baselines are the
-check.
+and the divergences TOK-066 lists (decision 23 in #1,
+[Tokens §5](../spec/tokens.md#5-the-chores-brand)), so switching is a change of package and of
+import paths. One thing renders differently, the light red (below); everything else is the same,
+and the app's visual baselines are the check.
+
+## What visibly changes
+
+The light red is darker: `error` `#d32f2f` → `#cd2b2b`, in the `paper` palette of `themes.json`
+(the app's default, `DEFAULT_THEME_COLORS`) and in `color.light` of the token module. design-tokens'
+red reached 4.26:1 on `paper`'s background, short of the 4.5:1 text needs; `#cd2b2b` reaches 4.52:1
+(4.98:1 on `surface`), with the same hue (COLOR-014). In the `paper` theme that is everything drawn
+in `var(--error)` or `rgba(var(--error-rgb), …)`: the chore list's "due" badge and delete links,
+form and action-panel error messages and their borders, error toasts, and the delete actions in
+user management and theme settings, and export/import's error notices. The dark theme, `tokens.css` (the dark set) and the other five
+palettes do not change.
+
+The backend's own copy of the palettes (`app/data/themes.json`) is what `/theme` serves a household,
+so a household on `paper` sees the new red only once that copy is updated to coldfront-ui's
+`themes.json` too.
 
 The web package carries tokens only, no components (decision 3 in #1): the app keeps its own React
 components and MUI.
@@ -76,8 +92,8 @@ from a palette, which is a change of its own and not part of switching packages.
 
 1. In one pull request: change the dependency, the five files' imports and the test's
    expectations, and run the unit tests, `npm run lint:css` and `npm run build`.
-2. Run the visual regression (`npm run visual`). The token values are the same, so every baseline
-   should match unchanged; a difference is a parity bug to report against coldfront-ui, not a
-   baseline to re-record.
+2. Run the visual regression (`npm run visual`). Only baselines that draw the `paper` palette's
+   red should differ, by the darker red above; re-record those. Any other difference is a parity
+   bug to report against coldfront-ui, not a baseline to re-record.
 3. Update the comments and `docs/visual-regression.md`.
 4. Leave the composite gallery job as it is until the script has a home in coldfront-ui.

@@ -13,7 +13,8 @@ every app is built from the same semantic roles and components while keeping its
 - **Web token package** — npm `@derekwinters/coldfront-ui`: CSS custom properties plus an ESM
   token module, attached to each GitHub Release as a tarball. It supersedes
   `chores-web-design-tokens`, whose tokens become the `chores` brand: `@derekwinters/coldfront-ui/chores`,
-  `/chores/tokens.css` and `/chores/themes.json` carry exactly design-tokens 0.4.0's values and names.
+  `/chores/tokens.css` and `/chores/themes.json` carry design-tokens 0.4.0's names and values, but
+  for the light red adjusted to 4.5:1 (TOK-066 in [`docs/spec/tokens.md`](docs/spec/tokens.md)).
 
 Both outputs share one version, cut by release-please from Conventional Commits, and each release
 publishes both ([`docs/spec/publishing.md`](docs/spec/publishing.md)).
