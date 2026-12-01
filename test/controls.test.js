@@ -38,6 +38,7 @@ const TOKENS = [
   ["radius.dialog", "dimension", 28],
   ["radius.undo-bar", "dimension", 8],
   ["radius.checkbox", "dimension", 2],
+  ["radius.card", "dimension", 12],
   ["border.dashed.width", "dimension", 2],
   ["border.dashed.dash", "dimension", 4],
   ["border.dashed.gap", "dimension", 2],
@@ -45,6 +46,7 @@ const TOKENS = [
   ["border.progress-ring.outer-width", "dimension", 4],
   ["border.progress-ring.tick-width", "dimension", 2],
   ["border.selection.width", "dimension", 2],
+  ["border.divider.width", "dimension", 1],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -149,11 +151,12 @@ describe("COMP-002: the web output", () => {
       "progress-ring": { diameter: 220, "outer-gap": 4, "tick-length": 4 },
       checkbox: 18,
       "radio-button": { diameter: 20, dot: 8 } });
-    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2 });
+    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12 });
     expect(mod.border).toEqual({
       dashed: { width: 2, dash: 4, gap: 2 },
       "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 },
-      selection: { width: 2 } });
+      selection: { width: 2 },
+      divider: { width: 1 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -191,6 +194,8 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_RADIO_BUTTON_DOT: Int = 8",
       "internal const val RADIUS_CHECKBOX: Int = 2",
       "internal const val BORDER_SELECTION_WIDTH: Int = 2",
+      "internal const val RADIUS_CARD: Int = 12",
+      "internal const val BORDER_DIVIDER_WIDTH: Int = 1",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {
