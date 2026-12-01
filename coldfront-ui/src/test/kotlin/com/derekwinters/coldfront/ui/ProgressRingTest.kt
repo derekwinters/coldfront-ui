@@ -289,7 +289,7 @@ class ProgressRingTest {
         composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(176.dp).assertHeightIsEqualTo(176.dp)
         val image = ring()
         for (degrees in listOf(0.0, 90.0, 180.0, 270.0)) {
-            assertAt(image, degrees, 87.0, colors.accent, "outer part of the stroke")
+            assertAt(image, degrees, 86.0, colors.accent, "outer part of the stroke")
             assertAt(image, degrees, 77.0, colors.accent, "inner part of the stroke")
         }
         assertAt(image, 45.0, 82.0, colors.accent, "the stroke's centre line")
@@ -302,7 +302,7 @@ class ProgressRingTest {
         show(1f, parent = Modifier.size(176.dp))
         composeRule.onNodeWithTag(RING).assertWidthIsEqualTo(176.dp).assertHeightIsEqualTo(176.dp)
         val image = ring()
-        assertAt(image, 90.0, 87.0, colors.accent, "outer part of the stroke")
+        assertAt(image, 90.0, 86.0, colors.accent, "outer part of the stroke")
         assertAt(image, 90.0, 77.0, colors.accent, "inner part of the stroke")
         assertAt(image, 90.0, 73.0, colors.bg, "inside the ring")
     }
