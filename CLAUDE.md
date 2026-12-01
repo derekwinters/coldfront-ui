@@ -20,7 +20,16 @@ role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
 `ColdfrontTheme` (`docs/spec/color.md`); and typography: the five text roles and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `NumericText` and the bundled JetBrains Mono with its licence
-(`docs/spec/typography.md`). The components are still to come (#14).
+(`docs/spec/typography.md`); and the first components, the buttons:
+`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `StatusIconButton`,
+`TransportIconButton` and `FabIconButton`, built on the shared control tokens
+(`tokens/shared/controls.json`: touch target, drawn sizes, radii, the dashed
+outline and the disabled opacity) (`docs/spec/components.md`). The other
+components are still to come (#14). A component reads colours, spacing and
+type only from `ColdfrontTheme` and every other size from the control tokens,
+is drawn with Compose Foundation (Material only for the ripple), lays out a
+48dp touch target, and an icon-only one requires a non-blank
+`contentDescription`.
 
 ## Orientation
 
@@ -47,7 +56,7 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
 - `docs/screenshots/` — the committed Roborazzi reference images, one folder
-  per area (`tokens/`, `color/`, `typography/`), shown on the spec pages.
+  per area (`tokens/`, `color/`, `typography/`, `components/<component>/`), shown on the spec pages.
 - `coldfront-ui/src/main/res/` — the library's resources: the bundled
   JetBrains Mono (`font/`) and its SIL OFL licence (`raw/`). Library
   resources carry a `coldfront_` prefix so an app's own resource of the same

@@ -93,10 +93,12 @@ subpath.
 
 - **TOK-040** `dist/web/tokens.css` declares one custom property on `:root` per shared token,
   named by its path joined with hyphens, a dimension in px: `--spacing-xs: 4px` …
-  `--spacing-xxl: 24px`. The typography tokens beside them are TYPE-002.
+  `--spacing-xxl: 24px`. The typography tokens beside them are TYPE-002, and the control tokens
+  COMP-002.
 - **TOK-041** `dist/web/tokens.js` is an ES module exporting each shared top-level group as a
   named export of plain values (`spacing.xs === 4`), and all of them as the default export: today
-  `spacing`, `font` and `typography` (TYPE-003).
+  `spacing`, `font` and `typography` (TYPE-003), and `size`, `radius`, `border` and `opacity`
+  ([Components](components.md), COMP-002).
 - **TOK-042** The package exports `.` (`dist/web/tokens.js`), `./tokens.css`, per brand
   `./<brand>/colors` and `./<brand>/colors.css` (COLOR-022), and for chores also `./chores` (its
   `tokens.js`), `./chores/tokens.css` and `./chores/themes.json`; it ships only `dist/`.

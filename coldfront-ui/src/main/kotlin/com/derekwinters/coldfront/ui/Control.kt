@@ -1,0 +1,90 @@
+package com.derekwinters.coldfront.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+
+/**
+ * What every control shares (COMP-020 to COMP-023, docs/spec/components.md): a target at least
+ * `size.touch-target` in both directions that takes the whole click, as one `Button` node, around
+ * the drawn part — [shape] filled with [fill], optionally outlined with [dashedOutline] — which
+ * shows the ripple. A disabled control draws its colours at `opacity.disabled`.
+ *
+ * The click is on the outer target, not the drawn part, so a control drawn smaller than 48dp still
+ * lays out and takes 48dp (COMP-022); the ripple is on the drawn part, so it follows its shape.
+ */
+@Composable
+internal fun Control(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    shape: Shape,
+    fill: Color,
+    dashedOutline: Color?,
+    ink: Color,
+    drawn: Modifier,
+    content: @Composable () -> Unit,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val target = SIZE_TOUCH_TARGET.dp
+    Box(
+        modifier = modifier
+            .sizeIn(minWidth = target, minHeight = target)
+            .clickable(
+                interactionSource = interactions,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = drawn
+                .clip(shape)
+                .background(fill.forState(enabled))
+                .then(dashedOutline?.let { Modifier.dashedOutline(it.forState(enabled), shape) } ?: Modifier)
+                .indication(interactions, ripple(color = ink)),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
+    }
+}
+
+/** [this] colour as a control in that state draws it: unchanged, or at `opacity.disabled` (COMP-023). */
+internal fun Color.forState(enabled: Boolean): Color = if (enabled) this else copy(alpha = OPACITY_DISABLED)
+
+/**
+ * A dashed outline of [shape] in [color], `border.dashed.*`, drawn just inside the edge so the
+ * clip keeps all of it (COMP-005). Neither `Modifier.border` nor `BorderStroke` has a dashed form.
+ */
+private fun Modifier.dashedOutline(color: Color, shape: Shape): Modifier = drawWithContent {
+    drawContent()
+    val width = BORDER_DASHED_WIDTH.dp.toPx()
+    val outline = shape.createOutline(Size(size.width - width, size.height - width), layoutDirection, this)
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(BORDER_DASHED_DASH.dp.toPx(), BORDER_DASHED_GAP.dp.toPx()))
+    translate(left = width / 2, top = width / 2) {
+        drawPath(Path().apply { addOutline(outline) }, color, style = Stroke(width = width, pathEffect = dashes))
+    }
+}
