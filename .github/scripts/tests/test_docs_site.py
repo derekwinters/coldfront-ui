@@ -19,9 +19,14 @@ DOCS = ROOT / "docs"
 SCREENSHOTS = DOCS / "screenshots"
 SOURCES = ROOT / "coldfront-ui" / "src" / "main" / "kotlin"
 GETTING_STARTED = DOCS / "getting-started.md"
+ADOPTION = DOCS / "adoption"
+BRANDS = ROOT / "tokens" / "brand"
 
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 COMPOSABLE = re.compile(r"@Composable\s+public\s+fun\s+([A-Z]\w*)\s*\(")
+BRAND_ENTRY = re.compile(r"^\s+([A-Z]\w*)\(\w+Dark, \w+Light\),", re.MULTILINE)
+BRAND_LINE = re.compile(r"^\*\*Brand:\*\* `([a-z]+)`", re.MULTILINE)
+BRAND_MENTION = re.compile(r"ColdfrontBrand\.([A-Z]\w*)")
 START, END = "x-release-please-start-version", "x-release-please-end"
 
 
@@ -52,6 +57,16 @@ def sections(page):
         elif heading is not None:
             found[heading] += line + "\n"
     return found
+
+
+def brand_entries():
+    """The entries of the ColdfrontBrand enum."""
+    return set(BRAND_ENTRY.findall(read(SOURCES / "com" / "derekwinters" / "coldfront" / "ui" / "ColdfrontBrand.kt")))
+
+
+def guides():
+    """Every adoption guide: the pages under docs/adoption/ but its overview."""
+    return sorted(page for page in ADOPTION.glob("*.md") if page.name != "index.md")
 
 
 def nav_entries(entries):
@@ -92,7 +107,7 @@ class TestTheDocsWorkflow(unittest.TestCase):
 
 
 class TestTheNav(unittest.TestCase):
-    """SITE-010, SITE-011"""
+    """SITE-010, SITE-011, SITE-040"""
 
     def setUp(self):
         self.nav = nav_entries(yaml.safe_load(read(ROOT / "mkdocs.yml"))["nav"])
@@ -105,6 +120,7 @@ class TestTheNav(unittest.TestCase):
                 ("Getting started", "getting-started.md"),
                 ("Theming", "theming.md"),
                 ("Components", "components.md"),
+                ("Adoption", "section"),
                 ("Specification", "section"),
                 ("Decisions", "decisions.md"),
             ],
@@ -112,7 +128,8 @@ class TestTheNav(unittest.TestCase):
 
     def test_every_page_in_the_nav_exists(self):
         pages = [page for _, page in self.nav if isinstance(page, str)]
-        pages += [page for _, page in nav_entries(dict(self.nav)["Specification"])]
+        for section in ("Adoption", "Specification"):
+            pages += [page for _, page in nav_entries(dict(self.nav)[section])]
         for page in pages:
             self.assertTrue((DOCS / page).is_file(), page)
 
@@ -202,6 +219,59 @@ class TestTheGallery(unittest.TestCase):
         expected = set((SCREENSHOTS / "components").rglob("*.png"))
         self.assertTrue(expected)
         self.assertEqual(sorted(expected - images_on(self.page)), [])
+
+
+class TestTheAdoptionGuides(unittest.TestCase):
+    """SITE-040, SITE-041, SITE-042, SITE-043"""
+
+    def setUp(self):
+        self.guides = guides()
+
+    def test_the_sources_hold_brands_and_the_site_holds_guides(self):
+        # Guards the patterns: a pattern that matched nothing would pass every check below.
+        self.assertIn("Water", brand_entries())
+        self.assertTrue(self.guides)
+
+    def test_the_section_holds_the_overview_then_every_guide(self):
+        nav = dict(nav_entries(yaml.safe_load(read(ROOT / "mkdocs.yml"))["nav"]))
+        section = [page for _, page in nav_entries(nav["Adoption"])]
+        self.assertEqual(section[0], "adoption/index.md")
+        self.assertEqual(sorted(section[1:]), [f"adoption/{page.name}" for page in self.guides])
+
+    def test_the_overview_links_to_every_guide(self):
+        overview = read(ADOPTION / "index.md")
+        for page in self.guides:
+            self.assertIn(f"]({page.name})", overview, page.name)
+
+    def test_each_guide_names_one_brand_that_exists(self):
+        folders = {path.name for path in BRANDS.iterdir() if path.is_dir()}
+        for page in self.guides:
+            named = BRAND_LINE.findall(read(page))
+            self.assertEqual(len(named), 1, f"{page.name}: one **Brand:** line")
+            self.assertIn(named[0], folders, page.name)
+            self.assertIn(named[0].capitalize(), brand_entries(), page.name)
+
+    def test_every_preset_a_guide_mentions_exists(self):
+        for page in self.guides:
+            unknown = set(BRAND_MENTION.findall(read(page))) - brand_entries()
+            self.assertEqual(sorted(unknown), [], page.name)
+
+    def test_every_preset_has_a_guide(self):
+        covered = {BRAND_LINE.findall(read(page))[0].capitalize() for page in self.guides}
+        self.assertEqual(sorted(brand_entries() - covered), [])
+
+    def test_each_guide_points_to_getting_started_and_names_no_version(self):
+        for page in self.guides:
+            text = read(page)
+            self.assertIn("](../getting-started.md", text, page.name)
+            self.assertNotRegex(text, TestGettingStarted.MAVEN, page.name)
+            self.assertNotRegex(text, TestGettingStarted.TARBALL, page.name)
+
+    def test_each_guide_lists_its_gaps_and_a_migration_order(self):
+        for page in self.guides:
+            headings = read(page).splitlines()
+            self.assertIn("## Gaps", headings, page.name)
+            self.assertIn("## Migration order", headings, page.name)
 
 
 class TestEveryScreenshotIsShown(unittest.TestCase):
