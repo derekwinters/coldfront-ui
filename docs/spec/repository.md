@@ -2,7 +2,7 @@
 
 How changes reach `main` and become releases. The library's own behaviour is
 specified on the other pages; this one covers the repository tooling under
-`.github/scripts/`.
+`.github/scripts/` and the release-please configuration.
 
 ---
 
@@ -31,6 +31,20 @@ request.
   exits `1` with the explanation on stderr for an invalid one, and exits `2`
   with a usage line when it is not given exactly one argument.
 
+## 2. Versions before 1.0
+
+`release-please.yml` runs release-please with
+`.github/release-please/config.json` and `manifest.json`. The library starts at
+0.x (decision 5 in #1).
+
+- **REPO-005** The first release is `0.1.0`, not release-please's default
+  `1.0.0`: the root package sets `initial-version` to `0.1.0`, which applies
+  while the manifest still reads `0.0.0` (release-please's "never released").
+  Before 1.0 a breaking change bumps the minor (`bump-minor-pre-major`) and a
+  feature bumps the minor, not the patch (`bump-patch-for-minor-pre-major` is
+  false). The manifest stays below 1.0, and every release writes its version
+  into `package.json` (`extra-files`).
+
 ---
 
 ## Traceability
@@ -41,3 +55,4 @@ request.
 | REPO-002 | `.github/scripts/tests/test_check_pr_title.py::TestRejectedTitles` |
 | REPO-003 | `.github/scripts/tests/test_check_pr_title.py::TestTheMessage` |
 | REPO-004 | `.github/scripts/tests/test_check_pr_title.py::TestTheCommandLine` |
+| REPO-005 | `.github/scripts/tests/test_release_config.py::TestThePreOnePointZeroPolicy` |
