@@ -1,0 +1,36 @@
+{
+  "name": "@derekwinters/coldfront-ui",
+  "version": "0.0.0",
+  "private": false,
+  "description": "Design tokens for Derek's apps: CSS custom properties and an ES module, from the token source the coldfront-ui Android library is built from",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/derekwinters/coldfront-ui.git"
+  },
+  "type": "module",
+  "main": "dist/web/tokens.js",
+  "exports": {
+    ".": "./dist/web/tokens.js",
+    "./tokens.css": "./dist/web/tokens.css",
+    "./chores": "./dist/web/chores/tokens.js",
+    "./chores/tokens.css": "./dist/web/chores/tokens.css",
+    "./chores/themes.json": "./dist/web/chores/themes.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "vitest run --coverage",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.0.1",
+    "style-dictionary": "5.5.3",
+    "vitest": "5.0.1"
+  }
+}

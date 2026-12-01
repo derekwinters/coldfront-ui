@@ -1,11 +1,14 @@
 # Tokens (`TOK`)
 
-The design tokens of the Android library: named values every component and every app builds
-from, instead of literal numbers. Each token family is a Kotlin type in
-`com.derekwinters.coldfront.ui`, read from composition through a `CompositionLocal`.
+The design tokens: named values every component and every app builds from, instead of literal
+numbers. One source, under `tokens/`, builds both outputs: the Kotlin constants the Android
+library reads, and the web token package `@derekwinters/coldfront-ui` (CSS custom properties, an
+ESM module, and the chores palettes as JSON).
 
-So far this page covers the spacing scale. Colour roles and typography follow (#5, #6), and the
-shared token source that generates both the Kotlin and the web values arrives in #4.
+Section 1 is the spacing scale as the Android library exposes it: each token family is a Kotlin
+type in `com.derekwinters.coldfront.ui`, read from composition through a `CompositionLocal`.
+Sections 2 to 6 are the token source and its build. Colour roles with their per-app values, and
+typography, follow (#5, #6).
 
 ---
 
@@ -41,7 +44,142 @@ Interval Trainer each carry (their `DS-040`).
 ![The spacing scale specimen: six bars, xs 4dp to xxl 24dp](../screenshots/tokens/spacing-scale.png)
 
 `ColdfrontTheme` (#5) will provide the scale alongside the colour roles, so an app sets it once at
-its root.
+its root. The six default steps are not written in `Spacing.kt`: they are the shared `spacing`
+tokens (TOK-031), read from the generated Kotlin (TOK-050).
+
+---
+
+## Invariants of the token source
+
+> **Invariant — a value lives in one place.** Every token value is written once, in a DTCG source
+> file under `tokens/`. The Kotlin constants and the web files are generated from it; a value
+> copied by hand into Kotlin, CSS or JavaScript is a second source that will drift.
+
+> **Invariant — generated output is never edited by hand.** `GeneratedTokens.kt` is committed so
+> the Gradle build needs no Node, but it is rebuilt, never edited: a token change is a change to
+> `tokens/` and a rebuild, in the same commit (TOK-051 fails a pull request otherwise).
+
+> **Invariant — generated Kotlin is `internal`.** The library's public API stays hand-written
+> (`Spacing`, and the colour types of #5), so renaming a token never silently changes the public
+> API, and explicit API mode keeps reviewing what is public.
+
+> **Invariant — a brand never changes another brand's output.** Each brand is built on its own,
+> from its own folder, so adding or changing one brand's tokens cannot rename or revalue a
+> custom property another brand's consumers read.
+
+## 2. The token source
+
+- **TOK-030** Token sources are [DTCG](https://www.designtokens.org/) JSON (`$value`, `$type`,
+  `$description`, `{alias}` references) under `tokens/`. `tokens/shared/` holds what every app
+  shares; `tokens/brand/<brand>/` holds one brand's own tokens. There is no other source folder.
+- **TOK-031** The shared spacing scale is `spacing.xs` 4, `spacing.sm` 8, `spacing.md` 12,
+  `spacing.lg` 16, `spacing.xl` 20 and `spacing.xxl` 24, each of `$type` `dimension` (dp on
+  Android, px on the web): the scale of TOK-001, which the Compose library uses.
+- **TOK-032** The shared colour-role vocabulary, `tokens/shared/color-roles.json`, names exactly
+  the roles of decision 7 in #1: `bg`, `fg`, `dim`, `line`, `chip`, `accent`, `recovery`,
+  `neutral`, `destructive`, `ideal`, `success`, `warning` and `points`, each with a
+  `$description` and no `$value`. Values belong to brands (§6), so the shared tier names the
+  roles and defines none of them, and the build emits nothing for them.
+- **TOK-033** Every `{alias}` in a token set resolves to a token of the same set (the shared
+  tier, or one brand's folder).
+
+## 3. The web output
+
+The package is `@derekwinters/coldfront-ui`. `npm run build` writes it under `dist/` (not
+committed). The package root carries the shared tokens; a brand's files are under its own
+subpath.
+
+- **TOK-040** `dist/web/tokens.css` declares one custom property on `:root` per shared token,
+  named by its path joined with hyphens, a dimension in px: `--spacing-xs: 4px` …
+  `--spacing-xxl: 24px`.
+- **TOK-041** `dist/web/tokens.js` is an ES module exporting each shared top-level group as a
+  named export of plain values (`spacing.xs === 4`), and all of them as the default export.
+- **TOK-042** The package exports `.` (`dist/web/tokens.js`), `./tokens.css`, and per brand
+  `./<brand>` (its `tokens.js`), `./<brand>/tokens.css` and, for chores, `./chores/themes.json`;
+  it ships only `dist/`.
+
+## 4. The Kotlin output
+
+- **TOK-050** The build writes
+  `coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/GeneratedTokens.kt`: package
+  `com.derekwinters.coldfront.ui`, a do-not-edit banner, and one top-level `internal const val`
+  per shared token, named by its path in upper snake case, an `Int` for a whole number and a
+  `Float` otherwise (`SPACING_XS: Int = 4`). A shared token whose value is not a number fails the
+  build rather than being dropped. `Spacing`'s defaults are these constants.
+- **TOK-051** The committed `GeneratedTokens.kt` is exactly what the build generates from the
+  committed sources; CI fails a pull request whose generated Kotlin is stale.
+
+Top-level constants, rather than an `object`, because a `const val` is inlined where it is read:
+an object holding only constants is never initialised, and its initialiser would be a line no
+test reaches under the 100% coverage gate (BUILD-011).
+
+## 5. The `chores` brand
+
+Decision 1 in #1 absorbs `chores-web-design-tokens` here as the `chores` brand. Its token tree
+and its six runtime palettes are copied unchanged from design-tokens 0.4.0, into
+`tokens/brand/chores/design-tokens/` and `tokens/brand/chores/themes/`, and its build keeps
+design-tokens' naming, so chores-web-frontend can switch packages by changing import paths alone
+(that migration is later work in that repository). The test fixture
+`test/fixtures/design-tokens-0.4.0/` is design-tokens' own build output at its `v0.4.0` tag.
+
+- **TOK-060** `dist/web/chores/tokens.css` declares exactly the custom properties of
+  design-tokens 0.4.0's `tokens.css`, in the same order, each with the same value.
+- **TOK-061** `dist/web/chores/tokens.js` exports exactly what design-tokens 0.4.0's
+  `tokens.js` exports, named and default, deep-equal.
+- **TOK-062** `dist/web/chores/themes.json` equals design-tokens 0.4.0's `themes.json`: the six
+  palettes `dark`, `light`, `charcoal`, `paper`, `pink`, `frog` in that order, keyed by the
+  backend `/theme` API field names (role `background` is field `bg`).
+- **TOK-063** Each palette source in `tokens/brand/chores/themes/` defines exactly the nine
+  runtime roles (`background`, `surface`, `surface2`, `primary`, `secondary`, `accent`,
+  `success`, `warning`, `error`). A palette file beyond the six built-ins is emitted after them,
+  in name order.
+- **TOK-064** chores' component tokens alias foundation tokens; a raw value appears only on
+  design-tokens' documented exception list (`chore-row.padding-inner-with-bar`,
+  `pill-badge.padding-x`, `modal.padding`, `form-field.padding-y` and the elevation level
+  indices).
+- **TOK-065** design-tokens' decisions of record still hold: no border colour token, `points`
+  the same in the light and dark sets, no `info` slot.
+
+**Two spacing scales.** chores keeps its own `space` scale (`xs` 4, `sm` 8, `md` 12, `lg` 16,
+`xl` 24, plus `none`, `2xs` and `2xl`…`5xl`), which disagrees with the shared `spacing` scale at
+`xl` (24, not 20) and has no `xxl`. Both stay as they are: the shared scale is what the Compose
+library has shipped since #19, and chores' values are what chores-web-frontend renders today.
+Neither is rewritten to match the other here; a reconciliation would be a `fix:` to one of them,
+decided in #1 first.
+
+**No chores Kotlin.** design-tokens also emitted `DesignTokens.kt`
+(`com.derekwinters.chores.tokens`) for chores-web-android. That file is not carried over:
+chores-web-android keeps design-tokens until it migrates, and then reaches chores' values through
+the `chores` brand preset and `ColdfrontTheme` (#5), not a second set of public constants. Every
+chores value, Android ones included (`elevation.N.android`, `font.family.*.android`), is still in
+`dist/web/chores/tokens.js`, which TOK-061 holds to design-tokens.
+
+## 6. Adding a brand (for #5)
+
+The per-app colour presets arrive in #5. They fit this tree without moving anything:
+
+- A brand adds `tokens/brand/<brand>/dark.json` and `light.json`, each defining `color.<role>`
+  with a `$value` for every role TOK-032 names (an alias into the shared tier, or a raw colour).
+  The chores sets of §5 live in subfolders (`design-tokens/`, `themes/`), so `chores` gains its
+  role sets beside them without disturbing its legacy output.
+- The build builds each brand on its own, with `tokens/shared/` included for aliases but not
+  re-emitted, and writes its web files under `dist/web/<brand>/` (the `./<brand>` subpaths of
+  TOK-042) and its Kotlin constants into `GeneratedTokens.kt`, from which the hand-written
+  presets of #5 are built.
+- A test then holds every brand's light and dark set to exactly the TOK-032 vocabulary.
+
+## 7. Package, release and CI
+
+- **TOK-070** `package.json` names the package `@derekwinters/coldfront-ui`, is not private, is
+  an ES module (`"type": "module"`), and its `version` equals `version.txt`.
+- **TOK-071** release-please writes the release version into `package.json` (`$.version`) as an
+  extra file, so the npm package and the Android library always carry the same version
+  (decision 5 in #1).
+- **TOK-072** `.github/workflows/tokens.yml` runs on every pull request and on `main`: `npm ci`,
+  the Vitest suite with coverage, `npm run build`, and a check that the build left the committed
+  generated Kotlin unchanged.
+- **TOK-073** Line, statement, function and branch coverage of the token build code (`src/`) is
+  100%; Vitest fails below it (decision 13 in #1).
 
 ---
 
@@ -55,3 +193,22 @@ its root.
 | TOK-010 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LocalSpacingTest.kt::withoutAProviderTheDefaultScaleIsRead` |
 | TOK-011 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LocalSpacingTest.kt::aProvidedScaleIsReadBelowItsProvider` |
 | TOK-020 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingScreenshotTest.kt::spacingScale` (Roborazzi, `docs/screenshots/tokens/spacing-scale.png`) |
+| TOK-030 | `test/sources.test.js` › *TOK-030* |
+| TOK-031 | `test/sources.test.js` › *TOK-031*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingTest.kt::defaultStepsAreTheFourDpScale` |
+| TOK-032 | `test/sources.test.js` › *TOK-032* |
+| TOK-033 | `test/sources.test.js` › *TOK-033* |
+| TOK-040 | `test/shared.test.js` › *TOK-040* |
+| TOK-041 | `test/shared.test.js` › *TOK-041* |
+| TOK-042 | `test/package.test.js` › *TOK-042* |
+| TOK-050 | `test/shared.test.js` › *TOK-050* |
+| TOK-051 | `test/shared.test.js` › *TOK-051*; `.github/workflows/tokens.yml` step *Require the generated Kotlin to be current* |
+| TOK-060 | `test/chores.test.js` › *TOK-060* |
+| TOK-061 | `test/chores.test.js` › *TOK-061* |
+| TOK-062 | `test/chores.test.js` › *TOK-062* |
+| TOK-063 | `test/chores.test.js` › *TOK-063* |
+| TOK-064 | `test/chores.test.js` › *TOK-064* |
+| TOK-065 | `test/chores.test.js` › *TOK-065* |
+| TOK-070 | `test/package.test.js` › *TOK-070* |
+| TOK-071 | `test/package.test.js` › *TOK-071* |
+| TOK-072 | `test/package.test.js` › *TOK-072* |
+| TOK-073 | `vitest.config.js` (`coverage.thresholds`), run by `.github/workflows/tokens.yml` |
