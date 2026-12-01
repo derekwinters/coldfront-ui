@@ -6,7 +6,9 @@ their `DS-001` to `DS-007` and `DS-091`) and the inputs (`Toggle.kt`, `CountStep
 `ValueStepper.kt`, `ChoiceChips.kt` and `NumberField.kt` from Simple Water, `DurationScrollPicker.kt`
 from Interval Trainer: their `DS-008`, `DS-009`, `DS-014`, `DS-018`, `DS-019` and `DS-024`) and the
 screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, their `DS-013`,
-`DS-015`, `DS-016`, `DS-020`, `DS-021` and `DS-070` to `DS-080`). The
+`DS-015`, `DS-016`, `DS-020`, `DS-021` and `DS-070` to `DS-080`) and the feedback components
+(`AlertDialog.kt` from both apps, `UndoBar.kt` and `ProgressRing.kt` from Simple Water: their
+`DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -20,11 +22,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 ## Invariants
 
 > **Invariant — an app builds from these, never from Material's controls.** A primary, secondary
-> or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, and an
-> icon-only action one of the three icon buttons. Material 3 is an `implementation` dependency
-> (decision 9 in #1), so Material's `Button`, `IconButton` and `FloatingActionButton` are not on an
-> app's compile classpath at all; the components draw with Compose Foundation and use Material only
-> for the ripple.
+> or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, an
+> icon-only action one of the three icon buttons, and a dialog `AlertDialog`. Material 3 is an
+> `implementation` dependency (decision 9 in #1), so Material's `Button`, `IconButton`,
+> `FloatingActionButton` and `AlertDialog` are not on an app's compile classpath at all; the
+> components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
+> Material only for the ripple.
 
 > **Invariant — a component names no colour and no size.** Fill, ink and outline are colour roles;
 > padding is the spacing scale; text is a `TextRole`; every other dimension and the disabled
@@ -46,6 +49,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > **Invariant — a value control is controlled.** It draws the value it was given and nothing else:
 > a tap reports the new value and changes nothing on screen until the caller passes it back. No
 > input holds its own copy of the value in `remember` state that can drift from the caller's.
+
+> **Invariant — a dialog never closes itself.** `AlertDialog` is shown while the caller composes
+> it and gone when the caller stops. A tap on an action, the back gesture and a tap outside it each
+> report what the user did (COMP-133); none of them hides the dialog, so a caller that keeps it
+> (a confirm the caller rejects, a dismissal it ignores) keeps it on screen, and the caller's state
+> is always what the screen shows.
 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
 > `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
@@ -93,6 +102,16 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.icon` | 24 | An icon the library draws itself: the header's back arrow (COMP-101) |
 | `size.list-item.one-line` | 56 | `StockListItem`'s minimum height with a headline alone (COMP-110) |
 | `size.list-item.two-line` | 72 | … with a headline and supporting text |
+| `size.dialog.min-width` | 280 | `AlertDialog`'s panel: its minimum width (COMP-130) |
+| `size.dialog.max-width` | 560 | … its maximum width |
+| `size.progress-ring.diameter` | 220 | `ProgressRing`'s ring, outer edge to outer edge (COMP-150) |
+| `size.progress-ring.outer-gap` | 4 | The gap between the ring and the outer ring (COMP-151) |
+| `size.progress-ring.tick-length` | 4 | An outer-ring tick's length (COMP-151) |
+| `radius.dialog` | 28 | `AlertDialog`'s panel's corners (COMP-130) |
+| `radius.undo-bar` | 8 | `UndoBar`'s corners (COMP-140) |
+| `border.progress-ring.width` | 12 | `ProgressRing`'s ring: stroke (COMP-150) |
+| `border.progress-ring.outer-width` | 4 | … the outer ring's stroke (COMP-151) |
+| `border.progress-ring.tick-width` | 2 | … an outer-ring tick's width |
 
   The status size, the stepper button and the toggle track are below the touch
   target, the toggle's knob is inside its track, and the other sizes are at least as large: the
@@ -128,6 +147,14 @@ COMP-090 and COMP-091, not tokens.
 
 The structure sizes are what the apps render through Material 3: its 24dp icon grid (their back
 arrow was Material's `ArrowBack`) and its `ListItem`'s 56dp one-line and 72dp two-line rows.
+
+The feedback sizes are the apps' own. Their dialog was Material 3's `AlertDialog`, which draws a
+panel 280 to 560dp wide with 28dp corners; its 24dp padding and the 16dp and 24dp between title,
+body and actions are the spacing scale's `xxl` and `lg`. Their undo bar's corners were `spacing.sm`,
+8dp, now `radius.undo-bar`. Simple Water drew the ring 220dp across with a `spacing.md` (12dp)
+stroke and the outer ring with a `spacing.xs` (4dp) stroke, gap and tick, its ticks 2dp wide: a
+stroke is not padding, so those are `border.progress-ring.*` and `size.progress-ring.*` now, at the
+same values.
 
 ## 2. Buttons
 
@@ -232,6 +259,21 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | stretch | ![stretch structure, dark](../screenshots/components/structure/stretch-dark.png) | ![stretch structure, light](../screenshots/components/structure/stretch-light.png) |
 | chores | ![chores structure, dark](../screenshots/components/structure/chores-dark.png) | ![chores structure, light](../screenshots/components/structure/chores-light.png) |
 | vocabulary | ![vocabulary structure, dark](../screenshots/components/structure/vocabulary-dark.png) | ![vocabulary structure, light](../screenshots/components/structure/vocabulary-light.png) |
+
+- **COMP-043** A feedback sheet per brand and mode — on `bg`, three dialog panels (a sentence with
+  Cancel and an affirmative, a destructive confirmation, and composable content with the affirmative
+  disabled), an undo bar, and a progress ring without and then with the outer ring and its ticks —
+  rendered inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every
+  pull request. The panels are drawn in the sheet, not in windows of their own, so one image holds
+  all three; the platform's dimming behind a real dialog is not part of the component.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval feedback, dark](../screenshots/components/feedback/interval-dark.png) | ![interval feedback, light](../screenshots/components/feedback/interval-light.png) |
+| water | ![water feedback, dark](../screenshots/components/feedback/water-dark.png) | ![water feedback, light](../screenshots/components/feedback/water-light.png) |
+| stretch | ![stretch feedback, dark](../screenshots/components/feedback/stretch-dark.png) | ![stretch feedback, light](../screenshots/components/feedback/stretch-light.png) |
+| chores | ![chores feedback, dark](../screenshots/components/feedback/chores-dark.png) | ![chores feedback, light](../screenshots/components/feedback/chores-light.png) |
+| vocabulary | ![vocabulary feedback, dark](../screenshots/components/feedback/vocabulary-dark.png) | ![vocabulary feedback, light](../screenshots/components/feedback/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -456,6 +498,106 @@ so a confirmation opened from another screen can return to it. The layouts' scop
 Adding a fourth layout is a change to this section first: its slots, and when to use it rather than
 one of these three.
 
+## 14. Alert dialog
+
+- **COMP-130** `AlertDialog(title, confirmText, onConfirm, onDismissRequest, modifier = Modifier,
+  text = null, content = null, cancelText = null, onCancel = null, isConfirmDestructive = false,
+  confirmEnabled = true)` shows a modal dialog in a window of its own over the screen, drawn as a
+  panel with a `chip` fill and `radius.dialog` corners, padded `spacing.xxl`, at least
+  `size.dialog.min-width` and at most `size.dialog.max-width` wide. In it, top to bottom and from
+  the start edge: `title` in `TextRole.Title` (`fg`); `spacing.lg` below it the body; and
+  `spacing.xxl` below that the actions (COMP-132), at the end edge. It is the only overlay
+  component: there is no bottom sheet and no menu (the apps' `DS-010`).
+- **COMP-131** The body is exactly one of `text`, a sentence in `TextRole.Body` and `dim`, or
+  `content`, the caller's composable — an editor, a field and its hint. The body takes the height
+  the title and actions leave, so the actions stay on screen under content taller than the window
+  (content that may be that tall scrolls itself). Neither, or both, fails with an
+  `IllegalArgumentException`.
+- **COMP-132** The affirmative action sits at the end edge, and the cancel action, when
+  `cancelText` is given, `spacing.sm` before it: cancel on the left and the affirmative on the
+  right, mirrored in a right-to-left layout (the apps' `DS-011`). The affirmative is a
+  `PrimaryButton` of `confirmText` (COMP-004), or a `DestructiveButton` (COMP-006) when
+  `isConfirmDestructive`; `confirmEnabled = false` disables it (COMP-023), for a dialog whose
+  content is not yet valid (the apps' `DS-012`). Cancel has the text buttons' shape, padding and
+  minimum size (COMP-004), `cancelText` in `TextRole.BodyStrong` and `dim` on the panel's own
+  `chip`, with no outline. Without `cancelText` the affirmative is the only action.
+- **COMP-133** A tap on the affirmative calls `onConfirm` once (a disabled one ignores it). A tap on
+  cancel calls `onCancel` once, or `onDismissRequest` when there is no `onCancel`. The back gesture
+  and a tap outside the panel call `onDismissRequest` once. None of them closes the dialog: it is
+  shown until the caller stops composing it.
+- **COMP-134** The dialog is a dialog window to accessibility services, its title is a heading, and
+  each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
+  `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
+- **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
+  (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill
+  (COLOR-041), except where `destructive` itself is the limit: the destructive affirmative's text
+  reaches 4.43:1 in Interval, Water and Vocabulary dark and 4.26:1 in chores light, the most either
+  `fg` or `bg` reaches on those `destructive` values (COMP-006), and 4.5:1 in every other preset.
+
+The apps drew both actions as Material's `TextButton`: a destructive affirmative as `destructive`
+text and any other as `accent` text, both bare on the panel. On the `chip` panel `destructive` text
+is 3.6:1 in Interval, Water and Vocabulary dark and `accent` text falls to 2.4:1 in Water dark, so
+the affirmative is the library's own filled button instead — the destructive one in `destructive`,
+which marks it as destructive more plainly than red text did — and its text contrast is the
+buttons' (COMP-004, COMP-006). The four destructive figures under 4.5:1 are the `destructive` values
+of those presets, shared with `DestructiveButton` everywhere; raising them is a colour `fix:`, not a
+dialog change. Cancel stays quiet: `dim` text on nothing, as the apps drew it.
+
+The component keeps the apps' name, `AlertDialog`. Material 3 is not on an app's compile classpath
+through this library, and an app that has Material 3 of its own imports one `AlertDialog` or the
+other by name, so a migrated screen changes only its import. Requiring exactly one of `text` and
+`content` is new: the apps drew an empty body for neither and preferred `content` for both.
+
+## 15. Undo bar
+
+- **COMP-140** `UndoBar(message, actionLabel, onAction, modifier = Modifier)` is a row as wide as it
+  is allowed and at least `size.touch-target` high, with a `chip` fill and `radius.undo-bar`
+  corners, padded `spacing.lg` at the start and `spacing.xs` at the end. In it, centred vertically:
+  `message` in `TextRole.Body` (`fg`), padded `spacing.sm` above and below and taking the width the
+  action leaves; then the action, `actionLabel` in `TextRole.BodyStrong` and `fg` with the text
+  buttons' shape, padding and minimum size (COMP-004) on the bar's own `chip`, with no outline. It
+  goes in a `ListLayout`'s bottom slot (COMP-121), which it fills from `spacing.lg` to `spacing.lg`.
+  Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every preset.
+- **COMP-141** A tap on the action calls `onAction` once. The bar never hides itself: how long it is
+  shown, and what replaces it, is the caller's decision (Simple Water shows it for 5 seconds, and a
+  second deletion replaces its message).
+- **COMP-142** The message is a polite live region, so a screen reader announces it when the bar
+  appears and when its message changes; the action is one `Button` node labelled by
+  `actionLabel`. A blank `message` or `actionLabel` fails with an `IllegalArgumentException`.
+
+Simple Water drew the action as Material's `TextButton` with bold `accent` text. `accent` on `chip`
+is 2.4:1 in Water dark, 3.4:1 in chores dark and 4.0:1 and 4.3:1 in Stretch and Interval light, so
+the action is `fg`, set apart from the message by its weight and its place at the end, as the
+header's text action is (decision 54 in #1). It is not an `accent` button either: a screen's one
+`accent` button is its `PrimaryButton` (COMP-004), and the undo bar sits on screens that have one.
+
+## 16. Progress ring
+
+- **COMP-150** `ProgressRing(fraction, modifier = Modifier, outerFraction = null,
+  outerTicks = emptyList(), content)` draws a ring `size.progress-ring.diameter` across, outer edge
+  to outer edge, centred in the component: a `chip` track of stroke `border.progress-ring.width`
+  and over it a clockwise `accent` arc from 12 o'clock with round caps, `fraction` of the circle
+  after clamping it to 0 to 1. A fraction of 0 or below draws the track only (a round cap on an
+  empty arc would draw a dot); 1 or above, the whole circle. `content` (a `BoxScope` receiver) is
+  centred inside. Without `outerFraction` the component is exactly the ring, 220dp square.
+- **COMP-151** With `outerFraction`, an outer ring shares the centre: a `line` track of stroke
+  `border.progress-ring.outer-width`, `size.progress-ring.outer-gap` outside the ring's outer
+  edge, and over it a clockwise `ideal` arc from 12 o'clock with round caps, `outerFraction` of the
+  circle clamped to 0 to 1 (0 draws the track only). Each of `outerTicks`, a fraction of the circle
+  clockwise from 12 o'clock, is a radial `dim` mark `border.progress-ring.tick-width` wide, from the
+  outer ring's outer edge outwards `size.progress-ring.tick-length`. The ring keeps its size; the
+  component grows by the gap, the outer stroke and the tick on each side, to 244dp square.
+- **COMP-152** `outerTicks` without an `outerFraction`, or a `fraction` or `outerFraction` that is
+  not a number (NaN), fails with an `IllegalArgumentException`.
+- **COMP-153** The component is one node with progress range information: the clamped `fraction`
+  in the range 0 to 1, so a screen reader announces it as a percentage. `content` keeps its own
+  nodes; the outer ring is not announced, since what it means is the caller's to say in `content`.
+
+Simple Water ignored ticks given without an outer ring, and a NaN fraction (a goal of 0 divided
+into 0) reached the semantics, which throw on one, from inside the drawing; both now fail at once
+with a message. The ring was 220dp because that was Simple Water's home screen; a caller that needs
+another size passes its own `Modifier.size`, and the strokes keep their widths.
+
 ---
 
 ## Traceability
@@ -513,3 +655,17 @@ one of these three.
 | COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
 | COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |
+| COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/feedback/<brand>-<mode>.png`) |
+| COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
+| COMP-131 | `AlertDialogTest.kt::aSentenceBodyIsBodyDim`, `::contentReplacesTheSentence`, `::tallContentLeavesTheActionsInThePanel`, `::neitherTextNorContentFails`, `::bothTextAndContentFail` |
+| COMP-132 | `AlertDialogTest.kt::cancelIsBeforeTheAffirmativeAtTheEndEdge`, `::theOrderMirrorsRightToLeft`, `::theAffirmativeIsAPrimaryButton`, `::aDestructiveAffirmativeIsADestructiveButton`, `::cancelIsDimBodyStrongOnThePanel`, `::withoutCancelTextTheAffirmativeIsAlone`, `::aDisabledAffirmativeIgnoresTapsAndIsDimmed` |
+| COMP-133 | `AlertDialogTest.kt::theAffirmativeCallsOnConfirmOnce`, `::cancelCallsOnCancelOnce`, `::cancelWithoutOnCancelCallsOnDismissRequest`, `::backCallsOnDismissRequest`, `::aTapOutsideCallsOnDismissRequest`, `::nothingClosesTheDialogButTheCaller` |
+| COMP-134 | `AlertDialogTest.kt::theDialogIsShownInAWindowOfItsOwn`, `::theTitleIsAHeadingAndEachActionAButton`, `::aBlankTitleFails`, `::aBlankConfirmTextFails`, `::aBlankCancelTextFails` |
+| COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalfButWhereDestructiveIsTheLimit` |
+| COMP-140 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/UndoBarTest.kt::theBarIsAChipFillWithItsCornersAndPadding`, `::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd`, `::theBarIsAtLeastTheTouchTargetHigh`, `::theBarFillsTheListLayoutsBottomSlot`; `FeedbackContrastTest.kt::undoBarTextReachesFourAndAHalf` |
+| COMP-141 | `UndoBarTest.kt::aTapOnTheActionCallsOnActionOnce`, `::theBarStaysUntilTheCallerRemovesIt` |
+| COMP-142 | `UndoBarTest.kt::theMessageIsAPoliteLiveRegionAndTheActionAButton`, `::aBlankMessageFails`, `::aBlankActionLabelFails` |
+| COMP-150 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingTest.kt::theRingIsTheDiameterSquare`, `::theArcRunsClockwiseFromTwelve`, `::anEmptyFractionDrawsTheTrackOnly`, `::aFractionAboveOneIsTheWholeCircle`, `::aFractionBelowZeroIsTheTrackOnly`, `::theRingIsItsStrokeWideAndTheCentreIsClear`, `::theContentIsCentred` |
+| COMP-151 | `ProgressRingTest.kt::theOuterRingMakesTheComponentLargerAndKeepsTheRing`, `::theOuterArcIsIdealOnALineTrack`, `::anEmptyOuterFractionDrawsItsTrackOnly`, `::aTickIsADimMarkOutsideTheOuterRing` |
+| COMP-152 | `ProgressRingTest.kt::ticksWithoutAnOuterFractionFail`, `::aNaNFractionFails`, `::aNaNOuterFractionFails` |
+| COMP-153 | `ProgressRingTest.kt::theRingReportsItsClampedFractionAsProgress`, `::aFractionInsideTheRangeIsReportedAsItIs`, `::theContentKeepsItsOwnNodes` |
