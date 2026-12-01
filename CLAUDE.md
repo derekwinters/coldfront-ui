@@ -30,7 +30,8 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `RadioGroup`) and the screen structure (`ScreenHeader`,
 `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
 screen layouts) and the feedback components (`AlertDialog`, the only overlay,
-`UndoBar` and `ProgressRing`), built on the shared control tokens
+`UndoBar` and `ProgressRing`) and the surfaces (`HorizontalDivider` and a flat
+`Card`, inside which inputs rest on `bg` as in a dialog), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
 the dashed outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and

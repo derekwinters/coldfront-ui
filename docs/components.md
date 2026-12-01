@@ -193,6 +193,48 @@ One of several labelled options, or none, one to a row or in equal columns — a
 schedule type. For a few short options in a row, `ChoiceChips` is the other way to choose one.
 [Spec](spec/components.md#18-checkbox-and-radio-buttons)
 
+## Divider and card
+
+A rule between rows and a surface that groups content, both flat and drawn only in the roles: the
+divider is `line`, the card `chip`. Each sheet shows a list with dividers, and cards holding stats,
+a person to open, a divider, and inputs, which rest on `bg` inside a card as they do in a dialog.
+
+=== "interval"
+
+    ![interval surfaces, dark](screenshots/components/surfaces/interval-dark.png)
+    ![interval surfaces, light](screenshots/components/surfaces/interval-light.png)
+
+=== "water"
+
+    ![water surfaces, dark](screenshots/components/surfaces/water-dark.png)
+    ![water surfaces, light](screenshots/components/surfaces/water-light.png)
+
+=== "stretch"
+
+    ![stretch surfaces, dark](screenshots/components/surfaces/stretch-dark.png)
+    ![stretch surfaces, light](screenshots/components/surfaces/stretch-light.png)
+
+=== "chores"
+
+    ![chores surfaces, dark](screenshots/components/surfaces/chores-dark.png)
+    ![chores surfaces, light](screenshots/components/surfaces/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary surfaces, dark](screenshots/components/surfaces/vocabulary-dark.png)
+    ![vocabulary surfaces, light](screenshots/components/surfaces/vocabulary-light.png)
+
+### `HorizontalDivider`
+
+A 1dp `line` rule as wide as it is allowed — under each list row, between settings sections. It
+takes no space of its own: pad it with its `modifier`. [Spec](spec/components.md#19-divider-and-card)
+
+### `Card`
+
+A `chip` surface with 12dp corners that pads what it holds by `spacing.md` — a stat, a log entry,
+a reminder time. With `onClick` the whole card is one button, read by its text; a button inside it
+keeps its own tap. It has no elevation and no colour to choose. [Spec](spec/components.md#19-divider-and-card)
+
 ## Screen structure
 
 A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the

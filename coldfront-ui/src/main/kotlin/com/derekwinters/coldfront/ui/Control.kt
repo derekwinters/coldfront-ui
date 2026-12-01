@@ -106,8 +106,9 @@ internal fun ControlFrame(
 }
 
 /**
- * Whether the content sits on a `chip` surface: true only inside [AlertDialog]'s panel, which
- * provides it (COMP-136). Internal, so no screen can ask for the dialog's fill outside one.
+ * Whether the content sits on a `chip` surface: true only inside [AlertDialog]'s panel and a
+ * [Card], which provide it (COMP-136, COMP-184). Internal, so no screen can ask for that fill
+ * outside one.
  */
 internal val LocalOnChipSurface = staticCompositionLocalOf { false }
 

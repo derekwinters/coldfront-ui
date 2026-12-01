@@ -78,6 +78,10 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `Checkbox` with its `Text` in a `Row`: `ChoreFiltersDialog`'s private `CheckboxRow` (the assignees), Every other week (`ChoreFormScreen`), Require authentication (`SetupScreen`) | `CheckboxRow(checked, onCheckedChange, label, enabled = …)`; the whole row takes the tap, so the dialog's own `CheckboxRow` and its `selectable` go. Setup's hint under the box stays an `AppText` |
 | `RadioButton` rows stacked one per option: `ChoreFiltersDialog`'s `RadioRow`s (state, due within, enabled status, schedule and assignment type), `CompleterPickerDialog`'s people | one `RadioGroup(options, selectedIndex, onSelect)` per question, with its section label an `AppText` above it; an "All" choice is an option like any other |
 | `RadioGrid` and `RadioGridCell` (`ChoreFormScreen`'s assignment and schedule types, three to a row), the Skip and Delay pair | `RadioGroup(…, columns = 3)` and `RadioGroup(listOf("Skip", "Delay"), …, columns = 2)`; `enabled = !isSaving` is the group's |
+| `Divider(modifier = Modifier.padding(…))` between settings sections (`SettingsScreen`, `SettingsGeneralScreen`, `SettingsAuthScreen`, `SettingsAboutScreen`, `SettingsChoresScreen`, `SettingsNotificationsScreen`, `DataSettingsScreen`), `HorizontalDivider()` above an expanded chore's details (`ChoreListScreen`) | `HorizontalDivider(modifier = Modifier.padding(…))`, the same padding; it is `line` (`surface2`) instead of Material's baseline `outlineVariant`, so it is much fainter, faintest in the light set (1.03:1 on `background`), as chores' web app draws its lines |
+| `Card` with `Modifier.clickable` and its content padded `Space.md` or `Space.lg`: the chore row (`ChoreListScreen`), the activity log entry, the points log entry, the dashboard's person (`DashboardScreen`) | `Card(modifier, onClick = …) { … }`, the padding dropped (the card pads `spacing.md`, 12dp, so the dashboard's 16dp cards draw tighter); the ripple follows the corners and the card is one button read by its text. The outer `padding` stays the caller's |
+| `Card` without a click: `AuthLogRow`, the user rows (`UserManagementScreen`, whose edit area and delete button keep their own taps), `UserDetailScreen`'s stats and redemptions, `ChoresStatsPanel` | `Card(modifier) { … }`, the padding dropped; `surfaceVariant` (`surface2`) on the stats panel becomes `chip` (`surface`), the fill chores' web app gives cards |
+| `Card` with `elevation = Elevations.level2` and `Space.xl` padding: the `LoginScreen` and `SetupScreen` panels | `Card(Modifier.widthIn(max = Sizes.formMax)) { … }`: flat, padded 12dp, a visible change; or `FormLayout` if the screen moves to one |
 | The Even days only and Odd days only `RadioButton`s, where a tap on the selected one clears it | `RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -> … })`: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to `null`, and `selectedIndex = null` shows neither |
 
 ## The fixed values
@@ -115,6 +119,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 - **Navigation and badges**: the `NavigationBar` with `BadgedBox`/`Badge` counts in
   `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
   badge dot (`StatusIconButton` has no badge).
+- **Cards the library's `Card` does not draw**: the selected `ThemeOptionCard` and theme admin
+  row (a shadow around the selected one; the library is flat), and the unread notification row
+  (an `accent` fill at an opacity, and its own shape). `Card` takes no colour, elevation or shape.
 - **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
   `ThemeOptionCard` and the theme admin screens stay the app's.
 
@@ -130,7 +137,8 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
    at every change, especially to surfaces.
 3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
    buttons (the filters and completer dialogs, the chore form's types and constraints), icon
-   buttons, dialogs whose body is text or library inputs.
+   buttons, dialogs whose body is text or library inputs, dividers, and cards (the log rows, the
+   chore rows, the dashboard and user cards).
 4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
    `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
    remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency
