@@ -68,6 +68,10 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `TopAppBar` | `ScreenHeader`, through a screen layout |
 | `IconButton`, and the app's `ChoreActionIconButton` (`ui/chores/ChoreListScreen.kt`) | `StatusIconButton` |
 | `Button`, `OutlinedButton` | `PrimaryButton`, `SecondaryButton` |
+| `TextButton` on a screen or in a dialog's content: History, Mark as read, Clear filters, Previous and Next (`ActivityLogScreen`, `AuthLogScreen`, `PointsLogScreen`), View full log, Check now, the settings rows that open another screen, the releases links, Retry (`AuthGateScreen`), Cancel on `ChoreFormScreen` and `LoginScreen`, Delete user and Delete theme | `TextButton(text, onClick, enabled = …)`, with `fg` text rather than Material's `primary` |
+| `TextButton` with `textButtonColors(contentColor = error)`: Delete entry and its confirmation's Delete (`PointsLogScreen`) | `TextButton("Delete entry", …)`, which takes no colour (`destructive` text fails 4.5:1 on a dialog's `chip`), and the confirmation's Delete as `AlertDialog`'s affirmative with `isConfirmDestructive = true` |
+| `TextButton` as an `AlertDialog`'s `confirmButton` and `dismissButton` | `AlertDialog`'s `confirmText` and `cancelText`: the affirmative is a filled `PrimaryButton` (`DestructiveButton` for a deletion) and Cancel is `dim` text |
+| `TextButton` holding a count over a caption: Due now and Due soon (`DashboardScreen`) | not a text button: a tile, which stays the app's own with `DashboardUserCard` |
 | `FloatingActionButton` | `FabIconButton` |
 | `OutlinedTextField` for text: names, the server address (`KeyboardType.Uri` and a placeholder), the user and theme dialogs | `TextField`, with the `label` as its `contentDescription` and, where the screen needs a visible name, an `AppText` above it; `keyboardType` and `placeholder` carry over |
 | `OutlinedTextField` for digits (every N days, day of month, month, the offline-alert days) | `NumberField` |
@@ -107,7 +111,6 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 - **Navigation and badges**: the `NavigationBar` with `BadgedBox`/`Badge` counts in
   `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
   badge dot (`StatusIconButton` has no badge).
-- **A borderless text button**: `TextButton`, 74 uses.
 - **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
   `ThemeOptionCard` and the theme admin screens stay the app's.
 

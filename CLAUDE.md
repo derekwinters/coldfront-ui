@@ -23,7 +23,7 @@ role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `NumericText` and the bundled JetBrains Mono with its licence
 (`docs/spec/typography.md`); and the first components, the buttons
-(`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `StatusIconButton`,
+(`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `TextButton`, `StatusIconButton`,
 `TransportIconButton`, `FabIconButton`) and the inputs (`Toggle`,
 `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField`,
 `DurationScrollPicker`) and the screen structure (`ScreenHeader`,

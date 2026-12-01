@@ -61,6 +61,10 @@ screenshots on every device.
 | `FloatingActionButton` (`StretchesScreen`) | `FabIconButton`, in `ListLayout`'s `bottomSlot` |
 | `Button` ("Stretch now" in `HomeScreen`) | `PrimaryButton`, which is text only: the play icon goes |
 | `OutlinedButton` | `SecondaryButton` (a dashed outline, not Material's solid one) |
+| `TextButton` in a screen or a dialog's content: Skip today and Resume today (`HomeScreen`'s `TodayHeaderRow`), Delete stretch (`StretchEditDialog`) | `TextButton(text, onClick, enabled = …)`, with `fg` text rather than Material's `accent`. The action on `HomeScreen`'s `WarningCard` stays with the card, a gap (below): its `errorContainer` fill is not a role |
+| `TextButton` with an `Add` icon: New stretch… (`GoalsScreen`'s list, `ScheduleEditScreen`'s stretch picker) | `TextButton("+ New stretch…", …)`: the library's text buttons are text only, so the icon becomes a `+` |
+| `TextButton` as a dialog's `confirmButton` and `dismissButton` | `AlertDialog`'s `confirmText` and `cancelText`: the affirmative is a filled `PrimaryButton` (`DestructiveButton` with `isConfirmDestructive` for Delete) and Cancel is `dim` text |
+| `TextButton` in a `TopAppBar`'s `actions`: Save (`SessionScreen`, `ScheduleEditScreen`) | `ScreenHeaderAction.TextAction("Save", …)` |
 | `OutlinedTextField` for text (the stretch's name and instructions in `StretchEditDialog`, the schedule's name in `ScheduleEditScreen`) | `TextField(value, onValueChange, contentDescription)`; the instructions take `singleLine = false, minLines = 2`. There is no floating `label`: it becomes the `contentDescription`, and the visible hint a `placeholder` ("Instructions (optional)") or an `AppText` above the field. Inside `AlertDialog` the field rests on `bg` (COMP-136) |
 | `OutlinedTextField` for digits (the duration in `StretchEditDialog`, the minute past the hour in `ScheduleEditScreen`) | `NumberField`, which keeps digits itself; the minute's range check stays the app's, and its `isError` outline has no counterpart |
 | `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, with `TextField` and `NumberField` in its `content` |
@@ -74,7 +78,6 @@ What Stretch uses that the library has no component for. Each stays a Material w
 - **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
   `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).
 - **A bottom navigation bar**: `StretchBottomBar` in `ui/TopTab.kt` (`NavigationBar`).
-- **A borderless text button**: `TextButton`, in most screens and dialogs.
 - **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
   `SkipDaysScreen` (`FabIconButton` is icon only).
 - **Cards, dividers and a progress bar**: `Card` (`HomeScreen`, `TrendsScreens`,
