@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -191,6 +192,7 @@ class TextFieldTest {
     }
 
     // COMP-162: moving the cursor, selecting, or replacing the text with itself reports nothing.
+    @OptIn(ExperimentalTestApi::class)
     @Test
     fun selectingOrReplacingWithTheSameTextReportsNothing() {
         val host = Host("Leg swings")
