@@ -39,8 +39,9 @@ import android.view.WindowInsets.Type as PlatformWindowInsetsType
  * system-bar insets with its `chip` behind the navigation bar, and the bottom inset consumed for the
  * screens inside. The insets are dispatched to the composition's own view, as
  * `ScreenLayoutInsetsTest` does (COMP-120): 24dp left, 64dp top, 32dp right and 96dp bottom in a
- * 360 by 720dp window. So the bar's row is y 544 to 624, and its five items share the 304dp
- * between the side bars, 54.4dp each with 8dp between them.
+ * 360dp-wide window. So the bar's row ends 96dp above the composition's bottom, and its five items
+ * share the 304dp between the side bars, 54.4dp each with 8dp between them, within a dp (the
+ * layout rounds each share to whole pixels).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -112,6 +113,9 @@ class NavigationBarLayoutInsetsTest {
         }
     }
 
+    private fun assertWithinADp(message: String, expected: Dp, actual: Dp) =
+        org.junit.Assert.assertTrue("$message: expected $expected, got $actual", kotlin.math.abs(expected.value - actual.value) <= 1f)
+
     private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
     /** The fixture's own precondition, not COMP-221 itself. */
@@ -129,8 +133,8 @@ class NavigationBarLayoutInsetsTest {
         val width = (root.right - Left - Right - Gap * 4) / 5
         labels.forEachIndexed { index, label ->
             val item = composeRule.onNode(hasText(label) and isTab).getUnclippedBoundsInRoot()
-            assertDpNear("$label left", Left + (width + Gap) * index, item.left)
-            assertDpNear("$label width", width, item.right - item.left)
+            assertWithinADp("$label left", Left + (width + Gap) * index, item.left)
+            assertWithinADp("$label width", width, item.right - item.left)
             assertDpNear("$label top", root.bottom - Bottom - 80.dp, item.top)
             assertDpNear("$label bottom", root.bottom - Bottom, item.bottom)
         }

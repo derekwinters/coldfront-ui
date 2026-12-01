@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -226,6 +227,8 @@ private fun BoxScope.BadgeMark(badge: Badge, enabled: Boolean) {
         is Badge.Count -> Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
+                // The icon's square would cap the badge at 24dp; a count is as wide as its digits.
+                .wrapContentSize(Alignment.TopStart, unbounded = true)
                 .offset(x = SIZE_ICON.dp / 2, y = -spacing.xs)
                 .then(ringed)
                 .defaultMinSize(minWidth = SIZE_BADGE_COUNT.dp, minHeight = SIZE_BADGE_COUNT.dp)

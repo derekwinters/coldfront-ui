@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Dp
@@ -165,7 +164,7 @@ class BadgeTest {
         val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
         val item = composeRule.onNode(hasText("Chores") and isTab).fetchSemanticsNode()
         assertEquals(listOf("3 chores due now"), item.config[SemanticsProperties.ContentDescription])
-        assertEquals(0, composeRule.onAllNodesWithText("3", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals("the item's text is its label alone", listOf("Chores"), item.config[SemanticsProperties.Text].map { it.text })
     }
 
     // COMP-228
@@ -209,11 +208,11 @@ class BadgeTest {
     // COMP-229: placed as on an item, and not clipped by the circle.
     @Test
     fun aStatusIconButtonDrawsItsBadgeOutsideItsCircle() {
-        showButton(Badge.Count(88, "88 unread notifications"))
-        val badge = badgeBounds("88 unread notifications")
+        showButton(Badge.Count(100, "99+ unread notifications"))
+        val badge = badgeBounds("99+ unread notifications")
         assertDpNear("start at the icon's centre", 40.dp, badge.left)
         assertDpNear("top 4dp above the icon", 24.dp, badge.top)
-        val (x, y) = outsideTheCircle("88 unread notifications")
+        val (x, y) = outsideTheCircle("99+ unread notifications")
         assertColorNear("the badge past the circle's edge", colors.destructive, pixel(x, y))
     }
 
@@ -228,8 +227,8 @@ class BadgeTest {
     // COMP-229, COMP-023
     @Test
     fun aDisabledStatusIconButtonDimsItsBadge() {
-        showButton(Badge.Count(88, "88 unread notifications"), enabled = false)
-        val (x, y) = outsideTheCircle("88 unread notifications")
+        showButton(Badge.Count(100, "99+ unread notifications"), enabled = false)
+        val (x, y) = outsideTheCircle("99+ unread notifications")
         val expected = disabled(colors.destructive, disabled(colors.chip, colors.bg))
         assertColorNear("the badge at the disabled opacity", expected, pixel(x, y), tolerance = 8)
     }

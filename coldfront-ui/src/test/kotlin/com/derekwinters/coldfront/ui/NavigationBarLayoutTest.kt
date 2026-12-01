@@ -44,9 +44,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * `NavigationBarLayout` and `NavigationBarItem` (docs/spec/components.md, COMP-220 to COMP-226),
- * in a 360 by 720dp window with no system bars, inside a theme of [TestColors]. The bar's row is the
- * window's last 80dp, y 640 to 720; five items share it with 8dp between them, each 65.6dp wide,
- * the item at index i starting at i × 73.6dp. An item's indicator ends 4dp above its label, so the
+ * in a 360dp-wide window with no system bars, inside a theme of [TestColors]. The bar's row is the
+ * composition's last 80dp; five items share it with 8dp between them, each 65.6dp wide, the item
+ * at index i starting at i × 73.6dp, both within a dp (the layout rounds to whole pixels). An item's indicator ends 4dp above its label, so the
  * indicator's and the icon's centre is 20dp above the label's top.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -94,6 +94,15 @@ class NavigationBarLayoutTest {
 
     private fun window() = composeRule.onRoot().captureNode()
 
+    /** The composition's height: the window less Robolectric's own decor. */
+    private val bottom get() = composeRule.onRoot().getUnclippedBoundsInRoot().bottom
+
+    private val barTop get() = bottom - 80.dp
+
+    /** Within a dp: each item's share is rounded to whole pixels. */
+    private fun assertNearDp(message: String, expected: Dp, actual: Dp) =
+        assertTrue("$message: expected $expected, got $actual", kotlin.math.abs(expected.value - actual.value) <= 1f)
+
     private fun pixel(x: Dp, y: Dp) = window().pixelAt(x, y, density)
 
     // COMP-220: the content fills the space above the bar; the bar is the last 80dp, filled chip.
@@ -102,11 +111,11 @@ class NavigationBarLayoutTest {
         show()
         val content = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot()
         assertDpNear("content top", 0.dp, content.top)
-        assertDpNear("content bottom", 640.dp, content.bottom)
+        assertDpNear("content bottom", barTop, content.bottom)
         assertDpNear("content width", 360.dp, content.right)
-        assertColorNear("the bar, above the items' drawing", colors.chip, pixel(180.dp, 642.dp))
-        assertColorNear("the bar, at its bottom edge", colors.chip, pixel(180.dp, 718.dp))
-        assertColorNear("the bar, at its start edge", colors.chip, pixel(1.dp, 680.dp))
+        assertColorNear("the bar, above the items' drawing", colors.chip, pixel(180.dp, barTop + 2.dp))
+        assertColorNear("the bar, at its bottom edge", colors.chip, pixel(180.dp, bottom - 2.dp))
+        assertColorNear("the bar, at its start edge", colors.chip, pixel(1.dp, barTop + 40.dp))
     }
 
     // COMP-220
@@ -115,10 +124,10 @@ class NavigationBarLayoutTest {
         show()
         labels.forEachIndexed { index, label ->
             val bounds = item(label).getUnclippedBoundsInRoot()
-            assertDpNear("$label left", (ITEM_WIDTH + GAP) * index, bounds.left)
-            assertDpNear("$label width", ITEM_WIDTH, bounds.right - bounds.left)
-            assertDpNear("$label top", 640.dp, bounds.top)
-            assertDpNear("$label bottom", 720.dp, bounds.bottom)
+            assertNearDp("$label left", (ITEM_WIDTH + GAP) * index, bounds.left)
+            assertNearDp("$label width", ITEM_WIDTH, bounds.right - bounds.left)
+            assertDpNear("$label top", barTop, bounds.top)
+            assertDpNear("$label bottom", bottom, bounds.bottom)
         }
     }
 
@@ -135,9 +144,9 @@ class NavigationBarLayoutTest {
     fun aHiddenBarDrawsNothingAndTheContentFillsTheSpace() {
         show(barVisible = false)
         val content = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot()
-        assertDpNear("content bottom", 720.dp, content.bottom)
+        assertDpNear("content bottom", bottom, content.bottom)
         assertEquals(0, composeRule.onAllNodes(isTab).fetchSemanticsNodes().size)
-        assertColorNear("where the bar was", colors.bg, pixel(180.dp, 700.dp))
+        assertColorNear("where the bar was", colors.bg, pixel(180.dp, bottom - 20.dp))
     }
 
     // COMP-222: the content's own remembered state survives the bar going and coming back.
@@ -231,12 +240,12 @@ class NavigationBarLayoutTest {
             assertEquals("$label size", ColdfrontTypography.Default.meta.fontSize, style.fontSize)
             val bounds = labelBounds(label)
             val centre = (ITEM_WIDTH + GAP) * index + ITEM_WIDTH / 2
-            assertDpNear("$label centred", centre, (bounds.left + bounds.right) / 2)
+            assertNearDp("$label centred", centre, (bounds.left + bounds.right) / 2)
         }
         // The column of indicator, gap and label is centred in the 80dp row.
         val label = labelBounds("Dashboard")
         val top = label.top - 36.dp
-        assertDpNear("centred down the row", 720.dp - label.bottom, top - 640.dp)
+        assertNearDp("centred down the row", bottom - label.bottom, top - barTop)
     }
 
     // COMP-224: one line, cut with an ellipsis.
