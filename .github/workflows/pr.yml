@@ -115,7 +115,7 @@ jobs:
         if: failure()
         run: |
           [ -d docs/screenshots ] || exit 0
-          find docs/screenshots coldfront-ui/build/outputs/roborazzi -name '*.png' | grep -E 'feedback|compare' | sort | while read -r png; do
+          find docs/screenshots -name '*.png' | sort | while read -r png; do
             echo "BEGIN-SCREENSHOT $png"
             base64 -w 0 "$png"; echo
             echo "END-SCREENSHOT $png"
