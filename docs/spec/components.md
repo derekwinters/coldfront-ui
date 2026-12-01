@@ -718,8 +718,8 @@ now `#A78300`, 3.02:1 (the derived rule of COLOR §7 holds a shape colour to 3:1
 gaps left are apps' own colours that COLOR-014 cannot move far enough: Water's blue needs about
 +0.06 in HSL lightness (`#1671C2`) and chores' `secondary` +0.09 (`#5D6A82`), against the rule's
 0.02. Water's `accent` also fills its primary button, selection and toggles, so a move that size
-would change the brand, not the ring; chores' `secondary` would need a second raw-value exception
-to COLOR-013 that its web app, on design-tokens 0.4.0, would not see. Nor can the track move: Water's
+would change the brand, not the ring; chores' `secondary` would be a move far past COLOR-014's limit, a change to chores' brand
+colour (and a second divergence from design-tokens 0.4.0, TOK-066) for its owner to make. Nor can the track move: Water's
 arc would reach 3:1 only on a `chip` darker than the screen's `bg`, and chores' on no colour at all,
 black included. They stay until an app changes
 its own colour.
