@@ -88,18 +88,19 @@ with it; Material 3 is used inside it and is not part of its API. Then wrap the 
 ## Web (npm)
 
 The package is not on a registry. Each release carries the tarball as an asset, which installs with
-no credentials, in a Docker build too. Depend on its URL in `package.json`:
+no credentials, in a Docker build too. Install it from its URL, which npm records in
+`package.json`'s `dependencies`:
 
 <!-- x-release-please-start-version -->
-```json
-"dependencies": {
-  "@derekwinters/coldfront-ui": "https://github.com/derekwinters/coldfront-ui/releases/download/v0.1.0/derekwinters-coldfront-ui-0.1.0.tgz"
-}
+```sh
+version=0.1.0
+npm install "https://github.com/derekwinters/coldfront-ui/releases/download/v${version}/derekwinters-coldfront-ui-${version}.tgz"
 ```
 <!-- x-release-please-end -->
 
-Dependabot does not bump URL dependencies: upgrading is a change to the two version numbers in
-that URL.
+The version appears twice in that URL, in the release tag and in the file name, and the two must
+match. Dependabot does not bump URL dependencies: to upgrade, run the command again with the new
+version.
 
 Then import a brand's colours and the shared tokens, as CSS custom properties or as JavaScript:
 
