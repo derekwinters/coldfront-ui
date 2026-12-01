@@ -63,7 +63,7 @@ class ToggleTest {
         assertEquals("target width", 48f, image.width / density, 0.5f)
         assertEquals("target height", 48f, image.height / density, 0.5f)
         assertEquals("track width", 44f, image.drawnWidthPx(colors.bg) / density, 1.5f)
-        assertEquals("track height", 24f, image.drawnHeightPx(8.dp, colors.bg, density) / density, 1.5f)
+        assertEquals("track height", 24f, image.drawnHeightPx(14.dp, colors.bg, density) / density, 1.5f)
         assertColorNear("track", colors.accent, image.pixelAt(8.dp, 24.dp, density))
         assertColorNear("track under the off position", colors.accent, image.pixelAt(14.dp, 24.dp, density))
         assertColorNear("knob", colors.onAccent, image.pixelAt(34.dp, 24.dp, density))

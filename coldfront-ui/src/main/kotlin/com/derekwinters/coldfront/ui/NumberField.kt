@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -76,7 +76,7 @@ public fun NumberField(
                     .padding(horizontal = spacing.md, vertical = spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.widthIn(min = SIZE_NUMBER_FIELD_MIN_WIDTH.dp)) { field() }
+                Box(Modifier.width(SIZE_NUMBER_FIELD_VALUE_WIDTH.dp)) { field() }
                 if (suffix != null) {
                     AppText(
                         text = suffix,

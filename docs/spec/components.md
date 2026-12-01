@@ -72,7 +72,7 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.toggle.width` | 44 | `Toggle`'s drawn track: width (COMP-050) |
 | `size.toggle.height` | 24 | … height |
 | `size.toggle.knob` | 18 | … the knob's diameter |
-| `size.number-field.min-width` | 96 | `NumberField`'s value area: five digits in `NumericRole.Stat` (COMP-080) |
+| `size.number-field.value-width` | 96 | `NumberField`'s value area, exactly: five digits in `NumericRole.Stat` with room to spare (COMP-080) |
 | `size.picker.row` | 40 | One row of a duration-picker drum (COMP-090) |
 | `size.picker.drum-width` | 48 | One drum's width (COMP-090) |
 | `radius.chip` | 8 | A choice chip's corners (COMP-070) |
@@ -280,8 +280,8 @@ The source apps drew a selected chip's label in `bg`; on `accent` that is `onAcc
 - **COMP-080** `NumberField(value, onValueChange, contentDescription, modifier = Modifier,
   suffix = null, enabled = true, imeAction = ImeAction.Done, onImeAction = {})` draws a `chip` fill
   with `radius.field` corners, padded `spacing.md` left and right and `spacing.sm` above and below,
-  at least `size.touch-target` high; inside it `value` in `NumericRole.Stat` and `fg` in an area at
-  least `size.number-field.min-width` wide, with an `accent` cursor, then `suffix`, if any, in
+  at least `size.touch-target` high; inside it `value` in `NumericRole.Stat` and `fg` in an area
+  exactly `size.number-field.value-width` wide, with an `accent` cursor, then `suffix`, if any, in
   `TextRole.Meta` (`dim`) `spacing.sm` after it. A disabled field draws its fill and ink at
   `opacity.disabled` and cannot be focused or edited.
 - **COMP-081** Only digits are kept, at most five: typed or pasted text is filtered to its digits
@@ -293,6 +293,11 @@ The source apps drew a selected chip's label in `bg`; on `accent` that is `onAcc
 - **COMP-083** The field is one editable text node labelled by its `contentDescription`; a blank one
   fails with an `IllegalArgumentException`. The whole drawn field, the suffix and the padding
   included, is the text field: a tap anywhere on it focuses it.
+
+The value area is a fixed width, where the apps gave it a minimum: Compose's `BasicTextField` has a
+minimum width of its own, ten characters of its style (120dp in `NumericRole.Stat`), which
+overrode the apps' 96dp minimum and drew their field wider than intended. A fixed 96dp holds the
+five digits COMP-081 allows (about 60dp) and keeps a field the same width whatever it holds.
 
 The IME action is new: the apps' field had none, so a form of several fields could not move from
 one to the next from the keyboard. The minimum height is new too: the apps drew 44dp.

@@ -74,8 +74,8 @@ class NumberFieldTest {
         )
     }
 
-    // COMP-080: a chip fill with rounded corners, at least 48dp high, the value area at least 96dp
-    // wide between spacing.md either side.
+    // COMP-080: a chip fill with rounded corners, at least 48dp high, the value area 96dp wide
+    // between spacing.md either side, whatever the value.
     @Test
     fun theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide() {
         show { NumberField(value = "1", onValueChange = {}, contentDescription = "Weight") }
@@ -107,10 +107,12 @@ class NumberFieldTest {
     fun aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited() {
         val reports = mutableListOf<String>()
         show { NumberField(value = "70", onValueChange = { reports += it }, contentDescription = "Weight", enabled = false) }
-        field("Weight").assertIsNotEnabled()
-        field("Weight").performClick()
-        field("Weight").assertIsNotFocused()
-        assertColorNear("fill", disabled(colors.chip, colors.bg), field("Weight").captureNode().pixelAt(2.dp, 24.dp, density))
+        // A disabled field has no set-text action, so it is found by its description alone.
+        val field = composeRule.onNode(hasContentDescription("Weight"))
+        field.assertIsNotEnabled()
+        field.performClick()
+        field.assertIsNotFocused()
+        assertColorNear("fill", disabled(colors.chip, colors.bg), field.captureNode().pixelAt(2.dp, 24.dp, density))
         assertEquals(colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("70").color)
         assertEquals(emptyList<String>(), reports)
     }

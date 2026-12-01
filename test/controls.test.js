@@ -17,7 +17,7 @@ const TOKENS = [
   ["size.toggle.width", "dimension", 44],
   ["size.toggle.height", "dimension", 24],
   ["size.toggle.knob", "dimension", 18],
-  ["size.number-field.min-width", "dimension", 96],
+  ["size.number-field.value-width", "dimension", 96],
   ["size.picker.row", "dimension", 40],
   ["size.picker.drum-width", "dimension", 48],
   ["radius.button", "dimension", 8],
@@ -98,7 +98,7 @@ describe("COMP-002: the web output", () => {
       "icon-button": { status: 38, transport: 50, fab: 56 },
       "stepper-button": 26,
       toggle: { width: 44, height: 24, knob: 18 },
-      "number-field": { "min-width": 96 },
+      "number-field": { "value-width": 96 },
       picker: { row: 40, "drum-width": 48 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8 });
     expect(mod.border).toEqual({ dashed: { width: 2, dash: 4, gap: 2 } });
@@ -121,7 +121,7 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_TOGGLE_WIDTH: Int = 44",
       "internal const val SIZE_TOGGLE_HEIGHT: Int = 24",
       "internal const val SIZE_TOGGLE_KNOB: Int = 18",
-      "internal const val SIZE_NUMBER_FIELD_MIN_WIDTH: Int = 96",
+      "internal const val SIZE_NUMBER_FIELD_VALUE_WIDTH: Int = 96",
       "internal const val SIZE_PICKER_ROW: Int = 40",
       "internal const val SIZE_PICKER_DRUM_WIDTH: Int = 48",
       "internal const val RADIUS_BUTTON: Int = 8",

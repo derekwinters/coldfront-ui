@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -112,6 +113,7 @@ private fun ScrollDrum(
     val index = shown - range.first
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = index)
     val rowHeight = SIZE_PICKER_ROW.dp
+    val rowHeightPx = with(LocalDensity.current) { rowHeight.toPx() }
     // The latest value and callback, not the ones captured when the effect below launched: the
     // callback closes over the other drum's current unit, and a stale one would write that back.
     val currentShown by rememberUpdatedState(shown)
@@ -161,6 +163,15 @@ private fun ScrollDrum(
         userScrollEnabled = enabled,
     ) {
         itemsIndexed(values) { row, item ->
+            // COMP-091: full size and opacity at the centre, easing linearly to
+            // opacity.picker-distant and DISTANT_SCALE one row away. Read in composition, so the
+            // row recomposes as the drum scrolls.
+            val layoutInfo = listState.layoutInfo
+            val centre = layoutInfo.viewportCentre()
+            val itemCentre = layoutInfo.visibleItemsInfo.firstOrNull { it.index == row }?.let { it.offset + it.size / 2f } ?: centre
+            val near = 1f - (abs(itemCentre - centre) / rowHeightPx).coerceIn(0f, 1f)
+            val alpha = OPACITY_PICKER_DISTANT + (1f - OPACITY_PICKER_DISTANT) * near
+            val scale = DISTANT_SCALE + (1f - DISTANT_SCALE) * near
             Box(
                 modifier = Modifier.fillMaxWidth().height(rowHeight),
                 contentAlignment = Alignment.Center,
@@ -171,14 +182,7 @@ private fun ScrollDrum(
                     modifier = Modifier
                         .semantics { invisibleToUser() }
                         .graphicsLayer {
-                            // COMP-091: full size and opacity at the centre, easing linearly to
-                            // opacity.picker-distant and DISTANT_SCALE one row away.
-                            val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == row }
-                            val centre = listState.layoutInfo.viewportCentre()
-                            val itemCentre = info?.let { it.offset + it.size / 2f } ?: centre
-                            val near = 1f - (abs(itemCentre - centre) / rowHeight.toPx()).coerceIn(0f, 1f)
-                            alpha = OPACITY_PICKER_DISTANT + (1f - OPACITY_PICKER_DISTANT) * near
-                            val scale = DISTANT_SCALE + (1f - DISTANT_SCALE) * near
+                            this.alpha = alpha
                             scaleX = scale
                             scaleY = scale
                         },

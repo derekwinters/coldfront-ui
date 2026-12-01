@@ -28,8 +28,8 @@
       "knob": { "$value": 18 }
     },
     "number-field": {
-      "$description": "The number field's value area: wide enough for five digits in numeric stat (COMP-080).",
-      "min-width": { "$value": 96 }
+      "$description": "The number field's value area, exactly: five digits in numeric stat with room to spare (COMP-080).",
+      "value-width": { "$value": 96 }
     },
     "picker": {
       "$description": "The duration picker's drum (COMP-090): one row's height and one drum's width.",
