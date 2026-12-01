@@ -50,6 +50,3 @@ What more than one app uses and the library does not provide yet. Each guide lis
 - **A borderless text button.** The library's text buttons are `PrimaryButton` (filled),
   `SecondaryButton` (dashed outline) and `DestructiveButton`; Material's `TextButton`, used
   throughout Stretch and chores-web-android, has no direct counterpart.
-- **A field inside a dialog draws no box**, since both fill with `chip`
-  ([#31](https://github.com/derekwinters/coldfront-ui/issues/31)). Simple Water's settings and
-  custom-amount dialogs hold `NumberField`s.

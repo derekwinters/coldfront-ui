@@ -27,7 +27,7 @@ private const val MAX_DIGITS = 5
 
 /**
  * A single-line whole-number field (COMP-080 to COMP-083, docs/spec/components.md): [value] in
- * `NumericRole.Stat` on a `chip` fill with `radius.field` corners, an optional unit [suffix] in
+ * `NumericRole.Stat` on a `chip` fill (`bg` inside a dialog, COMP-136) with `radius.field` corners, an optional unit [suffix] in
  * `Meta`, an `accent` cursor and the number keyboard. Only digits are kept, at most five, and
  * [onValueChange] hears the result only when it differs from [value]; whether the number is valid is
  * the caller's decision. The keyboard's action key is [imeAction]: it calls [onImeAction], then does
@@ -48,6 +48,7 @@ public fun NumberField(
     requireLabel(contentDescription, "a number field's contentDescription")
     val colors = ColdfrontTheme.colors
     val spacing = ColdfrontTheme.spacing
+    val restingFill = inputRestingFill()
     val label = contentDescription
     BasicTextField(
         value = value,
@@ -72,7 +73,7 @@ public fun NumberField(
                 modifier = Modifier
                     .defaultMinSize(minHeight = SIZE_TOUCH_TARGET.dp)
                     .clip(RoundedCornerShape(RADIUS_FIELD.dp))
-                    .background(colors.chip.forState(enabled))
+                    .background(restingFill.forState(enabled))
                     .padding(horizontal = spacing.md, vertical = spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

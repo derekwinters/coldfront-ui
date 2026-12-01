@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,7 +66,7 @@ public fun AlertDialog(
 /**
  * What [AlertDialog]'s window holds (COMP-130 to COMP-132): a `chip` panel with `radius.dialog`
  * corners, padded `spacing.xxl`, `size.dialog.min-width` to `max-width` wide, the body taking the
- * height the title and the actions leave. Drawn in place by the feedback screenshots.
+ * height the title and the actions leave; an input in [content] rests on `bg` (COMP-136). Drawn in place by the feedback screenshots.
  */
 @Composable
 internal fun DialogPanel(
@@ -91,7 +92,11 @@ internal fun DialogPanel(
     ) {
         AppText(text = title, modifier = Modifier.semantics { heading() }, role = TextRole.Title)
         Box(Modifier.weight(1f, fill = false).padding(top = spacing.lg, bottom = spacing.xxl)) {
-            if (content != null) content() else AppText(text = text.orEmpty(), color = colors.dim)
+            if (content != null) {
+                CompositionLocalProvider(LocalOnChipSurface provides true, content = content)
+            } else {
+                AppText(text = text.orEmpty(), color = colors.dim)
+            }
         }
         Row(
             modifier = Modifier.align(Alignment.End),

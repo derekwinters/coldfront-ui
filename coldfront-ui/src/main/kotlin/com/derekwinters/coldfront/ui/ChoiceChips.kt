@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
  * Equal-width chips for choosing one ([multiSelect] false: radio buttons in a selectable group) or
  * several ([multiSelect] true: checkboxes) of a few short [options], [columns] to a row (COMP-070 to
  * COMP-074, docs/spec/components.md). A chip for which [isSelected] is true has an `accent` fill and
- * an `onAccent` `BodyStrong` label; the others a `chip` fill and an `fg` `Body` label. A tap reports
+ * an `onAccent` `BodyStrong` label; the others a `chip` fill (`bg` in a dialog, COMP-136) and an `fg` `Body` label. A tap reports
  * the chip's index to [onToggle]; the caller owns the selection. [descriptions], when given, replace
  * each chip's label for accessibility ("Monday" for "M").
  */
@@ -87,7 +87,7 @@ private fun Chip(
         modifier = modifier,
         enabled = enabled,
         shape = RoundedCornerShape(RADIUS_CHIP.dp),
-        fill = if (selected) colors.accent else colors.chip,
+        fill = if (selected) colors.accent else inputRestingFill(),
         dashedOutline = null,
         ink = ink,
         drawn = Modifier.fillMaxWidth().defaultMinSize(minHeight = SIZE_TOUCH_TARGET.dp),

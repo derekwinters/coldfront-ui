@@ -221,7 +221,8 @@ them.
 ### `AlertDialog`
 
 A confirmation: a title, a sentence or content, Cancel and a filled affirmative, destructive when
-it deletes. It never closes itself. [Spec](spec/components.md#14-alert-dialog)
+it deletes. It never closes itself. An input in its content rests on `bg`, so a field or a chip
+shows its box on the panel. [Spec](spec/components.md#14-alert-dialog)
 
 ### `UndoBar`
 
