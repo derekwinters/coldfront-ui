@@ -1,0 +1,38 @@
+# Every version in the build. The library is consumed by apps on Kotlin 2.0.21, AGP 8.7–9 and
+# Compose BOM 2024.12.01, so these match that generation rather than the newest releases: a
+# library built with newer Kotlin metadata or a newer Compose than an app resolves breaks that
+# app's build. The compatibility floor is docs/spec/build.md; raising it is a breaking change.
+[versions]
+# AGP 8.7.3 is what Interval Trainer and Simple Water build with; it runs on Gradle 8.9 or later
+# (the wrapper is 8.14.3, the newest 8.x).
+agp = "8.7.3"
+# The consumers' Kotlin. The Compose compiler plugin ships with Kotlin and takes the same version.
+kotlin = "2.0.21"
+composeBom = "2024.12.01"
+kover = "0.9.11"
+junit = "4.13.2"
+# Robolectric 4.16.1 knows SDK 36; the tests pin SDK 34 (robolectric.properties), since Robolectric
+# runs SDK 35 and later only on Java 21 and the build runs on JDK 17.
+robolectric = "4.16.1"
+# Roborazzi 1.60.0 is the newest release built with Kotlin 2.0 metadata, which the Kotlin 2.0.21
+# compiler can read (1.61.0 and later are built with Kotlin 2.3), as in Simple Stretch.
+roborazzi = "1.60.0"
+
+[libraries]
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
+androidx-compose-ui-unit = { group = "androidx.compose.ui", name = "ui-unit" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

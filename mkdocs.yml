@@ -48,3 +48,5 @@ nav:
   - Specification:
       - Overview: spec/README.md
       - Repository: spec/repository.md
+      - Android build: spec/build.md
+      - Tokens: spec/tokens.md

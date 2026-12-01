@@ -1,0 +1,131 @@
+name: pr
+
+# The Android build gate for a pull request (docs/spec/build.md §2): the unit tests pass, line
+# coverage is 100%, the screenshots match the committed reference images, and the library
+# assembles. This is also where the Android build is verified at all: the Android SDK and the
+# Android Gradle Plugin come from Google's servers, which not every development environment can
+# reach.
+#
+# It runs on every pull request rather than on a paths filter, so it can be made a required
+# check: a required check a filter skips stays pending forever.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: test, coverage, screenshots and assemble
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The JDK and the Android SDK are provisioned here rather than assumed from the runner
+      # image, so what the build compiles against is decided by this file. JDK 17 is the floor
+      # the consuming apps build with (docs/spec/build.md).
+      - name: Set up the JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0'
+
+      # Also validates the checksum of the committed gradle-wrapper.jar.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # BUILD-010: Robolectric's own resolver downloads its android-all jar into ~/.m2/repository
+      # the first time a test needs it. That directory is cached here, keyed on the files that
+      # choose the Robolectric version and the SDK it runs (one android-all jar per SDK), so a
+      # change to either invalidates the cache instead of reusing it without the jar now needed.
+      - name: Restore the Robolectric android-all cache
+        id: robolectric-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: robolectric-m2-${{ hashFiles('gradle/libs.versions.toml', 'coldfront-ui/src/test/resources/robolectric.properties') }}
+
+      # The one step allowed to reach the network for that jar, and only on a cache miss.
+      - name: Pre-fetch the Robolectric android-all jar
+        if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        run: >-
+          ./gradlew :coldfront-ui:testDebugUnitTest
+          --tests "com.derekwinters.coldfront.ui.LocalSpacingTest"
+          --stacktrace
+
+      # BUILD-010: every unit test, debug and release. A deliberately unreachable repository URL
+      # (not robolectric.offline, which does not read the Maven cache at all): Robolectric only
+      # opens it for a jar missing from ~/.m2/repository, so a cold cache fails here loudly.
+      - name: Run the unit tests
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://robolectric-cache-miss.invalid/maven2
+        run: ./gradlew test --stacktrace
+
+      # BUILD-011: Kover measured the run above; this fails below 100% line coverage. The HTML
+      # report (uploaded on failure) names the lines no test reaches.
+      # The same Robolectric setting as the test run, so Gradle reuses that run rather than
+      # running every test again with different inputs.
+      - name: Require 100% line coverage
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://robolectric-cache-miss.invalid/maven2
+        run: ./gradlew koverVerify koverHtmlReport --stacktrace
+
+      # BUILD-012: renders every screenshot test and compares it with docs/screenshots/. This
+      # workflow only verifies; it never records over the committed images.
+      - name: Verify the screenshots
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://robolectric-cache-miss.invalid/maven2
+        run: ./gradlew verifyRoborazziDebug --stacktrace
+
+      # BUILD-014
+      - name: Assemble the library
+        run: ./gradlew :coldfront-ui:assembleDebug :coldfront-ui:assembleRelease --stacktrace
+
+      # BUILD-013: on a failure, the screenshots are recorded afresh into docs/screenshots/ of this
+      # runner's checkout (never pushed anywhere) and uploaded with the comparison images. To
+      # accept them, download the `screenshots` artifact, look at every image, and commit them
+      # under docs/screenshots/. Allowed to fail: a build that does not compile records nothing.
+      - name: Record the screenshots for review
+        if: failure()
+        continue-on-error: true
+        run: ./gradlew recordRoborazziDebug --stacktrace
+
+      - name: Upload the screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: |
+            docs/screenshots/
+            coldfront-ui/build/outputs/roborazzi/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # The same images, base64-encoded in the log between BEGIN/END lines, for a reviewer or an
+      # agent that can read job logs but cannot download artifacts. Decode one with
+      # `base64 -d`. Only the recorded reference images, which are small.
+      - name: Print the recorded screenshots
+        if: failure()
+        run: |
+          [ -d docs/screenshots ] || exit 0
+          find docs/screenshots -name '*.png' | sort | while read -r png; do
+            echo "BEGIN-SCREENSHOT $png"
+            base64 -w 0 "$png"; echo
+            echo "END-SCREENSHOT $png"
+          done
+
+      - name: Upload the coverage report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: coldfront-ui/build/reports/kover/
+          if-no-files-found: ignore
+          retention-days: 14
