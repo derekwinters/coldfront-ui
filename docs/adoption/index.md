@@ -42,6 +42,5 @@ edge-to-edge and pads nothing for the bars itself.
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.
 
-- **A checkbox, radio button, date or time picker, menu, card, divider, bottom navigation bar or
-  progress bar/spinner.** Stretch and chores-web-android draw these from Material 3, which the
+- **A date or time picker, menu, card, divider, bottom navigation bar or progress bar/spinner.** Stretch and chores-web-android draw these from Material 3, which the
   library keeps out of its API.

@@ -75,6 +75,10 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `FloatingActionButton` | `FabIconButton` |
 | `OutlinedTextField` for text: names, the server address (`KeyboardType.Uri` and a placeholder), the user and theme dialogs | `TextField`, with the `label` as its `contentDescription` and, where the screen needs a visible name, an `AppText` above it; `keyboardType` and `placeholder` carry over |
 | `OutlinedTextField` for digits (every N days, day of month, month, the offline-alert days) | `NumberField` |
+| `Checkbox` with its `Text` in a `Row`: `ChoreFiltersDialog`'s private `CheckboxRow` (the assignees), Every other week (`ChoreFormScreen`), Require authentication (`SetupScreen`) | `CheckboxRow(checked, onCheckedChange, label, enabled = …)`; the whole row takes the tap, so the dialog's own `CheckboxRow` and its `selectable` go. Setup's hint under the box stays an `AppText` |
+| `RadioButton` rows stacked one per option: `ChoreFiltersDialog`'s `RadioRow`s (state, due within, enabled status, schedule and assignment type), `CompleterPickerDialog`'s people | one `RadioGroup(options, selectedIndex, onSelect)` per question, with its section label an `AppText` above it; an "All" choice is an option like any other |
+| `RadioGrid` and `RadioGridCell` (`ChoreFormScreen`'s assignment and schedule types, three to a row), the Skip and Delay pair | `RadioGroup(…, columns = 3)` and `RadioGroup(listOf("Skip", "Delay"), …, columns = 2)`; `enabled = !isSaving` is the group's |
+| The Even days only and Odd days only `RadioButton`s, where a tap on the selected one clears it | `RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -> … })`: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to `null`, and `selectedIndex = null` shows neither |
 
 ## The fixed values
 
@@ -104,7 +108,7 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
   keyboard fails in `TextField`), the theme editor's `isError` on an invalid hex colour, and the
   read-only fields with a trailing icon that open a date picker or a menu (`ChoreFormScreen`,
   `ActivityLogScreen`, the settings screens), which are pickers and menus rather than text.
-- **Radio buttons, menus and date pickers**: `RadioButton`, `DropdownMenu`, `DatePicker` and
+- **Menus and date pickers**: `DropdownMenu`, `DatePicker` and
   `DatePickerDialog`, and the app's own `DateFilterField` and `PollIntervalPicker`.
 - **Progress**: `CircularProgressIndicator` (29 uses, mostly loading states) and
   `LinearProgressIndicator`.
@@ -124,8 +128,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
    `tokenDefaultColorScheme`, `pointsColor` and `LocalThemeOption` (the theme screens still need
    `ThemeOption` itself, and `parseHexColor` for their swatches). Re-record the snapshots and look
    at every change, especially to surfaces.
-3. **Controls the library covers**, screen by screen: toggles, chips, icon buttons, dialogs whose
-   body is text.
+3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
+   buttons (the filters and completer dialogs, the chore form's types and constraints), icon
+   buttons, dialogs whose body is text or library inputs.
 4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
    `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
    remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency

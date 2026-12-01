@@ -68,13 +68,16 @@ screenshots on every device.
 | `OutlinedTextField` for text (the stretch's name and instructions in `StretchEditDialog`, the schedule's name in `ScheduleEditScreen`) | `TextField(value, onValueChange, contentDescription)`; the instructions take `singleLine = false, minLines = 2`. There is no floating `label`: it becomes the `contentDescription`, and the visible hint a `placeholder` ("Instructions (optional)") or an `AppText` above the field. Inside `AlertDialog` the field rests on `bg` (COMP-136) |
 | `OutlinedTextField` for digits (the duration in `StretchEditDialog`, the minute past the hour in `ScheduleEditScreen`) | `NumberField`, which keeps digits itself; the minute's range check stays the app's, and its `isError` outline has no counterpart |
 | `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, with `TextField` and `NumberField` in its `content` |
+| `Checkbox` before a stretch's name in a clickable `Row` (`ScheduleEditScreen`'s stretch picker dialog) | `CheckboxRow(checked = s.id in selected, onCheckedChange = …, label = s.name)`: the whole row takes the tap, so the row's own `clickable` goes. Inside `AlertDialog` the box rests on `bg` (COMP-136) |
+| `Checkbox` as a `ListItem`'s `leadingContent` (`SessionScreen`'s `SessionRow`, with the progress as supporting text) | `StockListItem(entry.name, supportingText = progressLabel(entry), trailingContent = { Checkbox(checked, { onToggle() }, contentDescription = entry.name) })`. `StockListItem` has no leading slot, so the box moves to the end of the row; the `secondaryContainer` highlight has no role (a gap, below) |
 
 ## Gaps
 
 What Stretch uses that the library has no component for. Each stays a Material widget, inside
 `ColdfrontTheme`, until the library has one.
 
-- **Checkboxes**: `SessionScreen`, `ScheduleEditScreen`.
+- **The highlighted session row**: `SessionRow`'s `secondaryContainer` fill has no role and
+  `StockListItem` no fill parameter; the row stays unhighlighted or keeps a fill of its own.
 - **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
   `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).
 - **A bottom navigation bar**: `StretchBottomBar` in `ui/TopTab.kt` (`NavigationBar`).
@@ -102,6 +105,7 @@ What Stretch uses that the library has no component for. Each stays a Material w
 3. **The screens the library covers**: `SettingsScreen` (list rows), `GoalsScreen` (list rows
    and the stepper), `StretchesScreen` (list rows and FAB), `SchedulesScreen` (list rows and
    toggles; its extended FAB stays), each onto `ListLayout`.
-4. **The rest** — `ScheduleEditScreen`, `SkipDaysScreen`, `SessionScreen`, `HomeScreen`,
+4. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
+   is still a gap), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`,
    `TrendsScreens` and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.
