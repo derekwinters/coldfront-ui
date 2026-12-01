@@ -109,8 +109,10 @@ npm ci
 python3 -m unittest discover -s .github/scripts/tests && npm test && ./gradlew test koverVerify verifyRoborazziDebug
 ```
 
-The token half needs Node 22 or newer. `npm run build` writes `dist/` and
-regenerates `GeneratedTokens.kt`.
+The token half needs Node 22 or newer, declared as `devEngines` in
+`package.json` (npm refuses an older Node here), never as `engines`, which npm
+would check in every app that installs the package (PUB-013, TOK-074).
+`npm run build` writes `dist/` and regenerates `GeneratedTokens.kt`.
 
 The Gradle half needs the Android SDK (JDK 17, `platforms;android-35`). Where
 Google's servers cannot be reached there is no local Android build at all, and

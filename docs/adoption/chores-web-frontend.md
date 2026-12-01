@@ -61,11 +61,13 @@ from a palette, which is a change of its own and not part of switching packages.
 
 ## Gaps
 
-- **Node 20.** The app builds on Node 20 (`engines`, the `Dockerfile`'s `node:20-alpine`, CI's
-  `20.x`), and coldfront-ui's `package.json` declares `"engines": { "node": ">=22" }`. That
-  requirement is for building the tokens, which the tarball has already done, but npm reads it
-  from the installed package and prints an `EBADENGINE` warning on Node 20. npm does not fail on
-  it unless `engine-strict` is set, which the app does not set.
+- **Node 20, on 0.1.0 only.** The app builds on Node 20 (`engines`, the `Dockerfile`'s
+  `node:20-alpine`, CI's `20.x`). coldfront-ui 0.1.0's `package.json` declares
+  `"engines": { "node": ">=22" }`, the token build's requirement, and npm prints an `EBADENGINE`
+  warning for it on Node 20 (it fails only with `engine-strict`, which the app does not set). Later
+  releases declare no `engines` (PUB-013): the package is plain ES modules, CSS and JSON, and the
+  build's Node floor is `devEngines`, which npm never checks in an app that installs the package.
+  Install a release after 0.1.0 and the warning is gone.
 - **The composite gallery script.** `test.yml`'s `composite-gallery` job downloads
   `scripts/composite-gallery.mjs` from `chores-web-design-tokens`' `main` branch. coldfront-ui has
   no copy of it, so the job keeps pointing at design-tokens' repository until it has one.
