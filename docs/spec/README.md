@@ -5,7 +5,7 @@ same pull request.
 
 | Page | IDs | Covers |
 | --- | --- | --- |
-| [repository.md](repository.md) | REPO-001 … REPO-004 | Pull request titles and the checks that guard `main` |
+| [repository.md](repository.md) | REPO-001 … REPO-016 | Pull request titles and the checks that guard `main`, the 0.x release policy, the composite gallery script |
 | [build.md](build.md) | BUILD-001 … BUILD-014 | The Android library build, its compatibility floor and the pull request gates |
 | [tokens.md](tokens.md) | TOK-001 … TOK-084 | Design tokens: the spacing scale, the shared token source and its web and Kotlin outputs, the `chores` brand and its Kotlin constants |
 | [color.md](color.md) | COLOR-001 … COLOR-080 | Colour roles, the brand presets and their values, contrast, `ColdfrontTheme` and its Material mapping, chores' runtime palette |

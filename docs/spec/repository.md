@@ -2,7 +2,8 @@
 
 How changes reach `main` and become releases. The library's own behaviour is
 specified on the other pages; this one covers the repository tooling under
-`.github/scripts/` and the release-please configuration.
+`.github/scripts/`, the release-please configuration, and the composite
+gallery script that chores-web-frontend's CI runs.
 
 ---
 
@@ -45,6 +46,46 @@ request.
   false). The manifest stays below 1.0, and every release writes its version
   into `package.json` (`extra-files`).
 
+## 3. The composite gallery script
+
+`scripts/composite-gallery.mjs` builds chores' cross-platform visual review
+page: it pairs the web app's visual-regression baselines with the Android
+app's Roborazzi images by file name, so a reviewer sees both platforms side by
+side. It came from `chores-web-design-tokens` (issue #40), with the same
+behaviour; chores-web-frontend's `composite-gallery` job runs it. It is
+repository tooling, not part of either published package.
+
+> **Invariant — one file, fetched at a release tag.** The script imports only
+> Node's built-in modules, so a consumer runs it after downloading that one
+> file, with no install. A consumer fetches it from a release tag
+> (`https://raw.githubusercontent.com/derekwinters/coldfront-ui/vX.Y.Z/scripts/composite-gallery.mjs`),
+> never from `main`, so the gallery it builds changes only when the consumer
+> moves its pin. It is not in the npm tarball, which holds only `dist/`
+> (PUB-011).
+
+- **REPO-010** The script is at `scripts/composite-gallery.mjs`, starts with a
+  `#!/usr/bin/env node` line, imports nothing but `node:` modules, and runs as
+  `node composite-gallery.mjs --web <dir> --android <dir> --out <file>`.
+- **REPO-011** A `.png` whose file name is in both directories is one paired
+  row: its name without `.png`, then the web image, then the Android image.
+  Paired rows are in the web directory's file-name order. Files that are not
+  `.png` are ignored.
+- **REPO-012** A `.png` in only one directory is not dropped: it is listed
+  under "Unmatched snapshots", web-only names first, with "no android golden"
+  or "no web baseline" in the empty column. With none unmatched, that table
+  says "none — full parity".
+- **REPO-013** The output is one self-contained HTML file: every image is
+  inlined as a `data:image/png;base64,` URI and no `src` names a file. Names
+  are HTML-escaped (`&` and `<`).
+- **REPO-014** The page and a line on standard output both give the counts:
+  `N paired`, `N web-only` and `N android-only`; the output line also names
+  the file written.
+- **REPO-015** A directory that does not exist counts as empty rather than
+  failing, and the output file's directory is created when it is missing.
+- **REPO-016** When `--web`, `--android` or `--out` is missing, or has no value
+  after it, the script prints `missing --<name> <value>` on standard error,
+  exits `2` and writes nothing.
+
 ---
 
 ## Traceability
@@ -56,3 +97,10 @@ request.
 | REPO-003 | `.github/scripts/tests/test_check_pr_title.py::TestTheMessage` |
 | REPO-004 | `.github/scripts/tests/test_check_pr_title.py::TestTheCommandLine` |
 | REPO-005 | `.github/scripts/tests/test_release_config.py::TestThePreOnePointZeroPolicy` |
+| REPO-010 | `test/gallery.test.js` › "the script file" |
+| REPO-011 | `test/gallery.test.js` › "pairing" |
+| REPO-012 | `test/gallery.test.js` › "unmatched snapshots" |
+| REPO-013 | `test/gallery.test.js` › "a self-contained page" |
+| REPO-014 | `test/gallery.test.js` › "the counts" |
+| REPO-015 | `test/gallery.test.js` › "missing directories" |
+| REPO-016 | `test/gallery.test.js` › "the command line" |

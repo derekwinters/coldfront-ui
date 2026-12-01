@@ -89,6 +89,12 @@ are its scopes; Material 3 stays `implementation`.
   tests that hold the release-please config to the 0.x policy (REPO-005), the
   publishing workflows to their shape (`docs/spec/publishing.md`) and the
   documentation site to its pages (`docs/spec/site.md`).
+- `scripts/composite-gallery.mjs` — chores' cross-platform visual review
+  page builder, moved from `chores-web-design-tokens` (#40) for
+  chores-web-frontend's `composite-gallery` job, which fetches it at a release
+  tag (`docs/spec/repository.md` §3). Repository tooling, not in the npm
+  tarball; its tests are `test/gallery.test.js`, under the same Vitest 100%
+  coverage gate as `src/`.
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
   assemble. `tokens.yml` runs the token tests with coverage, builds, and fails

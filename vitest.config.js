@@ -1,5 +1,6 @@
 // The token build's test suite, which is the token specification (docs/spec/tokens.md).
-// TOK-073: the build code under src/ is held to 100% coverage; Vitest fails below it.
+// TOK-073: the build code under src/ is held to 100% coverage; Vitest fails below it. The
+// composite gallery script under scripts/ (docs/spec/repository.md §3) is held to the same.
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -9,7 +10,7 @@ export default defineConfig({
     testTimeout: 30000,
     coverage: {
       provider: "v8",
-      include: ["src/**/*.js"],
+      include: ["src/**/*.js", "scripts/**/*.mjs"],
       reporter: ["text", "html"],
       thresholds: {
         lines: 100,
