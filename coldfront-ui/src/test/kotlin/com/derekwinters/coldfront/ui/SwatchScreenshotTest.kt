@@ -30,16 +30,20 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
  * COLOR-080 (docs/spec/color.md): a swatch sheet per brand and mode, compared with
  * docs/screenshots/color/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012). The sheet is
  * drawn inside `ColdfrontTheme(brand, darkTheme)` and reads every colour from
- * `ColdfrontTheme.colors`, as a component would.
+ * `ColdfrontTheme.colors`, as a component would. Each swatch is outlined in `dim`, so a swatch the
+ * colour of the background still shows.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+// Robolectric's default window is 470dp high, shorter than a sheet of fourteen roles.
+@Config(qualifiers = "w360dp-h720dp")
 class SwatchScreenshotTest {
 
     @get:Rule
@@ -96,7 +100,7 @@ private fun SwatchSheet(title: String, modifier: Modifier = Modifier) {
         "warning" to colors.warning, "points" to colors.points,
     )
     Column(
-        modifier = modifier.width(320.dp).background(colors.bg).padding(spacing.lg),
+        modifier = modifier.width(360.dp).background(colors.bg).padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         BasicText(title, style = TextStyle(color = colors.fg, fontSize = 18.sp, fontWeight = FontWeight.Bold))
@@ -116,7 +120,7 @@ private fun SwatchRow(name: String, color: Color, colors: ColdfrontColors) {
         Box(
             Modifier.size(28.dp)
                 .background(color, RoundedCornerShape(6.dp))
-                .border(1.dp, colors.line, RoundedCornerShape(6.dp)),
+                .border(1.dp, colors.dim, RoundedCornerShape(6.dp)),
         )
         BasicText(
             name,
