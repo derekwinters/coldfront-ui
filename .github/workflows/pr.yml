@@ -121,6 +121,20 @@ jobs:
             echo "END-SCREENSHOT $png"
           done
 
+      - name: TEMPORARY print uncovered lines
+        if: failure()
+        continue-on-error: true
+        run: |
+          ./gradlew koverXmlReport --stacktrace
+          python3 -c "
+          import xml.etree.ElementTree as ET
+          r = ET.parse('coldfront-ui/build/reports/kover/report.xml').getroot()
+          for p in r.iter('package'):
+              for f in p.iter('sourcefile'):
+                  for l in f.iter('line'):
+                      if int(l.get('ci')) == 0: print('UNCOVERED', p.get('name'), f.get('name'), l.get('nr'))
+          "
+
       - name: Upload the coverage report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
