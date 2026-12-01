@@ -46,7 +46,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * `TextField` (docs/spec/components.md, COMP-160 to COMP-165, and COMP-022 to COMP-024), inside a
- * theme of [TestColors], in a column that allows it exactly 300dp of width.
+ * theme of [TestColors], in a column that allows it exactly 268dp of width (300dp, inside the
+ * default 320dp-wide window, less 16dp padding either side).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -61,7 +62,7 @@ class TextFieldTest {
     private fun show(content: @Composable () -> Unit) {
         composeRule.setContent {
             ColdfrontTheme(colors = colors) {
-                Column(Modifier.width(332.dp).background(colors.bg).padding(16.dp)) { content() }
+                Column(Modifier.width(300.dp).background(colors.bg).padding(16.dp)) { content() }
             }
         }
     }
@@ -103,9 +104,9 @@ class TextFieldTest {
         show { TextField(value = "Leg swings", onValueChange = {}, contentDescription = "Name") }
         val image = field("Name").captureNode()
         assertEquals("height", 48f, image.height / density, 0.5f)
-        assertEquals("width", 300f, image.width / density, 0.5f)
+        assertEquals("width", 268f, image.width / density, 0.5f)
         assertColorNear("fill", colors.chip, image.pixelAt(2.dp, 24.dp, density))
-        assertColorNear("fill at the end", colors.chip, image.pixelAt(297.dp, 24.dp, density))
+        assertColorNear("fill at the end", colors.chip, image.pixelAt(265.dp, 24.dp, density))
         assertColorNear("rounded corner", colors.bg, image.pixelAt(0.dp, 0.dp, density))
         field("Name").assertTouchTargetAtLeast(48.dp)
     }
@@ -122,7 +123,7 @@ class TextFieldTest {
         val image = field("Name").captureNode()
         assertColorNear("the padding before the text", colors.chip, image.pixelAt(8.dp, 24.dp, density))
         assertTrue("no fg ink just after the padding", image.anyPixelNear(colors.fg, 12..22, 16..32, density, tolerance = 40))
-        assertColorNear("the far end is empty", colors.chip, image.pixelAt(250.dp, 24.dp, density))
+        assertColorNear("the far end is empty", colors.chip, image.pixelAt(240.dp, 24.dp, density))
     }
 
     // COMP-160, COMP-023: a disabled field draws dimmed and cannot be focused or edited.
