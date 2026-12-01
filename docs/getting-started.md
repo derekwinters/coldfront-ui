@@ -76,7 +76,7 @@ In the module that uses it:
 <!-- x-release-please-start-version -->
 ```kotlin
 dependencies {
-    implementation("com.derekwinters.coldfront:coldfront-ui:0.1.0")
+    implementation("com.derekwinters.coldfront:coldfront-ui:0.2.0")
 }
 ```
 <!-- x-release-please-end -->
@@ -93,7 +93,7 @@ no credentials, in a Docker build too. Install it from its URL, which npm record
 
 <!-- x-release-please-start-version -->
 ```sh
-version=0.1.0
+version=0.2.0
 npm install "https://github.com/derekwinters/coldfront-ui/releases/download/v${version}/derekwinters-coldfront-ui-${version}.tgz"
 ```
 <!-- x-release-please-end -->
