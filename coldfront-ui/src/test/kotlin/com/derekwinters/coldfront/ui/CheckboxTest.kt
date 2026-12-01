@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsEnabled
@@ -257,7 +258,7 @@ class CheckboxTest {
         assertEquals(Role.Checkbox, config[SemanticsProperties.Role])
         assertEquals(ToggleableState.On, config[SemanticsProperties.ToggleableState])
         assertEquals(listOf(AnnotatedString("Alex")), config[SemanticsProperties.Text])
-        assertTrue(config.contains(SemanticsProperties.OnClick))
+        assertTrue(config.contains(SemanticsActions.OnClick))
         row("Alex").assertIsEnabled()
     }
 
