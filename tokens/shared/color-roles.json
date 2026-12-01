@@ -1,0 +1,19 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The shared colour roles (TOK-032, decision 7 in #1). Every brand gives each role a value in tokens/brand/<brand>/dark.json and light.json; this file only names them.",
+    "bg": { "$description": "The screen background." },
+    "fg": { "$description": "Primary text and icons on bg." },
+    "dim": { "$description": "Secondary text and icons: captions, hints, inactive labels." },
+    "line": { "$description": "Dividers, outlines and track strokes." },
+    "chip": { "$description": "Raised fills on bg: chips, fields, cards and steppers." },
+    "accent": { "$description": "The brand colour: primary actions, selection and the active state." },
+    "recovery": { "$description": "A second emphasis beside accent, such as a rest or recovery phase." },
+    "neutral": { "$description": "A neutral state that is neither accent nor recovery." },
+    "destructive": { "$description": "Destructive actions and errors." },
+    "ideal": { "$description": "A target or ideal marker, such as the outer ring of a progress ring." },
+    "success": { "$description": "A successful outcome." },
+    "warning": { "$description": "A caution that needs attention but is not an error." },
+    "points": { "$description": "Rewards and points." }
+  }
+}

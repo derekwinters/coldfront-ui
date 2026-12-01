@@ -12,8 +12,10 @@ The shared UI design system for Derek's apps: one token source, two outputs.
 Both outputs share one version, cut by release-please from Conventional Commits.
 
 !!! note "Status"
-    The repository foundation is in place: the release flow, this site and the pull-request
-    checks. The token source, the Android library and the web package are still to come; the
+    The repository foundation, the Android library build and the token source are in place: the
+    shared spacing scale, the colour-role vocabulary and the `chores` brand, built into the web
+    package and the library's Kotlin constants ([Tokens](spec/tokens.md)). Brand colours,
+    `ColdfrontTheme` and the components are still to come; the
     roadmap is [issue #14](https://github.com/derekwinters/coldfront-ui/issues/14) and the
     decisions of record are [issue #1](https://github.com/derekwinters/coldfront-ui/issues/1).
 

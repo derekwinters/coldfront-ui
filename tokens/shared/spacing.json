@@ -1,0 +1,12 @@
+{
+  "spacing": {
+    "$type": "dimension",
+    "$description": "The 4dp-base spacing scale every app shares (TOK-031): dp on Android, px on the web.",
+    "xs": { "$value": 4 },
+    "sm": { "$value": 8 },
+    "md": { "$value": 12 },
+    "lg": { "$value": 16 },
+    "xl": { "$value": 20 },
+    "xxl": { "$value": 24 }
+  }
+}

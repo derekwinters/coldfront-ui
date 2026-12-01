@@ -12,10 +12,11 @@ The plan is issue #14 (roadmap) and the decisions of record are issue #1. Read
 in a pull request.
 
 **What exists today**: ai-sdlc, the release flow, the docs site, the
-pull-request checks, and the Android library build (`:coldfront-ui`) with its
-coverage and screenshot gates and the first token, the spacing scale. There is
-no token build (web output) yet; the pull request that adds it extends this
-file.
+pull-request checks, the Android library build (`:coldfront-ui`) with its
+coverage and screenshot gates, and the token source with its build: the shared
+spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
+`chores-web-design-tokens` 0.4.0. Colour values per app, `ColdfrontTheme` and
+the components are still to come (#14).
 
 ## Orientation
 
@@ -30,13 +31,23 @@ file.
   `settings.gradle.kts`. The versions are held at the consuming apps'
   generation (Kotlin 2.0.21, Compose BOM 2024.12.01, minSdk 26, compileSdk 35):
   `docs/spec/build.md` has the compatibility floor, and raising it breaks apps.
+- `tokens/` — the DTCG token source: `tokens/shared/` (what every app shares)
+  and `tokens/brand/<brand>/` (one brand's own; today `chores`, design-tokens
+  0.4.0's tree and six palettes, unchanged). `build.js` and `src/` build it with
+  Style Dictionary into the web package under `dist/` (not committed) and into
+  `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt` (committed, never edited
+  by hand: change `tokens/`, run `npm run build`, commit both). Tests under
+  `test/` are the token specification (`docs/spec/tokens.md`), at 100%
+  coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
+  own built output, the parity reference for chores.
 - `docs/screenshots/` — the committed Roborazzi reference images, one folder
   per area (`tokens/`), shown on the spec pages.
 - `.github/scripts/` — repository tooling in Python, with its tests under
   `.github/scripts/tests/`. Today that is the pull-request title check.
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
-  assemble. `docs.yml` builds the site with
+  assemble. `tokens.yml` runs the token tests with coverage, builds, and fails
+  when the committed `GeneratedTokens.kt` is stale. `docs.yml` builds the site with
   `mkdocs build --strict` on every pull request and publishes it to GitHub
   Pages from `main`; `pr-title-lint.yml` checks the title; `scripts.yml` runs
   the tooling tests at 100% line coverage (`.coveragerc`); `release-please.yml`
@@ -49,8 +60,12 @@ Run the whole test suite with the command in `.ai-sdlc/repo-config.yml`
 (`commands.test`). Today:
 
 ```sh
-python3 -m unittest discover -s .github/scripts/tests && ./gradlew test koverVerify verifyRoborazziDebug
+npm ci
+python3 -m unittest discover -s .github/scripts/tests && npm test && ./gradlew test koverVerify verifyRoborazziDebug
 ```
+
+The token half needs Node 22 or newer. `npm run build` writes `dist/` and
+regenerates `GeneratedTokens.kt`.
 
 The Gradle half needs the Android SDK (JDK 17, `platforms;android-35`). Where
 Google's servers cannot be reached there is no local Android build at all, and
@@ -75,8 +90,9 @@ entry, so the change ships unreleased with no version bump and no changelog
 line. Treat the rule below as non-negotiable, not a style preference.
 
 One version covers both outputs (decision 5 in #1). It lives in `version.txt`,
-written by release-please and by nothing else; the Gradle and npm builds read
-their version from the same release when they land.
+written by release-please and by nothing else; release-please also writes it into
+`package.json` (`extra-files`), and the Gradle build reads it from the same
+release when publishing lands (#12).
 
 Token-change severity maps to commit type like this (decision 5 in #1, the same
 table `chores-web-design-tokens` uses):
@@ -127,8 +143,9 @@ squash-merge title right per the rule above.
 2. **Strict TDD.** Write a real, meaningful failing test first, run it and see
    it fail for the right reason, then implement. Never weaken a test to make it
    pass.
-3. **100% line coverage is the gate** (decision 13 in #1): Kover for Kotlin,
-   Vitest for the token build, enforced in CI once those builds exist.
+3. **100% line coverage is the gate** (decision 13 in #1): Kover for Kotlin
+   (`pr.yml`), Vitest for the token build (`tokens.yml`, which also holds
+   branches, statements and functions at 100%).
 
 ## Screenshots
 

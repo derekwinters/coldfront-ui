@@ -9,15 +9,18 @@ import androidx.compose.ui.unit.dp
 /**
  * The 4dp-base spacing scale (TOK-001): `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 20, `xxl` 24.
  * Padding and gaps come from these six steps; read them from [LocalSpacing], never from a literal.
+ *
+ * The defaults are the shared `spacing` tokens (TOK-031), generated into `GeneratedTokens.kt`
+ * from `tokens/shared/spacing.json` (TOK-050): change the token, not these lines.
  */
 @Immutable
 public data class Spacing(
-    public val xs: Dp = 4.dp,
-    public val sm: Dp = 8.dp,
-    public val md: Dp = 12.dp,
-    public val lg: Dp = 16.dp,
-    public val xl: Dp = 20.dp,
-    public val xxl: Dp = 24.dp,
+    public val xs: Dp = SPACING_XS.dp,
+    public val sm: Dp = SPACING_SM.dp,
+    public val md: Dp = SPACING_MD.dp,
+    public val lg: Dp = SPACING_LG.dp,
+    public val xl: Dp = SPACING_XL.dp,
+    public val xxl: Dp = SPACING_XXL.dp,
 ) {
     public companion object {
         /** The default scale. */
