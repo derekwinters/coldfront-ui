@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.0](https://github.com/derekwinters/coldfront-ui/compare/v0.1.0...v0.2.0) (2026-12-01)
+
+
+### Features
+
+* add a free-text field ([#44](https://github.com/derekwinters/coldfront-ui/issues/44)) ([64659cb](https://github.com/derekwinters/coldfront-ui/commit/64659cbc553592d10ffe03897b79d0a401f8cc8e))
+* generate chores' non-colour Kotlin constants as ChoresTokens ([#52](https://github.com/derekwinters/coldfront-ui/issues/52)) ([e0c4ed0](https://github.com/derekwinters/coldfront-ui/commit/e0c4ed0e00472ccb86cb4162ecec3215480ee204))
+* let the progress ring draw its arc in recovery or neutral ([#45](https://github.com/derekwinters/coldfront-ui/issues/45)) ([13c6ad4](https://github.com/derekwinters/coldfront-ui/commit/13c6ad459c1ae27f8e5884fac76a94c5de572399))
+
+
+### Fixes
+
+* bring chores' web destructive red to 4.5:1 ([#51](https://github.com/derekwinters/coldfront-ui/issues/51)) ([4f29796](https://github.com/derekwinters/coldfront-ui/commit/4f297960be6f30dee7f5652bdbf701480df2f642))
+* bring destructive buttons to 4.5:1 contrast in every preset ([#41](https://github.com/derekwinters/coldfront-ui/issues/41)) ([f56ac09](https://github.com/derekwinters/coldfront-ui/commit/f56ac095a931dd6933ddfe52c5b0f4b8c300d6a9))
+* bring the light recovery arc to 3:1 on the progress ring's track ([#50](https://github.com/derekwinters/coldfront-ui/issues/50)) ([83a9edb](https://github.com/derekwinters/coldfront-ui/commit/83a9edb2e638e5b176e2606ef79f93e729f5914a))
+* draw the progress ring at the size it is given ([#49](https://github.com/derekwinters/coldfront-ui/issues/49)) ([e51ee88](https://github.com/derekwinters/coldfront-ui/commit/e51ee880d2e5d3ba14451342e0d3dbac4133137f))
+* give inputs inside a dialog a visible field ([#43](https://github.com/derekwinters/coldfront-ui/issues/43)) ([8561e95](https://github.com/derekwinters/coldfront-ui/commit/8561e956087890f3aacd0a915f6bd439ae4d10cd))
+* keep the npm tarball URL's version current on release ([#55](https://github.com/derekwinters/coldfront-ui/issues/55)) ([ccb696a](https://github.com/derekwinters/coldfront-ui/commit/ccb696a9ae4e1da01be33a1d08cd543299b55190))
+* stop the npm package warning on Node 20 ([#48](https://github.com/derekwinters/coldfront-ui/issues/48)) ([7946e6d](https://github.com/derekwinters/coldfront-ui/commit/7946e6d9c3ebd489cf54573e3030040cbed895af))
+
+
+### Documentation
+
+* publish the documentation site with the screenshot gallery ([#33](https://github.com/derekwinters/coldfront-ui/issues/33)) ([2618833](https://github.com/derekwinters/coldfront-ui/commit/2618833a478ee29f1ad257bbf3b4d809d3c74f87))
+* write an adoption guide for each app ([#35](https://github.com/derekwinters/coldfront-ui/issues/35)) ([fe865e9](https://github.com/derekwinters/coldfront-ui/commit/fe865e94f06819093f9637f00ede1a8914ccadd2))
+
 ## 0.1.0 (2026-12-01)
 
 
