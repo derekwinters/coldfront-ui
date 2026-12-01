@@ -68,7 +68,8 @@ no fill and no outline, on a screen or in a dialog's content. It takes no colour
 
 ### `StatusIconButton`
 
-A small round icon action on `chip`, such as a screen's settings. [Spec](spec/components.md#3-icon-buttons)
+A small round icon action on `chip`, such as a screen's settings. It takes an optional `badge`, an
+unread count or a dot ([Badge](#badge)). [Spec](spec/components.md#3-icon-buttons)
 
 ### `TransportIconButton`
 
@@ -289,6 +290,57 @@ A field showing the chosen option with a drop-down arrow; a tap opens a menu as 
 with the chosen option checked, and a choice reports its index and closes it. Use it for one value
 from a list too long for chips or radio buttons, such as a timezone or an hour.
 [Spec](spec/components.md#21-dropdown-menu-and-select-field)
+
+## Navigation
+
+A bottom navigation bar between an app's three to five top-level screens, and badges, a count or
+a dot, on its items and on a status icon button. The bar is drawn by a layout around the app's
+navigation host, so it stays still while the screens change; it is `chip` with an `accent`
+indicator behind the selected item's icon. The layout insets the bar for the system navigation bar
+and consumes that inset for the screens inside, so each screen, one of the screen layouts, ends at
+the bar and pads nothing for it. Each sheet shows chores' bar with a count on Chores, the same bar
+with Chores selected and more than 99 due, Simple Stretch's bar with its filled selected icon and a
+label too long for its item, and badges on status icon buttons, the last disabled.
+
+=== "interval"
+
+    ![interval navigation, dark](screenshots/components/navigation/interval-dark.png)
+    ![interval navigation, light](screenshots/components/navigation/interval-light.png)
+
+=== "water"
+
+    ![water navigation, dark](screenshots/components/navigation/water-dark.png)
+    ![water navigation, light](screenshots/components/navigation/water-light.png)
+
+=== "stretch"
+
+    ![stretch navigation, dark](screenshots/components/navigation/stretch-dark.png)
+    ![stretch navigation, light](screenshots/components/navigation/stretch-light.png)
+
+=== "chores"
+
+    ![chores navigation, dark](screenshots/components/navigation/chores-dark.png)
+    ![chores navigation, light](screenshots/components/navigation/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary navigation, dark](screenshots/components/navigation/vocabulary-dark.png)
+    ![vocabulary navigation, light](screenshots/components/navigation/vocabulary-light.png)
+
+### `NavigationBarLayout`
+
+`NavigationBarLayout(items, selectedIndex, onSelect) { NavHost(…) }`: each `NavigationBarItem`
+has a label, an icon, an optional icon for when it is selected and an optional badge. A tap reports
+the item's index, the selected one's too, and the bar shows whatever `selectedIndex` the caller
+passes, or none for `null`. `barVisible = false` hides the bar on screens opened from a tab, and
+the content keeps its state. [Spec](spec/components.md#22-navigation-bar-and-badges)
+
+### `Badge`
+
+`Badge.Count(count, contentDescription)` draws the count, or 99+, on a `destructive` pill;
+`Badge.Dot(contentDescription)` a 6dp dot. A screen reader says the description, never the bare
+number. Pass one as a `NavigationBarItem`'s `badge` or a `StatusIconButton`'s; with nothing to
+count, pass none. [Spec](spec/components.md#22-navigation-bar-and-badges)
 
 ## Screen structure
 

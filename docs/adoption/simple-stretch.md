@@ -58,6 +58,7 @@ screenshots on every device.
 | `FilterChip` (the days in `ScheduleEditScreen`, Week and Month in `TrendsScreens`) | `ChoiceChips`; seven day chips go in two rows (`columns = 4`) on a phone (decision 50 in #1) |
 | `GoalStepperControl` in `ui/goals/GoalsScreen.kt` (`−` count `+` on a `Surface`) | `CountStepper(count, onCountChange, decrementDescription = "Fewer …", incrementDescription = "More …", range = 0..GoalStepper.MAX)`; the app maps the new count back to its `StepperTap` for `GoalStepper.plan` |
 | `IconButton` | `StatusIconButton` |
+| `StretchBottomBar` (`ui/TopTab.kt`): a `NavigationBar` of `NavigationBarItem`s with `icon`, `selectedIcon` and `alwaysShowLabel = true`, in `StretchNavHost`'s `Scaffold` `bottomBar`, shown with `AnimatedVisibility` while a tab's screen is current | `NavigationBarLayout(TopTab.entries.map { NavigationBarItem(it.label, it.icon, it.selectedIcon) }, selectedIndex = selected?.ordinal ?: lastTab.ordinal, onSelect = { onSelect(TopTab.entries[it]) }, barVisible = selected != null) { NavHost(…) }` around the navigation host ([COMP-220](../spec/components.md#22-navigation-bar-and-badges)). Labels are always shown. The layout insets the bar and consumes the bottom inset for the screens, so `BarScaffold`'s bar-height bookkeeping and `TabPane`'s padding go; the tab screens' own layouts end at the bar. The bar appears and disappears without the slide (`NavMotion.SHARED_AXIS_*`), a visible change; the screens' own transitions stay the app's |
 | `FloatingActionButton` (`StretchesScreen`) | `FabIconButton`, in `ListLayout`'s `bottomSlot` |
 | `Button` ("Stretch now" in `HomeScreen`) | `PrimaryButton`, which is text only: the play icon goes |
 | `OutlinedButton` | `SecondaryButton` (a dashed outline, not Material's solid one) |
@@ -84,7 +85,7 @@ What Stretch uses that the library has no component for. Each stays a Material w
   `StockListItem` no fill parameter; the row stays unhighlighted or keeps a fill of its own.
 - **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
   `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).
-- **A bottom navigation bar**: `StretchBottomBar` in `ui/TopTab.kt` (`NavigationBar`).
+- **The bar's slide** in and out (`AnimatedVisibility` with `NavMotion`): `NavigationBarLayout` shows and hides the bar at once.
 - **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
   `SkipDaysScreen` (`FabIconButton` is icon only).
 - **The warning card**: `HomeScreen`'s `WarningCard` is filled `errorContainer`, which no role
@@ -106,11 +107,14 @@ What Stretch uses that the library has no component for. Each stays a Material w
 2. **Reads of the theme.** Replace `MaterialTheme.colorScheme.*` with `ColdfrontTheme.colors.*` and
    `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is
    where the unmapped slots above get a role chosen for them.
-3. **The screens the library covers**: `SettingsScreen` (list rows and dividers), `GoalsScreen`
+3. **The bottom bar.** Replace `StretchBottomBar`, `BarScaffold` and `TabPane` with one
+   `NavigationBarLayout` around the navigation host (above); keep `TopTab` for the routes, labels and
+   icons. Do it before the screens, so each screen moved onto a layout already ends at the bar.
+4. **The screens the library covers**: `SettingsScreen` (list rows and dividers), `GoalsScreen`
    (list rows, dividers and the stepper), `StretchesScreen` (list rows, dividers and FAB),
    `SchedulesScreen` (list rows, dividers and toggles; its extended FAB stays), each onto
    `ListLayout`.
-4. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
+5. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
    is still a gap; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`
    (its warning card stays), `TrendsScreens` (its cards are `Card`s and its goal bars `ProgressBar`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.

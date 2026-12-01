@@ -34,7 +34,11 @@ screen layouts) and the feedback components (`AlertDialog`, the only modal overl
 `Card`, inside which inputs rest on `bg` as in a dialog) and the progress
 indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fill) and the
 menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
-`chip` popup with a `dim` outline, and `SelectField`, which opens it), built on the shared control tokens
+`chip` popup with a `dim` outline, and `SelectField`, which opens it) and the
+navigation (`NavigationBarLayout`, a `chip` bottom bar of three to five
+`NavigationBarItem`s around the app's navigation host, and `Badge`, a
+`destructive` count or dot with a required description, on bar items and on
+`StatusIconButton`), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
 the dashed outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and
@@ -46,7 +50,11 @@ read. An input is controlled: it draws the value it is given and reports only
 what the user did, never on first composition; likewise a dialog or a menu never
 closes itself, it reports and the caller stops showing it. A screen's root is one of the
 three layouts, which paint `bg` behind the system bars and inset (and consume)
-the system-bar insets for their content; nothing else applies those insets.
+the system-bar insets for their content. The one other place that applies them
+is `NavigationBarLayout`, around the screens: it insets its bar by the bottom
+and side bars, runs the bar's `chip` down behind the navigation bar, and
+consumes the bottom inset for its content, so a screen layout inside ends at
+the bar; nothing else applies those insets.
 Compose Foundation is an `api` dependency, since the layouts' content slots
 are its scopes; Material 3 stays `implementation`.
 

@@ -16,7 +16,9 @@ and chores-web-android use Material's `Checkbox` and `RadioButton`) and the divi
 the progress bar and the loading spinner (§20, new: Simple Stretch and chores-web-android use
 Material's `LinearProgressIndicator` and `CircularProgressIndicator`) and the menu and the select
 field (§21, new: chores-web-android uses Material's `DropdownMenu`, anchored to an icon button, its
-avatar, a button or a read-only text field). The
+avatar, a button or a read-only text field) and the navigation bar and its badges (§22, new:
+Simple Stretch and chores-web-android use Material's `NavigationBar`, and chores its `BadgedBox`
+and `Badge`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -35,13 +37,14 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > `Checkbox` or `CheckboxRow`, a choice of one among labelled options `RadioGroup`, and a dialog
 > `AlertDialog`, a rule between rows `HorizontalDivider`, a surface that groups content `Card`,
 > progress towards a goal on a line `ProgressBar`, waiting of unknown length `LoadingSpinner`,
-> a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s, and
-> a choice of one value from a list in a form `SelectField`.
+> a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s,
+> a choice of one value from a list in a form `SelectField`, navigation between top-level
+> screens `NavigationBarLayout`, and a count or dot on an icon a `Badge`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
-> `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem` and `ExposedDropdownMenuBox` are
-> not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem`, `ExposedDropdownMenuBox`,
+> `NavigationBar`, `NavigationBarItem`, `BadgedBox` and `Badge` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
 > dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
 > only for the ripple.
 
@@ -119,9 +122,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
 > `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
-> nothing else in an app does: a screen that pads itself for the status or navigation bar has
-> fixed the symptom on one screen, and the next screen written without that line draws under the
-> bar again. The background is not inset: `bg` fills the window behind both bars.
+> `NavigationBarLayout` (§22) insets its bar's items by the bottom and side bars and consumes the
+> bottom inset for the screens it holds; nothing else in an app does. A screen that pads itself
+> for the status or navigation bar, or for the navigation bar's height, has fixed the symptom on
+> one screen, and the next screen written without that line draws under the bar again. The
+> background is not inset: `bg` fills the window behind both bars, except that under a
+> `NavigationBarLayout`'s bar its `chip` fill runs down behind the navigation bar (COMP-221).
 
 > **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
 > `FormLayout` take the header's parameters (title, back, action) and call `ScreenHeader`
@@ -195,10 +201,17 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.menu.margin` | 48 | … the room it leaves between itself and the window's top and bottom (COMP-201, COMP-202) |
 | `radius.menu` | 4 | … its corners (COMP-200) |
 | `border.menu.width` | 1 | … its `dim` outline (COMP-200) |
+| `size.navigation-bar.height` | 80 | `NavigationBarLayout`'s row of items, above the system bars (COMP-220) |
+| `size.navigation-bar.indicator-width` | 64 | … the selected item's indicator: its width (COMP-224) |
+| `size.navigation-bar.indicator-height` | 32 | … its height |
+| `size.badge.dot` | 6 | A `Badge.Dot`'s diameter (COMP-227) |
+| `size.badge.count` | 18 | A `Badge.Count`'s minimum height and width: one line of `TextRole.Meta` (COMP-227) |
+| `border.badge.width` | 2 | The `chip` ring around a badge, outside its edge (COMP-227) |
 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
-  its circle, and the other sizes are at least as large: the
+  its circle, the badge is smaller than the icon it sits on, and the other sizes are at least as
+  large: the
   point of COMP-022 is that a smaller drawn control still gets the full target.
 
 - **COMP-002** `dist/web/tokens.css` declares a custom property per control token beside the
@@ -243,6 +256,11 @@ The menu sizes are what chores-web-android renders through Material 3's `Dropdow
 to 280dp wide with 4dp corners (its extra-small shape), kept 48dp from the window's top and bottom.
 Material separates the panel from the screen with a shadow; the library is flat, so the panel has
 a 1dp outline instead (COMP-200).
+
+The navigation sizes are what Simple Stretch and chores-web-android render through Material 3's
+`NavigationBar`: an 80dp bar and a 64 by 32dp indicator, and Material's 6dp badge dot. Material's
+count badge is 16dp tall around 11sp text; here it holds one line of `Meta`, so it is 18dp
+(COMP-227). The ring is new: Material's badge has none (COMP-230 says why this one does).
 
 The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
 `LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
@@ -327,8 +345,9 @@ other, and a migrated call changes its import and passes its label as `text`.
 ## 3. Icon buttons
 
 - **COMP-010** `StatusIconButton(icon, contentDescription, onClick, modifier = Modifier,
-  enabled = true)` draws `icon` (an `ImageVector`, at its own size) tinted `fg`, centred on a
-  `chip` circle `size.icon-button.status` across, centred in its touch target.
+  enabled = true, badge = null)` draws `icon` (an `ImageVector`, at its own size) tinted `fg`,
+  centred on a `chip` circle `size.icon-button.status` across, centred in its touch target, and
+  over it `badge`, if given (COMP-229).
 - **COMP-011** `TransportIconButton(icon, contentDescription, onClick, modifier = Modifier,
   enabled = true)` is the running-screen control: the same as `StatusIconButton` on a circle
   `size.icon-button.transport` across.
@@ -507,6 +526,24 @@ the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, 
 | stretch | ![stretch menus, dark](../screenshots/components/menus/stretch-dark.png) | ![stretch menus, light](../screenshots/components/menus/stretch-light.png) |
 | chores | ![chores menus, dark](../screenshots/components/menus/chores-dark.png) | ![chores menus, light](../screenshots/components/menus/chores-light.png) |
 | vocabulary | ![vocabulary menus, dark](../screenshots/components/menus/vocabulary-dark.png) | ![vocabulary menus, light](../screenshots/components/menus/vocabulary-light.png) |
+
+- **COMP-049** A navigation sheet per brand and mode — on `bg`, three phones 360dp wide side by
+  side, each a `NavigationBarLayout` holding a `ListLayout`: chores' five destinations with
+  Dashboard selected and a count badge on Chores; the same bar with Chores selected and its count
+  above 99, so the badge sits on the indicator; and Simple Stretch's five, Goals selected with its
+  selected icon, a long label cut short and no badges; and under them `StatusIconButton`s with a
+  count (chores' bell), with a dot (a set filter) and disabled with a dot — rendered inside
+  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  Robolectric's window has no system bars, so the bars end at the phones' bottom edges; COMP-221's
+  tests dispatch insets of their own.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval navigation, dark](../screenshots/components/navigation/interval-dark.png) | ![interval navigation, light](../screenshots/components/navigation/interval-light.png) |
+| water | ![water navigation, dark](../screenshots/components/navigation/water-dark.png) | ![water navigation, light](../screenshots/components/navigation/water-light.png) |
+| stretch | ![stretch navigation, dark](../screenshots/components/navigation/stretch-dark.png) | ![stretch navigation, light](../screenshots/components/navigation/stretch-light.png) |
+| chores | ![chores navigation, dark](../screenshots/components/navigation/chores-dark.png) | ![chores navigation, light](../screenshots/components/navigation/chores-light.png) |
+| vocabulary | ![vocabulary navigation, dark](../screenshots/components/navigation/vocabulary-dark.png) | ![vocabulary navigation, light](../screenshots/components/navigation/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -730,7 +767,8 @@ so a confirmation opened from another screen can return to it. The layouts' scop
 `api` dependency of the library ([Android build](build.md)).
 
 Adding a fourth layout is a change to this section first: its slots, and when to use it rather than
-one of these three.
+one of these three. `NavigationBarLayout` (§22) is not a fourth: it holds screens rather than a
+screen's content, and each screen in it is still one of these three.
 
 ## 14. Alert dialog
 
@@ -1393,6 +1431,140 @@ What those call sites use that these deliberately do not take:
 - **Material's `MenuAnchorType`, `menuAnchor` and the box scope** of `ExposedDropdownMenuBox`:
   `SelectField` is the box, the anchor and the menu in one.
 
+## 22. Navigation bar and badges
+
+A navigation bar moves between an app's top-level screens. It is not part of a screen: both apps
+that have one keep it still while the screens change beneath it (chores-web-android in its
+`Scaffold`'s `bottomBar`, around its `NavHost`; Simple Stretch in a `Scaffold` around its tab
+screens), so the library draws it as a layout around the screens, `NavigationBarLayout`, holding
+the app's navigation host as its content. Each screen inside is still one of the three screen
+layouts (§13).
+
+- **COMP-220** `NavigationBarLayout(items, selectedIndex, onSelect, modifier = Modifier,
+  barVisible = true, content)` fills the space it is given with `bg` and is a column: `content`,
+  filling the space above the bar, and the bar, as wide as the layout, at the bottom. The bar is
+  filled `chip` from its top edge to the bottom of the layout, and holds `items`, in order, in a
+  row `size.navigation-bar.height` high, each item an equal share of the row's width with
+  `spacing.sm` between neighbours. It is drawn with Compose Foundation, never Material's
+  `NavigationBar`.
+- **COMP-221** The bar's row lies inside the window's system-bar insets at the bottom, the start
+  and the end; its `chip` fill does not, and runs down behind the navigation bar to the window's
+  edge. The layout consumes the bottom system-bar inset for `content`, so a screen layout inside it
+  insets its top and sides as COMP-120 says and adds nothing at the bottom: the screen ends flush
+  with the bar's top.
+- **COMP-222** With `barVisible` false the bar is not drawn and adds no node; `content` fills the
+  whole space, and nothing is consumed for it, so a screen layout inside insets its own bottom
+  again. `content` keeps its place in the composition whether the bar is shown or not, so the
+  navigation host and the screen in it keep their state when the bar is hidden or shown (Simple
+  Stretch hides it on the screens opened from a tab). The bar appears and disappears with no
+  animation.
+- **COMP-223** `NavigationBarItem(label, icon, selectedIcon = icon, badge = null)` is one
+  destination: its `label`, its `icon` (an `ImageVector`) and the icon it shows while selected
+  (Simple Stretch's filled icons; by default the same icon), and an optional `Badge` (COMP-227). A
+  blank `label` fails with an `IllegalArgumentException`. The layout needs three to five `items`
+  and a `selectedIndex` that is `null` or one of their indices; anything else fails with an
+  `IllegalArgumentException`.
+- **COMP-224** An item is centred in its share of the row: an indicator
+  `size.navigation-bar.indicator-width` by `size.navigation-bar.indicator-height` (at most the
+  share's width) with fully rounded ends, its icon `size.icon` square centred in it, and
+  `spacing.xs` below it the `label` in `TextRole.Meta` and `fg` on one line, cut short with an
+  ellipsis if it is wider than the share. The selected item's indicator is filled `accent` and
+  shows `selectedIcon` tinted `onAccent`; every other item draws no indicator, the bar's `chip`
+  showing through, and shows `icon` tinted `dim`. The selected item differs from the others in
+  shape (the indicator), not only in colour.
+- **COMP-225** A tap anywhere in an item's share calls `onSelect(index)` once, the selected item's
+  included (chores navigates with `launchSingleTop` on every tap), and shows the ripple on the
+  indicator, `onAccent` on the selected item and `fg` on the others. The bar draws `selectedIndex`
+  and nothing else: a tap changes nothing until the caller passes the new index back, and showing
+  the bar reports nothing. `selectedIndex = null` selects no item, as chores' bar shows while its
+  Notifications screen, which is not a tab, is open.
+- **COMP-226** The bar is a selectable group to accessibility services, and each item one node
+  in it: role `Tab`, its `label` as its text, its selected state and a click action. The icon is
+  decoration and adds nothing: the label names the item. An item's badge adds its
+  `contentDescription` to the item's node (COMP-228).
+- **COMP-227** A `Badge` marks an icon: `Badge.Dot(contentDescription)`, a dot that says something
+  needs attention (chores' active filters), or `Badge.Count(count, contentDescription)`, a number
+  (chores' due chores and unread notifications). Both are filled `destructive`, as Material's
+  badge is filled `error`. A dot is a circle `size.badge.dot` across whose top end corner is the
+  icon's top end corner. A count is `count`, or `99+` above 99, in `TextRole.Meta` and whichever
+  of `fg` and `bg` contrasts more with `destructive` (as `DestructiveButton`'s text, COMP-006),
+  centred in a shape with fully rounded ends at least `size.badge.count` high and wide, padded
+  `spacing.xs` at the start and the end; its start edge is at the icon's horizontal centre and its
+  top `spacing.xs` above the icon's top, so it grows toward the end edge (the left in a
+  right-to-left layout). Each is ringed outside its edge by a band of `chip`
+  `border.badge.width` wide. The badge is drawn over the icon and is not clipped by the indicator
+  or by an icon button's circle.
+- **COMP-228** A badge's `contentDescription` is what a screen reader says for it (chores' "3
+  chores due now", "3 unread notifications"); the number it draws is not read on its own. A blank
+  `contentDescription`, or a `count` below 1, fails with an `IllegalArgumentException`: an item
+  with nothing to count takes no badge (`badge = null`), as chores shows none at zero.
+- **COMP-229** `StatusIconButton` takes `badge: Badge? = null` (COMP-010) and draws it over its
+  icon as COMP-227 says, treating the icon as the `size.icon` square at the circle's centre: chores'
+  notification bell with its unread count, and its filter buttons with a dot while a filter is
+  set. The button's node says its own `contentDescription` and then the badge's. A disabled
+  button draws its badge at `opacity.disabled` too (COMP-023).
+- **COMP-230** In every preset: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
+  icon (`dim` on `chip`) and the selected icon (`onAccent` on `accent`) reach 3:1; the selected
+  indicator (`accent` on `chip`) reaches 3:1 except Water dark, 2.37:1, the known gap of COMP-196
+  (the same Simple Water blue, decision 110 in #1), pinned by its test until it is fixed; a badge
+  (`destructive`) reaches 3:1 on its `chip` ring and on `bg`, where it passes a status button's
+  circle; and a count's text reaches 4.5:1 on `destructive`.
+
+> **Invariant — the bar is drawn by its layout and stays still.** There is no public
+> `NavigationBar` composable: the bar is `NavigationBarLayout`'s, built from its `items`, as a
+> screen's header is its layout's `ScreenHeader`. So no screen can draw a second bar, a bar that
+> misses the bottom inset, or a bar that slides away with the screen it was drawn in. The layout
+> sits around the app's navigation host, not inside a screen.
+
+> **Invariant — a badge is never only a colour or a number.** It always carries a
+> `contentDescription` that says what it counts or marks, and it is separated from what it sits on
+> by its `chip` ring, since `destructive` is close to `accent` in every preset (1.0 to 2.0:1) and
+> a badge on the selected item sits on its `accent` indicator.
+
+The call sites: chores-web-android's `ChoresApp` draws Material's `NavigationBar` in its
+`Scaffold`'s `bottomBar`: five destinations (four for a member who is not an admin), each a
+`NavigationBarItem` with an `Icon` and a `Text` label, the current one found by its route, and on
+the Chores item a `BadgedBox` with a `Badge` showing the user's count of chores due now, with a
+content description, while it is above zero. Its top bar's notification bell is an `IconButton`
+with the same kind of badge for unread notifications, and `ChoreListScreen`'s
+`FilterGroupIconButton` puts a bare `Badge()`, a dot, on a filter's icon while it is set. Simple
+Stretch's `StretchBottomBar` (`ui/TopTab.kt`) is a `NavigationBar` of five `NavigationBarItem`s
+with an outlined icon and a filled one while selected and every label always shown, in a
+`Scaffold` that hides it, sliding, on the screens opened from a tab. Simple Water, Interval
+Trainer and the vocabulary app have no bottom navigation.
+
+The sizes are Material 3's, which both apps render: an 80dp bar, a 64 by 32dp indicator and a 6dp
+dot. Material's count badge is 16dp tall with 11sp text, a size no text role has; here it is one
+line of `Meta`, the smallest role, so it is 18dp. Material's bar is `surfaceContainer` with a
+`secondaryContainer` indicator and `onSurfaceVariant` for what is not selected; in the roles that is
+a `chip` bar (a raised fill, as the menu's panel), an `accent` indicator with `onAccent` on it (as
+a selected chip and a checked checkbox, decision 47 in #1) and `dim` icons. The labels are `fg`
+whether selected or not, since `dim` text is not held to 4.5:1 on `chip`.
+
+The insets: Material's `NavigationBar` pads itself for the navigation bar, and its `Scaffold`
+passes the bar's height to the content as padding that each screen must apply; Stretch's tab
+screens apply it and consume it themselves (`TabPane`). Here the layout does both, as the screen
+layouts do for the system bars: the bar's row is inset and the content's bottom inset consumed, so
+no screen pads for the bar and a screen layout inside ends at the bar. The bar's `chip` reaches
+the window's bottom edge behind the navigation bar, as Material's does, so the bar does not end in
+a band of `bg` above the gesture handle; that band is the one place where `bg` does not fill
+behind a system bar (the invariant on the system bars).
+
+What those call sites use that these deliberately do not take:
+
+- **Labels shown only on the selected item** (Material's `alwaysShowLabel = false`): no call site
+  hides them, and Stretch's spec requires them.
+- **A disabled item**: no call site has one; a destination the user may not open is left out, as
+  chores leaves out Users.
+- **More than five or fewer than three destinations**: Material's own limits; a sixth item's share
+  of a 360dp phone would be narrower than the indicator.
+- **A badge on the header's icon action** (`ScreenHeaderAction.Icon`): chores' bell sits in a top
+  bar with two other actions, which `ScreenHeader` (one action) does not draw; a badge there is a
+  later issue with that header.
+- **A badge on any other control** (the transport button, the FAB, a chip), **text other than a count in a badge, or a colour for it**, and
+  **an animation** for the bar's showing and hiding (Stretch slides it): no call site needs the
+  first three, and the library has no animation yet (the menu appears and disappears too).
+
 ---
 
 ## Traceability
@@ -1498,6 +1670,7 @@ What those call sites use that these deliberately do not take:
 | COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |
 | COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress/<brand>-<mode>.png`) |
 | COMP-048 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenusScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/menus/<brand>-<mode>.png`) |
+| COMP-049 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/navigation/<brand>-<mode>.png`) |
 | COMP-190 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressBarTest.kt::theBarIsAsWideAsAllowedAndItsHeightHigh`, `::theIndicatorFillsTheFractionFromTheStart`, `::anEmptyFractionDrawsTheTrackOnly`, `::aFractionAboveOneFillsTheBar`, `::aFractionBelowZeroIsTheTrackOnly`, `::theEndsAreRounded`, `::inARightToLeftLayoutTheIndicatorStartsAtTheRight` |
 | COMP-191 | `ProgressBarTest.kt::aNaNFractionFails` |
 | COMP-192 | `ProgressBarTest.kt::inACardTheTrackIsBg`, `::inADialogTheTrackIsBg`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LoadingSpinnerTest.kt::inACardTheTrackIsBg`; the COMP-047 screenshots |
@@ -1517,3 +1690,14 @@ What those call sites use that these deliberately do not take:
 | COMP-209 | `SelectFieldTest.kt::aTapOpensTheMenuAsWideAsTheFieldWithTheSelectedOptionChecked`, `::choosingAnOptionReportsItsIndexOnceAndClosesTheMenu`, `::choosingTheSelectedOptionReportsItToo`, `::theBackGestureClosesTheMenuWithoutReporting`, `::theFieldDrawsSelectedIndexAndNothingElse`, `::aDisabledFieldIgnoresTapsAndIsDimmed` |
 | COMP-210 | `SelectFieldTest.kt::theFieldIsOneDropdownListNodeWithItsDescriptionAndValue`, `::theOptionsAreASelectableGroupOfRadioButtons`, `::aBlankDescriptionFails`, `::noOptionsFail`, `::aBlankOptionFails`, `::aSelectedIndexOutsideTheOptionsFails` |
 | COMP-211 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenuContrastTest.kt::anItemsInkReachesFourAndAHalfOnThePanel`, `::theFieldsTextReachesFourAndAHalfOnBothRestingFills`, `::theOutlineAndTheArrowReachThreeOnChipAndBg` |
+| COMP-220 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationBarLayoutTest.kt::theBarIsAChipRowAtTheBottomAndTheContentFillsTheRest`, `::theItemsShareTheRowEquallyWithSmallGaps`, `::theLayoutFillsItsSpaceWithBg`; the COMP-049 screenshots |
+| COMP-221 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationBarLayoutInsetsTest.kt::theDispatchedInsetsReachTheComposition` (the fixture), `::theBarsItemsSitInsideTheInsetsWithChipBehindTheNavigationBar`, `::aScreenLayoutInsideEndsFlushWithTheBar` |
+| COMP-222 | `NavigationBarLayoutTest.kt::aHiddenBarDrawsNothingAndTheContentFillsTheSpace`, `::theContentKeepsItsStateWhenTheBarIsHiddenAndShown`; `NavigationBarLayoutInsetsTest.kt::withTheBarHiddenAScreenLayoutInsetsItsOwnBottom` |
+| COMP-223 | `NavigationBarLayoutTest.kt::fewerThanThreeItemsFail`, `::moreThanFiveItemsFail`, `::aSelectedIndexOutsideTheItemsFails`, `::aBlankLabelFails`, `::anItemWithoutASelectedIconShowsItsIconWhenSelected` |
+| COMP-224 | `NavigationBarLayoutTest.kt::theSelectedItemIsAnAccentIndicatorWithItsSelectedIconInOnAccent`, `::anUnselectedItemHasNoIndicatorAndADimIcon`, `::theLabelIsMetaFgUnderTheIndicator`, `::aLongLabelStaysOnOneLine` |
+| COMP-225 | `NavigationBarLayoutTest.kt::aTapReportsTheItemsIndexOnce`, `::aTapOnTheSelectedItemIsReportedToo`, `::theBarDrawsSelectedIndexAndNothingElse`, `::showingTheBarReportsNothing`, `::aNullSelectedIndexSelectsNoItem` |
+| COMP-226 | `NavigationBarLayoutTest.kt::theBarIsASelectableGroupOfTabs`, `::eachItemIsOneTabNodeNamedByItsLabel` |
+| COMP-227 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BadgeTest.kt::aDotIsADestructiveCircleAtTheIconsTopEndCorner`, `::aCountIsItsNumberOnADestructivePillFromTheIconsCentre`, `::aCountAboveNinetyNineShowsNinetyNinePlus`, `::aCountsTextIsMetaInTheMoreContrastingOfFgAndBg`, `::aBadgeOnTheSelectedIndicatorKeepsItsChipRing`, `::aCountGrowsTowardTheStartInARightToLeftLayout` |
+| COMP-228 | `BadgeTest.kt::anItemSaysItsBadgesDescriptionAndNotItsNumber`, `::aBlankDotDescriptionFails`, `::aBlankCountDescriptionFails`, `::aCountBelowOneFails` |
+| COMP-229 | `BadgeTest.kt::aStatusIconButtonDrawsItsBadgeOutsideItsCircle`, `::aStatusIconButtonSaysItsDescriptionThenTheBadges`, `::aDisabledStatusIconButtonDimsItsBadge` |
+| COMP-230 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationContrastTest.kt::theLabelReachesFourAndAHalfOnChip`, `::theIconsReachThree`, `::theIndicatorReachesThreeOnChipOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree`, `::aBadgeReachesThreeOnItsRingAndOnBg`, `::aCountsTextReachesFourAndAHalf` |

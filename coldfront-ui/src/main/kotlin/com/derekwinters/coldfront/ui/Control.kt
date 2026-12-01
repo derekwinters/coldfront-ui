@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ internal fun Control(
     dashedOutline: Color?,
     ink: Color,
     drawn: Modifier,
+    overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     ControlFrame(
@@ -63,6 +65,7 @@ internal fun Control(
                 onClick = onClick,
             )
         },
+        overlay = overlay,
         content = content,
     )
 }
@@ -70,7 +73,8 @@ internal fun Control(
 /**
  * [Control]'s frame for any kind of input: the touch target, at least `size.touch-target` in both
  * directions, carries [action] (a click, a toggle, a selection) and its semantics, and the drawn
- * part inside it shows the ripple for the interactions [action] reports.
+ * part inside it shows the ripple for the interactions [action] reports. [overlay] is drawn over
+ * the drawn part in the target, unclipped by its shape: a status button's badge (COMP-229).
  */
 @Composable
 internal fun ControlFrame(
@@ -82,6 +86,7 @@ internal fun ControlFrame(
     ink: Color,
     drawn: Modifier,
     action: (MutableInteractionSource) -> Modifier,
+    overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -102,6 +107,7 @@ internal fun ControlFrame(
         ) {
             content()
         }
+        overlay()
     }
 }
 

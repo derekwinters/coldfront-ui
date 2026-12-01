@@ -78,6 +78,17 @@
       "min-width": { "$value": 112 },
       "max-width": { "$value": 280 },
       "margin": { "$value": 48 }
+    },
+    "navigation-bar": {
+      "$description": "NavigationBarLayout's bar (COMP-220, COMP-222): the height of its row of items above the system bars, and the selected item's indicator behind its icon. Material 3's navigation bar, which Simple Stretch and chores-web-android render.",
+      "height": { "$value": 80 },
+      "indicator-width": { "$value": 64 },
+      "indicator-height": { "$value": 32 }
+    },
+    "badge": {
+      "$description": "A badge on an icon (COMP-226): the dot's diameter, and a count's minimum height and width, one line of the Meta text role.",
+      "dot": { "$value": 6 },
+      "count": { "$value": 18 }
     }
   },
   "radius": {
@@ -123,6 +134,10 @@
     "menu": {
       "$description": "The menu panel's dim outline, drawn inside its edge (COMP-200).",
       "width": { "$value": 1 }
+    },
+    "badge": {
+      "$description": "The chip ring around a badge, drawn outside its edge, which parts it from the icon and indicator it sits on (COMP-226).",
+      "width": { "$value": 2 }
     }
   },
   "opacity": {
