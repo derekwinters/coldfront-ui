@@ -12,15 +12,25 @@ every app is built from the same semantic roles and components while keeping its
   Interval Trainer, merged.
 - **Web token package** — npm `@derekwinters/coldfront-ui`: CSS custom properties plus an ESM
   token module, attached to each GitHub Release as a tarball. It supersedes
-  `chores-web-design-tokens`, whose tokens become the `chores` theme.
+  `chores-web-design-tokens`, whose tokens become the `chores` brand: `@derekwinters/coldfront-ui/chores`,
+  `/chores/tokens.css` and `/chores/themes.json` carry exactly design-tokens 0.4.0's values and names.
 
 Both outputs share one version, cut by release-please from Conventional Commits.
 
 ## Status
 
-The repository foundation and the Android library build exist so far: the `:coldfront-ui` module
-with its 100% coverage and screenshot gates, and the first token, the spacing scale. The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
+The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
+coverage and screenshot gates) and the token source exist so far: DTCG tokens under `tokens/`, built
+by Style Dictionary into the web package and into the Kotlin constants the library reads. The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
+
+## Building the tokens
+
+```sh
+npm ci
+npm test         # the token specification, at 100% coverage
+npm run build    # dist/ (the web package) and the library's GeneratedTokens.kt
+```
 
 ## Documentation
 

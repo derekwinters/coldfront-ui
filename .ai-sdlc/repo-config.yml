@@ -22,12 +22,12 @@ owners:
 milestone_ordering: semver
 
 # The command that runs the whole test suite: the repository tooling's tests,
-# then the Android library's unit tests, its 100% line-coverage gate and its
-# screenshot verification (the Gradle half needs the Android SDK). The token
-# build adds `npm test` when it lands, and this stays the single command that
-# runs everything.
+# the token build's Vitest suite at 100% coverage (after `npm ci`), then the
+# Android library's unit tests, its 100% line-coverage gate and its screenshot
+# verification (the Gradle half needs the Android SDK). This stays the single
+# command that runs everything.
 commands:
-  test: python3 -m unittest discover -s .github/scripts/tests && ./gradlew test koverVerify verifyRoborazziDebug
+  test: python3 -m unittest discover -s .github/scripts/tests && npm test && ./gradlew test koverVerify verifyRoborazziDebug
 
 # Which ai-sdlc skills this repository installs. `skills-update` opens a
 # pull request when one of them changes upstream, and a name removed here

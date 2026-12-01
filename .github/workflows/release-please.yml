@@ -9,7 +9,8 @@ name: release-please
 # /version.txt by release-please and by nothing else. The release type is
 # `simple` rather than `node` because the repository holds a Gradle build as
 # well as an npm package: neither owns the version, and each is added to
-# `extra-files` in the config when it lands.
+# `extra-files` in the config when it lands (package.json's `$.version` is
+# there, TOK-071).
 #
 # Publishing the Maven artifact and the npm tarball is added here, as jobs
 # gated on `release_created`, when those builds exist.
