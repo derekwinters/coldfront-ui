@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/derekwinters/coldfront-ui/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+
+### Features
+
+* add a borderless TextButton ([#63](https://github.com/derekwinters/coldfront-ui/issues/63)) ([efe588e](https://github.com/derekwinters/coldfront-ui/commit/efe588ec64db7d3187f8e65598ac547ee0dfb0f5))
+* add a bottom navigation bar with badges ([#69](https://github.com/derekwinters/coldfront-ui/issues/69)) ([e3c4b64](https://github.com/derekwinters/coldfront-ui/commit/e3c4b64cdb685d463348ae48370e60b30952ccc3))
+* add a checkbox and radio buttons ([#65](https://github.com/derekwinters/coldfront-ui/issues/65)) ([16ffb21](https://github.com/derekwinters/coldfront-ui/commit/16ffb2179e34a7fd73f3f48477205619e0ea9f5b))
+* add a divider and a card surface ([#66](https://github.com/derekwinters/coldfront-ui/issues/66)) ([ab0f8e1](https://github.com/derekwinters/coldfront-ui/commit/ab0f8e1be2f7a99e97fcc948bf6c9a222c90af69))
+* add a dropdown menu and a select field ([#68](https://github.com/derekwinters/coldfront-ui/issues/68)) ([7a291ad](https://github.com/derekwinters/coldfront-ui/commit/7a291ad9abb8788d51c4d843b3480e4e4b37fb5b))
+* add a progress bar and a loading spinner ([#67](https://github.com/derekwinters/coldfront-ui/issues/67)) ([c7522b0](https://github.com/derekwinters/coldfront-ui/commit/c7522b04c73144ed2f525a2bf5ad46eb3fac5382))
+* add date and time pickers ([#70](https://github.com/derekwinters/coldfront-ui/issues/70)) ([0423f02](https://github.com/derekwinters/coldfront-ui/commit/0423f02e7978d2d4c887b724a5dafc2e156d79d8))
+
 ## [0.2.0](https://github.com/derekwinters/coldfront-ui/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
