@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -26,13 +27,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-042 (docs/spec/components.md): the structure sheet per brand and mode — a list layout beside
- * a form layout — compared with docs/screenshots/components/structure/<brand>-<mode>.png by
+ * COMP-042 (docs/spec/components.md): the structure sheet per brand and mode — a list layout, a
+ * full-bleed layout and a form layout side by side — compared with docs/screenshots/components/structure/<brand>-<mode>.png by
  * `verifyRoborazziDebug` (BUILD-012).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w700dp-h720dp")
+@Config(qualifiers = "w1020dp-h720dp")
 class StructureScreenshotTest {
 
     @get:Rule
@@ -85,6 +86,7 @@ private fun StructureSheet(title: String, modifier: Modifier = Modifier) {
         AppText(title, role = TextRole.Title)
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.lg)) {
             Phone { ListScreen() }
+            Phone { FullBleedScreen() }
             Phone { FormScreen() }
         }
     }
@@ -118,6 +120,24 @@ private fun ListScreen() {
         }
         item { StockListItem("Weekly goal", trailingContent = { NumericText("3", NumericRole.Stat) }) }
         item { StockListItem("About") }
+    }
+}
+
+/** A running countdown: one focal ring, a caption above it and the transport control below. */
+@Composable
+private fun FullBleedScreen() {
+    val spacing = ColdfrontTheme.spacing
+    FullBleedLayout {
+        AppText("Round 2 of 4", Modifier.align(Alignment.TopCenter).padding(top = spacing.xxl), role = TextRole.Section)
+        ProgressRing(fraction = 0.25f, modifier = Modifier.align(Alignment.Center)) {
+            NumericText("0:45", NumericRole.Large)
+        }
+        TransportIconButton(
+            PlayIcon,
+            "Resume",
+            onClick = {},
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = spacing.xxl),
+        )
     }
 }
 
