@@ -23,7 +23,8 @@ The repository foundation, the Android library build (the `:coldfront-ui` module
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
 Dictionary into the web package and into the Kotlin the library reads), colour, typography and
 the first components exist so far: every brand's dark and light colour roles, `ColdfrontTheme`,
-the text and numeric roles, the six buttons, the six inputs and the screen structure:
+the text and numeric roles, the six buttons, the six inputs, the screen structure and the
+feedback components:
 
 ```kotlin
 ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
@@ -43,6 +44,15 @@ ColdfrontTheme(ColdfrontBrand.Water) {
     StatusIconButton(icon, contentDescription = "Settings", onClick = { /* … */ })
     Toggle(checked = reminders, onCheckedChange = { reminders = it }, contentDescription = "Reminders")
     NumberField(value = weight, onValueChange = { weight = it }, contentDescription = "Weight", suffix = "kg")
+    ProgressRing(fraction = total / goal, outerFraction = ideal / goal) {   // the ring, and the ideal outside it
+        NumericText("1,470", NumericRole.Large)
+    }
+    UndoBar("Removed 250 ml", actionLabel = "Undo", onAction = { /* … */ })   // in ListLayout's bottomSlot
+    if (confirming) AlertDialog(                // cancel left, the affirmative right; never closes itself
+        title = "Delete preset?", text = "This can't be undone.",
+        confirmText = "Delete", isConfirmDestructive = true, cancelText = "Cancel",
+        onConfirm = { /* … */ }, onDismissRequest = { confirming = false },
+    )
 }
 ```
 
@@ -55,7 +65,7 @@ type roles (also on the web as `--typography-<role>-<property>`) in
 `Toggle`, `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField` and
 `DurationScrollPicker`, the screen structure (`ScreenHeader`, `StockListItem` and the
 `ListLayout`, `FullBleedLayout` and `FormLayout` screen layouts, which inset their content by the
-system bars), with their 48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
+system bars) and the feedback components (`AlertDialog`, `UndoBar` and `ProgressRing`), with their 48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
 are in [`docs/spec/components.md`](docs/spec/components.md). JetBrains Mono is bundled in the library under
 the [SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
