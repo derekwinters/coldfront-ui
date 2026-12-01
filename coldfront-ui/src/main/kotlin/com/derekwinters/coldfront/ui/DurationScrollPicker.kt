@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -162,7 +161,8 @@ private fun ScrollDrum(
         contentPadding = PaddingValues(vertical = rowHeight * (VISIBLE_ROWS / 2)),
         userScrollEnabled = enabled,
     ) {
-        itemsIndexed(values) { row, item ->
+        // `items(count)`, not the inline `itemsIndexed`, whose inlined key handling no drum uses.
+        items(values.size) { row ->
             // COMP-091: full size and opacity at the centre, easing linearly to
             // opacity.picker-distant and DISTANT_SCALE one row away. Read in composition, so the
             // row recomposes as the drum scrolls.
@@ -177,7 +177,7 @@ private fun ScrollDrum(
                 contentAlignment = Alignment.Center,
             ) {
                 NumericText(
-                    text = item.toString().padStart(2, '0'),
+                    text = values[row].toString().padStart(2, '0'),
                     role = NumericRole.Inline,
                     // The layer before the semantics, so the row's bounds are the scaled ones.
                     modifier = Modifier
