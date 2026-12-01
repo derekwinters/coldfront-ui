@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -55,7 +54,7 @@ class IconButtonsTest {
 
     /** Asserts the button is drawn [drawn] across, in [fill] around an icon tinted [tint]. */
     private fun assertDrawn(description: String, drawn: Dp, fill: Color, tint: Color) {
-        val image = button(description).captureToImage()
+        val image = button(description).captureNode()
         assertEquals("$description drawn width", drawn.value, image.drawnWidthPx(colors.bg) / density, 1.5f)
         assertColorNear("$description icon", tint, image.centre())
         // Halfway between the icon's edge (12dp from the centre) and the drawn edge.
@@ -69,7 +68,7 @@ class IconButtonsTest {
         show { StatusIconButton(SquareIcon, "Settings", onClick = {}) }
         assertDrawn("Settings", 38.dp, colors.chip, colors.fg)
         // A circle: the touch target's corner is not drawn.
-        val image = button("Settings").captureToImage()
+        val image = button("Settings").captureNode()
         assertColorNear("corner", colors.bg, image.pixelAt(1.dp, 1.dp, density))
     }
 
@@ -78,7 +77,7 @@ class IconButtonsTest {
     fun transportIconButtonIsAChipCircleOfItsSizeWithAnFgIcon() {
         show { TransportIconButton(SquareIcon, "Pause", onClick = {}) }
         assertDrawn("Pause", 50.dp, colors.chip, colors.fg)
-        val image = button("Pause").captureToImage()
+        val image = button("Pause").captureNode()
         assertColorNear("corner", colors.bg, image.pixelAt(1.dp, 1.dp, density))
     }
 
@@ -88,7 +87,7 @@ class IconButtonsTest {
     fun fabIconButtonIsAnAccentSquareOfItsSizeWithAnOnAccentIcon() {
         show { FabIconButton(SquareIcon, "New preset", onClick = {}) }
         assertDrawn("New preset", 56.dp, colors.accent, colors.onAccent)
-        val image = button("New preset").captureToImage()
+        val image = button("New preset").captureNode()
         assertColorNear("rounded corner", colors.bg, image.pixelAt(2.dp, 2.dp, density))
         assertColorNear("square edge", colors.accent, image.pixelAt(1.dp, 28.dp, density))
     }
@@ -207,7 +206,7 @@ class IconButtonsTest {
     }
 
     private fun assertDrawnDisabled(description: String, fill: Color, tint: Color) {
-        val image = button(description).captureToImage()
+        val image = button(description).captureNode()
         assertColorNear("$description icon", tint, image.centre())
         val x = image.width / density / 2 - 16
         assertColorNear("$description fill", fill, image.pixelAt(x.dp, (image.height / density / 2).dp, density))

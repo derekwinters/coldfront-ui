@@ -1,6 +1,10 @@
 package com.derekwinters.coldfront.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
@@ -107,6 +111,25 @@ private fun near(a: Color, b: Color): Boolean = isNear(a, b, tolerance = 8)
 internal fun isNear(a: Color, b: Color, tolerance: Int): Boolean =
     abs(a.red - b.red) * 255 <= tolerance && abs(a.green - b.green) * 255 <= tolerance &&
         abs(a.blue - b.blue) * 255 <= tolerance
+
+/**
+ * The node as drawn: its root view drawn into a bitmap and cropped to the node's bounds, as
+ * Roborazzi captures. `captureToImage` waits for a frame Robolectric never posts, so it times out.
+ */
+internal fun SemanticsNodeInteraction.captureNode(): ImageBitmap {
+    val node = fetchSemanticsNode()
+    val view = (node.root as ViewRootForTest).view
+    val whole = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(Canvas(whole))
+    val bounds = node.boundsInRoot
+    return Bitmap.createBitmap(
+        whole,
+        bounds.left.toInt(),
+        bounds.top.toInt(),
+        bounds.width.toInt(),
+        bounds.height.toInt(),
+    ).asImageBitmap()
+}
 
 /** The tolerance `ui-test`'s own bounds assertions use. */
 private val TouchTolerance = 0.5.dp

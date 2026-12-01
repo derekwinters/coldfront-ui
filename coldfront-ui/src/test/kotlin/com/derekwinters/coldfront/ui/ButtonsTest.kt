@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -63,7 +62,7 @@ class ButtonsTest {
 
     /** The fill, 8dp in from the left edge and halfway down: clear of the corners, outline and text. */
     private fun fillOf(text: String): Color {
-        val image = button(text).captureToImage()
+        val image = button(text).captureNode()
         return image.pixelAt(8.dp, (image.height / 2 / density).dp, density)
     }
 
@@ -84,7 +83,7 @@ class ButtonsTest {
         show { SecondaryButton("Skip", onClick = {}) }
         assertColorNear("fill", colors.chip, fillOf("Skip"))
         assertEquals(colors.dim, textStyleOf("Skip").color)
-        val image = button("Skip").captureToImage()
+        val image = button("Skip").captureNode()
         val pixels = image.toPixelMap()
         // The drawn button is spacing.sm + 24sp + spacing.sm = 40dp high in a 48dp target: its top
         // edge is 4dp down. The outline's top stroke is the 2dp below that.
@@ -193,7 +192,7 @@ class ButtonsTest {
     @Test
     fun paddingComesFromTheThemesSpacing() {
         show(spacing = Spacing.Default.copy(sm = 4.dp)) { PrimaryButton("Save", onClick = {}) }
-        val image = button("Save").captureToImage()
+        val image = button("Save").captureNode()
         val drawn = image.drawnHeightPx(8.dp, colors.bg, density)
         assertEquals(32f, drawn / density, 1.5f)
     }
@@ -202,7 +201,7 @@ class ButtonsTest {
     @Test
     fun theDefaultButtonIsDrawnFortyHighInsideItsTarget() {
         show { PrimaryButton("Save", onClick = {}) }
-        val image = button("Save").captureToImage()
+        val image = button("Save").captureNode()
         assertEquals(40f, image.drawnHeightPx(8.dp, colors.bg, density) / density, 1.5f)
         assertEquals(48f, image.height / density, 0.5f)
     }
