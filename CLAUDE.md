@@ -140,7 +140,9 @@ images are committed under `docs/screenshots/` and verified in CI
 To record or update images: with an Android SDK, run
 `./gradlew recordRoborazziDebug`. Without one, push the change: when `pr.yml`
 fails it records the screenshots afresh and uploads them as the `screenshots`
-artifact (BUILD-013). Download it, look at every image, and commit the ones
+artifact (BUILD-013), and also prints each one to the job log as base64
+between `BEGIN-SCREENSHOT` / `END-SCREENSHOT` lines, for when artifacts cannot
+be downloaded. Download or decode them, look at every image, and commit the ones
 under `docs/screenshots/`; the next run verifies them. CI never commits images
 itself.
 

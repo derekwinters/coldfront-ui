@@ -70,7 +70,11 @@ jobs:
 
       # BUILD-011: Kover measured the run above; this fails below 100% line coverage. The HTML
       # report (uploaded on failure) names the lines no test reaches.
+      # The same Robolectric setting as the test run, so Gradle reuses that run rather than
+      # running every test again with different inputs.
       - name: Require 100% line coverage
+        env:
+          ROBOLECTRIC_DEPENDENCY_REPO_URL: https://robolectric-cache-miss.invalid/maven2
         run: ./gradlew koverVerify koverHtmlReport --stacktrace
 
       # BUILD-012: renders every screenshot test and compares it with docs/screenshots/. This
@@ -103,6 +107,19 @@ jobs:
             coldfront-ui/build/outputs/roborazzi/
           if-no-files-found: ignore
           retention-days: 14
+
+      # The same images, base64-encoded in the log between BEGIN/END lines, for a reviewer or an
+      # agent that can read job logs but cannot download artifacts. Decode one with
+      # `base64 -d`. Only the recorded reference images, which are small.
+      - name: Print the recorded screenshots
+        if: failure()
+        run: |
+          [ -d docs/screenshots ] || exit 0
+          find docs/screenshots -name '*.png' | sort | while read -r png; do
+            echo "BEGIN-SCREENSHOT $png"
+            base64 -w 0 "$png"; echo
+            echo "END-SCREENSHOT $png"
+          done
 
       - name: Upload the coverage report
         if: failure()

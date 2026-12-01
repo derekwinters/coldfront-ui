@@ -59,8 +59,9 @@ Water (Kotlin 2.0.21, AGP 8.7.3, Compose BOM 2024.12.01, compileSdk 35), Simple 
 - **BUILD-012** `verifyRoborazziDebug` renders every screenshot test and compares it with the
   reference image committed under `docs/screenshots/`; a changed or missing image fails the job.
 - **BUILD-013** When the job fails, the screenshots are recorded afresh and uploaded with the
-  comparison images as the `screenshots` artifact, so new or changed reference images can be
-  reviewed and committed without a local Android SDK.
+  comparison images as the `screenshots` artifact, and each recorded image is also printed to the
+  job log as base64 between `BEGIN-SCREENSHOT` and `END-SCREENSHOT` lines, so new or changed
+  reference images can be reviewed and committed without a local Android SDK.
 - **BUILD-014** The library's debug and release AARs assemble.
 
 ---
@@ -75,5 +76,5 @@ Water (Kotlin 2.0.21, AGP 8.7.3, Compose BOM 2024.12.01, compileSdk 35), Simple 
 | BUILD-010 | `.github/workflows/pr.yml` step *Run the unit tests* |
 | BUILD-011 | `.github/workflows/pr.yml` step *Require 100% line coverage* |
 | BUILD-012 | `.github/workflows/pr.yml` step *Verify the screenshots* |
-| BUILD-013 | `.github/workflows/pr.yml` steps *Record the screenshots for review* and *Upload the screenshots* |
+| BUILD-013 | `.github/workflows/pr.yml` steps *Record the screenshots for review*, *Upload the screenshots* and *Print the recorded screenshots* |
 | BUILD-014 | `.github/workflows/pr.yml` step *Assemble the library* |
