@@ -2,6 +2,13 @@ package com.derekwinters.coldfront.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
@@ -150,4 +157,29 @@ internal fun SemanticsNodeInteraction.assertTouchTargetAtLeast(min: Dp) {
             assertTrue("$name ${px.toDp()} is below $min", px.toDp() >= min - TouchTolerance)
         }
     }
+}
+
+/**
+ * Composing [content] inside a theme of [TestColors] fails with an IllegalArgumentException whose
+ * message mentions [mentioning] (COMP-013, COMP-052, COMP-062, COMP-064, COMP-074, COMP-083, COMP-095).
+ */
+internal fun ComposeContentTestRule.assertFailsToCompose(mentioning: String, content: @Composable () -> Unit) {
+    val thrown = runCatching { setContent { ColdfrontTheme(colors = TestColors) { content() } } }.exceptionOrNull()
+    val cause = generateSequence(thrown) { it.cause }.firstOrNull { it is IllegalArgumentException }
+    assertTrue("expected an IllegalArgumentException, got $thrown", cause != null)
+    assertTrue(cause!!.message.orEmpty(), cause.message.orEmpty().contains(mentioning))
+}
+
+/** The style the text node showing [text] was laid out in: what it rendered. */
+internal fun ComposeContentTestRule.textStyleOf(text: String): TextStyle {
+    val results = mutableListOf<TextLayoutResult>()
+    onNodeWithText(text, useUnmergedTree = true)
+        .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+    return results.single().layoutInput.style
+}
+
+/** Whether any pixel in the [x] by [y] dp window of the image is within [tolerance] of [color]. */
+internal fun ImageBitmap.anyPixelNear(color: Color, x: IntRange, y: IntRange, density: Float, tolerance: Int): Boolean {
+    val pixels = toPixelMap()
+    return x.any { px -> y.any { py -> isNear(pixels[(px * density).toInt(), (py * density).toInt()], color, tolerance) } }
 }

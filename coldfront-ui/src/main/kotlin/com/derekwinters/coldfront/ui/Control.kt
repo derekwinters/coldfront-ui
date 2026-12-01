@@ -45,18 +45,50 @@ internal fun Control(
     drawn: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val interactions = remember { MutableInteractionSource() }
-    val target = SIZE_TOUCH_TARGET.dp
-    Box(
-        modifier = modifier
-            .sizeIn(minWidth = target, minHeight = target)
-            .clickable(
+    ControlFrame(
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        fill = fill,
+        dashedOutline = dashedOutline,
+        ink = ink,
+        drawn = drawn,
+        action = { interactions ->
+            Modifier.clickable(
                 interactionSource = interactions,
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+        },
+        content = content,
+    )
+}
+
+/**
+ * [Control]'s frame for any kind of input: the touch target, at least `size.touch-target` in both
+ * directions, carries [action] (a click, a toggle, a selection) and its semantics, and the drawn
+ * part inside it shows the ripple for the interactions [action] reports.
+ */
+@Composable
+internal fun ControlFrame(
+    modifier: Modifier,
+    enabled: Boolean,
+    shape: Shape,
+    fill: Color,
+    dashedOutline: Color?,
+    ink: Color,
+    drawn: Modifier,
+    action: (MutableInteractionSource) -> Modifier,
+    content: @Composable () -> Unit,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val target = SIZE_TOUCH_TARGET.dp
+    Box(
+        modifier = modifier
+            .sizeIn(minWidth = target, minHeight = target)
+            .then(action(interactions)),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -70,6 +102,11 @@ internal fun Control(
             content()
         }
     }
+}
+
+/** A description a screen reader can say: [description] must not be blank, or [what] fails. */
+internal fun requireLabel(description: String, what: String) {
+    require(description.isNotBlank()) { "$what must not be blank: it is all a screen reader announces" }
 }
 
 /** [this] colour as a control in that state draws it: unchanged, or at `opacity.disabled` (COMP-023). */

@@ -16,8 +16,8 @@ Both outputs share one version, cut by release-please from Conventional Commits.
     shared spacing scale, the colour-role vocabulary and the `chores` brand, built into the web
     package and the library's Kotlin constants ([Tokens](spec/tokens.md)), and every brand's
     colours with `ColdfrontTheme` ([Colour](spec/color.md)), and the text and numeric roles
-    with `AppText` and `NumericText` ([Typography](spec/typography.md)), and the buttons and icon
-    buttons ([Components](spec/components.md)). The other components are still to come; the
+    with `AppText` and `NumericText` ([Typography](spec/typography.md)), and the buttons, icon
+    buttons and inputs ([Components](spec/components.md)). The other components are still to come; the
     roadmap is [issue #14](https://github.com/derekwinters/coldfront-ui/issues/14) and the
     decisions of record are [issue #1](https://github.com/derekwinters/coldfront-ui/issues/1).
 

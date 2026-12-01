@@ -20,16 +20,20 @@ role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
 `ColdfrontTheme` (`docs/spec/color.md`); and typography: the five text roles and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `NumericText` and the bundled JetBrains Mono with its licence
-(`docs/spec/typography.md`); and the first components, the buttons:
-`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `StatusIconButton`,
-`TransportIconButton` and `FabIconButton`, built on the shared control tokens
+(`docs/spec/typography.md`); and the first components, the buttons
+(`PrimaryButton`, `SecondaryButton`, `DestructiveButton`, `StatusIconButton`,
+`TransportIconButton`, `FabIconButton`) and the inputs (`Toggle`,
+`CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField`,
+`DurationScrollPicker`), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, the dashed
-outline and the disabled opacity) (`docs/spec/components.md`). The other
+outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and
 type only from `ColdfrontTheme` and every other size from the control tokens,
-is drawn with Compose Foundation (Material only for the ripple), lays out a
-48dp touch target, and an icon-only one requires a non-blank
-`contentDescription`.
+is drawn with Compose Foundation (Material only for the ripple) on the shared
+`ControlFrame` (`Control.kt`), lays out a 48dp touch target, and requires a
+non-blank description wherever its drawing is not a label a screen reader can
+read. An input is controlled: it draws the value it is given and reports only
+what the user did, never on first composition.
 
 ## Orientation
 

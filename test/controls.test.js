@@ -13,12 +13,22 @@ const TOKENS = [
   ["size.icon-button.status", "dimension", 38],
   ["size.icon-button.transport", "dimension", 50],
   ["size.icon-button.fab", "dimension", 56],
+  ["size.stepper-button", "dimension", 26],
+  ["size.toggle.width", "dimension", 44],
+  ["size.toggle.height", "dimension", 24],
+  ["size.toggle.knob", "dimension", 18],
+  ["size.number-field.value-width", "dimension", 96],
+  ["size.picker.row", "dimension", 40],
+  ["size.picker.drum-width", "dimension", 48],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
+  ["radius.chip", "dimension", 8],
+  ["radius.field", "dimension", 8],
   ["border.dashed.width", "dimension", 2],
   ["border.dashed.dash", "dimension", 4],
   ["border.dashed.gap", "dimension", 2],
   ["opacity.disabled", "number", 0.38],
+  ["opacity.picker-distant", "number", 0.3],
 ];
 
 // The token at a dotted path, with the $type it inherits from its nearest group.
@@ -59,6 +69,16 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.icon-button.transport").value).toBeGreaterThanOrEqual(target);
     expect(lookup(tokens, "size.icon-button.fab").value).toBeGreaterThanOrEqual(target);
   });
+
+  it("draws the stepper button and the toggle smaller than the touch target, the knob inside its track", () => {
+    const tokens = readJson(SOURCE);
+    const target = lookup(tokens, "size.touch-target").value;
+    for (const path of ["size.stepper-button", "size.toggle.width", "size.toggle.height"]) {
+      expect(lookup(tokens, path).value, path).toBeLessThan(target);
+    }
+    expect(lookup(tokens, "size.toggle.knob").value).toBeLessThan(lookup(tokens, "size.toggle.height").value);
+    expect(lookup(tokens, "size.picker.drum-width").value).toBeGreaterThanOrEqual(target);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -75,11 +95,15 @@ describe("COMP-002: the web output", () => {
     expect(mod.size).toEqual({
       "touch-target": 48,
       button: { "min-width": 58, "min-height": 40 },
-      "icon-button": { status: 38, transport: 50, fab: 56 } });
-    expect(mod.radius).toEqual({ button: 8, fab: 16 });
+      "icon-button": { status: 38, transport: 50, fab: 56 },
+      "stepper-button": 26,
+      toggle: { width: 44, height: 24, knob: 18 },
+      "number-field": { "value-width": 96 },
+      picker: { row: 40, "drum-width": 48 } });
+    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8 });
     expect(mod.border).toEqual({ dashed: { width: 2, dash: 4, gap: 2 } });
-    expect(mod.opacity).toEqual({ disabled: 0.38 });
-    expect(mod.default.opacity).toEqual({ disabled: 0.38 });
+    expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
+    expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
 });
 
@@ -93,12 +117,22 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_ICON_BUTTON_STATUS: Int = 38",
       "internal const val SIZE_ICON_BUTTON_TRANSPORT: Int = 50",
       "internal const val SIZE_ICON_BUTTON_FAB: Int = 56",
+      "internal const val SIZE_STEPPER_BUTTON: Int = 26",
+      "internal const val SIZE_TOGGLE_WIDTH: Int = 44",
+      "internal const val SIZE_TOGGLE_HEIGHT: Int = 24",
+      "internal const val SIZE_TOGGLE_KNOB: Int = 18",
+      "internal const val SIZE_NUMBER_FIELD_VALUE_WIDTH: Int = 96",
+      "internal const val SIZE_PICKER_ROW: Int = 40",
+      "internal const val SIZE_PICKER_DRUM_WIDTH: Int = 48",
       "internal const val RADIUS_BUTTON: Int = 8",
       "internal const val RADIUS_FAB: Int = 16",
+      "internal const val RADIUS_CHIP: Int = 8",
+      "internal const val RADIUS_FIELD: Int = 8",
       "internal const val BORDER_DASHED_WIDTH: Int = 2",
       "internal const val BORDER_DASHED_DASH: Int = 4",
       "internal const val BORDER_DASHED_GAP: Int = 2",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
+      "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {
       expect(kt).toContain(`${line}\n`);
     }

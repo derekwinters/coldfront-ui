@@ -22,8 +22,8 @@ Both outputs share one version, cut by release-please from Conventional Commits.
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
 Dictionary into the web package and into the Kotlin the library reads), colour, typography and
-the buttons exist so far: every brand's dark and light colour roles, `ColdfrontTheme`, the text
-and numeric roles, and the six buttons:
+the first components exist so far: every brand's dark and light colour roles, `ColdfrontTheme`,
+the text and numeric roles, the six buttons and the six inputs:
 
 ```kotlin
 ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
@@ -31,6 +31,8 @@ ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the sys
     NumericText("1,470", NumericRole.Large)     // JetBrains Mono, tabular figures
     PrimaryButton("Log 250 ml", onClick = { /* … */ })
     StatusIconButton(icon, contentDescription = "Settings", onClick = { /* … */ })
+    Toggle(checked = reminders, onCheckedChange = { reminders = it }, contentDescription = "Reminders")
+    NumberField(value = weight, onValueChange = { weight = it }, contentDescription = "Weight", suffix = "kg")
 }
 ```
 
@@ -39,8 +41,9 @@ On the web, `@derekwinters/coldfront-ui/<brand>/colors.css` declares `--color-<r
 The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
 type roles (also on the web as `--typography-<role>-<property>`) in
 [`docs/spec/typography.md`](docs/spec/typography.md). `PrimaryButton`, `SecondaryButton`,
-`DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, with their
-48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
+`DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, the inputs
+`Toggle`, `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField` and
+`DurationScrollPicker`, with their 48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
 are in [`docs/spec/components.md`](docs/spec/components.md). JetBrains Mono is bundled in the library under
 the [SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
