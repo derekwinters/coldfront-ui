@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -16,7 +17,9 @@ import androidx.compose.ui.unit.dp
 /**
  * An icon button in the **status** role (COMP-010, docs/spec/components.md): [icon] in `fg` on a
  * `chip` circle 38dp across (`size.icon-button.status`), in a 48dp touch target. [contentDescription]
- * is what a screen reader says; it must not be blank (COMP-013).
+ * is what a screen reader says; it must not be blank (COMP-013). A [badge], such as an unread count,
+ * is drawn over the icon's top end corner, and a screen reader says it after [contentDescription]
+ * (COMP-229).
  */
 @Composable
 public fun StatusIconButton(
@@ -25,9 +28,10 @@ public fun StatusIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    badge: Badge? = null,
 ) {
     val colors = ColdfrontTheme.colors
-    IconControl(icon, contentDescription, onClick, modifier, enabled, SIZE_ICON_BUTTON_STATUS.dp, CircleShape, colors.chip, colors.fg)
+    IconControl(icon, contentDescription, onClick, modifier, enabled, SIZE_ICON_BUTTON_STATUS.dp, CircleShape, colors.chip, colors.fg, badge)
 }
 
 /**
@@ -75,6 +79,7 @@ private fun IconControl(
     shape: Shape,
     fill: Color,
     ink: Color,
+    badge: Badge? = null,
 ) {
     require(contentDescription.isNotBlank()) {
         "an icon button's contentDescription must not be blank: it is all a screen reader announces"
@@ -88,6 +93,9 @@ private fun IconControl(
         dashedOutline = null,
         ink = ink,
         drawn = Modifier.size(drawnSize),
+        overlay = {
+            if (badge != null) BadgedIcon(badge, enabled, Modifier.align(Alignment.Center)) {}
+        },
     ) {
         Image(
             imageVector = icon,

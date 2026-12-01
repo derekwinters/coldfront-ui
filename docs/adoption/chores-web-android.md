@@ -91,6 +91,10 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | The assignee filter's items with `leadingIcon = if (checked) { CheckCircle } else null`, kept open across taps | `DropdownMenuItem(assignee, onClick = { … }, checked = assignee in filters.assignees)`: a check in `fg`, and the labels line up because an unchecked item keeps the slot; a screen reader hears a checkbox and its state, which the icon did not say. The menu stays open as before, since only the caller closes it |
 | The assignee filter's placeholder item with `onClick = {}` when there are no assignees | `DropdownMenuItem("…", onClick = {}, enabled = false)`, drawn and announced as disabled |
 | A read-only `OutlinedTextField` with `Modifier.clickable` over a `DropdownMenu`: Timezone (`SettingsGeneralScreen`) and Due Time Hour (`SettingsChoresScreen`); the `OutlinedButton` over one in `PollIntervalPicker` (`SettingsNotificationsScreen`) | `SelectField(options.map { it.displayLabel }, selectedIndex = options.indexOf(current), onSelect = { i -> draft = draft.copy(…) }, contentDescription = "Timezone")`, its visible name an `AppText` above as now. The field opens its own menu as wide as itself with the current value checked and closes it on a choice, so the `expanded` state, the `Box` and the swallowed-tap workaround go. `PollIntervalPicker`'s `"$minutes minutes"` fallback for a value not in the list has no place: a field shows one of its options |
+| `NavigationBar` in `ChoresAuthenticatedScaffold`'s `bottomBar` (`ChoresApp`), a `NavigationBarItem` per visible destination with `selected = isCurrent(destination)` | `NavigationBarLayout(visibleDestinations.map { NavigationBarItem(stringResource(it.labelRes), it.icon, badge = …) }, selectedIndex = visibleDestinations.indexOfFirst(::isCurrent).takeIf { it >= 0 }, onSelect = { i -> navController.navigate(visibleDestinations[i].route) { … } }) { NavHost(…) }` around the `NavHost`: four or five items, none selected on Notifications. The layout insets the bar and consumes the bottom inset, so the `innerPadding` the `Scaffold` passed for the bar goes ([COMP-220](../spec/components.md#22-navigation-bar-and-badges)). The bar is `chip` (`surface`) with an `accent` (`primary`) indicator rather than Material's `surfaceContainer` and `secondaryContainer` |
+| The Chores item's `BadgedBox` with `Badge { Text(dueNowCount.toString()) }` and its `semantics { contentDescription = … }`, while `dueNowCount > 0` | `badge = if (dueNowCount > 0) Badge.Count(dueNowCount, stringResource(R.string.chores_due_now_badge_description, dueNowCount)) else null`: the description is required, the bare number is not read, and a count above 99 shows 99+ |
+| The top bar's notification bell, an `IconButton` with the same `BadgedBox` while `notificationUnreadCount > 0` | `StatusIconButton(Icons.Filled.Notifications, bellDescription, onClick = …, badge = if (notificationUnreadCount > 0) Badge.Count(notificationUnreadCount, badgeDescription) else null)`, kept in the app's own top bar: `ScreenHeader` holds one action and chores' bar has three (a gap, below) |
+| `FilterGroupIconButton` (`ChoreListScreen`): an `IconButton` with a bare `Badge()` on the icon, tinted `primary`, while a filter in the group is set | `StatusIconButton(icon, contentDescription, onClick, badge = if (active) Badge.Dot("Filter set") else null)`: the dot needs a description, and the icon stays `fg` (the dot is the state) |
 | The Even days only and Odd days only `RadioButton`s, where a tap on the selected one clears it | `RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -> … })`: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to `null`, and `selectedIndex = null` shows neither |
 
 ## The fixed values
@@ -122,9 +126,11 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
   read-only fields with a date-picker icon (`ChoreFormScreen`, `ActivityLogScreen`), which are
   date pickers rather than text. The read-only fields that open a menu are `SelectField`s.
 - **Date pickers**: `DatePicker` and `DatePickerDialog`, and the app's own `DateFilterField`.
-- **Navigation and badges**: the `NavigationBar` with `BadgedBox`/`Badge` counts in
-  `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
-  badge dot (`StatusIconButton` has no badge).
+- **The top bar**: `ChoresApp`'s `TopAppBar` holds the avatar menu, the notification bell and,
+  on the chore list, Add chore; `ScreenHeader` takes one action, so the bar stays the app's, with
+  the library's `StatusIconButton`s and badge in it.
+- **The navigation transitions**: the fade-through between destinations stays the app's
+  `NavHost`'s, inside `NavigationBarLayout`.
 - **Cards the library's `Card` does not draw**: the selected `ThemeOptionCard` and theme admin
   row (a shadow around the selected one; the library is flat), and the unread notification row
   (an `accent` fill at an opacity, and its own shape). `Card` takes no colour, elevation or shape.
@@ -146,7 +152,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
    buttons, dialogs whose body is text or library inputs, dividers, cards (the log rows, the
    chore rows, the dashboard and user cards), progress (the loading spinners, the saving
    buttons and the dashboard's points bars), and menus (the user menu, the chore-list filter
-   menus, and the timezone, due-hour and poll-interval fields as `SelectField`s).
+   menus, and the timezone, due-hour and poll-interval fields as `SelectField`s), the bottom
+   navigation bar as `NavigationBarLayout` around the `NavHost`, and the badges on its Chores item,
+   the bell and the filter buttons.
 4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
    `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
    remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency
