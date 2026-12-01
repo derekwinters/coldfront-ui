@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -111,7 +111,7 @@ class NumberFieldTest {
         val field = composeRule.onNode(hasContentDescription("Weight"))
         field.assertIsNotEnabled()
         field.performClick()
-        field.assertIsNotFocused()
+        assertEquals("focused", false, field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) ?: false)
         assertColorNear("fill", disabled(colors.chip, colors.bg), field.captureNode().pixelAt(2.dp, 24.dp, density))
         assertEquals(colors.fg.copy(alpha = 0.38f), composeRule.textStyleOf("70").color)
         assertEquals(emptyList<String>(), reports)

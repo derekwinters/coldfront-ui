@@ -179,13 +179,14 @@ private fun ScrollDrum(
                 NumericText(
                     text = item.toString().padStart(2, '0'),
                     role = NumericRole.Inline,
+                    // The layer before the semantics, so the row's bounds are the scaled ones.
                     modifier = Modifier
-                        .semantics { invisibleToUser() }
                         .graphicsLayer {
                             this.alpha = alpha
                             scaleX = scale
                             scaleY = scale
-                        },
+                        }
+                        .semantics { invisibleToUser() },
                     color = ColdfrontTheme.colors.fg.forState(enabled),
                     textAlign = TextAlign.Center,
                 )
