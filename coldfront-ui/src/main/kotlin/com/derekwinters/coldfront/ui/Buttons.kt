@@ -1,5 +1,6 @@
 package com.derekwinters.coldfront.ui
 
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -53,7 +54,10 @@ public fun DestructiveButton(
     TextButton(text, onClick, modifier, enabled, fill = colors.destructive, ink = ink, dashedOutline = null)
 }
 
-/** The three text buttons' one shape: `radius.button` corners, `spacing.lg` by `spacing.sm`, `BodyStrong`. */
+/**
+ * The three text buttons' one shape: at least `size.button.min-width` by `min-height`, `radius.button`
+ * corners, [text] in `BodyStrong` padded `spacing.lg` by `spacing.sm` and centred.
+ */
 @Composable
 private fun TextButton(
     text: String,
@@ -73,7 +77,7 @@ private fun TextButton(
         fill = fill,
         dashedOutline = dashedOutline,
         ink = ink,
-        drawn = Modifier,
+        drawn = Modifier.defaultMinSize(minWidth = SIZE_BUTTON_MIN_WIDTH.dp, minHeight = SIZE_BUTTON_MIN_HEIGHT.dp),
     ) {
         AppText(
             text = text,

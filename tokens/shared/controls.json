@@ -6,6 +6,11 @@
       "$value": 48,
       "$description": "The minimum touch target of every control, whatever its drawn size."
     },
+    "button": {
+      "$description": "The text buttons' minimum drawn size, Material 3's own button minimum that both source apps render.",
+      "min-width": { "$value": 58 },
+      "min-height": { "$value": 40 }
+    },
     "icon-button": {
       "$description": "The drawn sizes of the three icon-button roles.",
       "status": { "$value": 38, "$description": "Status role: a circle, approximately 36 to 40, inside the 48 touch target." },

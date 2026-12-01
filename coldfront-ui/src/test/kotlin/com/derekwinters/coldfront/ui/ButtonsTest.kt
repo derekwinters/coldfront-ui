@@ -187,22 +187,29 @@ class ButtonsTest {
         assertEquals(colors.bg.copy(alpha = 0.38f), textStyleOf("Delete").color)
     }
 
-    // COMP-004, COMP-024: the vertical padding is ColdfrontTheme.spacing.sm, so a theme with sm at
-    // 4dp draws the button 4 + 24 + 4 = 32dp high, where the default draws 8 + 24 + 8 = 40.
+    // COMP-004, COMP-024: the vertical padding is ColdfrontTheme.spacing.sm. Two buttons, one in a
+    // theme with sm at 16dp and one at 20dp (both tall enough to pass the 40dp minimum), differ in
+    // drawn height by twice the 4dp difference.
     @Test
     fun paddingComesFromTheThemesSpacing() {
-        show(spacing = Spacing.Default.copy(sm = 4.dp)) { PrimaryButton("Save", onClick = {}) }
-        val image = button("Save").captureNode()
-        val drawn = image.drawnHeightPx(8.dp, colors.bg, density)
-        assertEquals(32f, drawn / density, 1.5f)
+        composeRule.setContent {
+            Column(Modifier.background(colors.bg).padding(16.dp)) {
+                ColdfrontTheme(colors = colors, spacing = Spacing.Default.copy(sm = 16.dp)) { PrimaryButton("A", onClick = {}) }
+                ColdfrontTheme(colors = colors, spacing = Spacing.Default.copy(sm = 20.dp)) { PrimaryButton("B", onClick = {}) }
+            }
+        }
+        val a = button("A").captureNode().drawnHeightPx(8.dp, colors.bg, density) / density
+        val b = button("B").captureNode().drawnHeightPx(8.dp, colors.bg, density) / density
+        assertEquals(8f, b - a, 1.5f)
     }
 
-    // COMP-004: with the default scale the button is drawn 40dp high inside its 48dp target.
+    // COMP-004: a short label is drawn at the minimum size, 58 by 40dp, inside its 48dp-high target.
     @Test
-    fun theDefaultButtonIsDrawnFortyHighInsideItsTarget() {
-        show { PrimaryButton("Save", onClick = {}) }
-        val image = button("Save").captureNode()
+    fun aShortButtonIsDrawnAtTheMinimumSize() {
+        show { PrimaryButton("A", onClick = {}) }
+        val image = button("A").captureNode()
         assertEquals(40f, image.drawnHeightPx(8.dp, colors.bg, density) / density, 1.5f)
+        assertEquals(58f, image.drawnWidthPx(colors.bg) / density, 1.5f)
         assertEquals(48f, image.height / density, 0.5f)
     }
 }

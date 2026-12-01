@@ -42,6 +42,8 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | Token | Value | Used for |
 | --- | --- | --- |
 | `size.touch-target` | 48 | The minimum touch target of every control (COMP-022) |
+| `size.button.min-width` | 58 | The text buttons' minimum drawn width (COMP-004) |
+| `size.button.min-height` | 40 | The text buttons' minimum drawn height (COMP-004) |
 | `size.icon-button.status` | 38 | `StatusIconButton`'s drawn circle (COMP-010) |
 | `size.icon-button.transport` | 50 | `TransportIconButton`'s drawn circle (COMP-011) |
 | `size.icon-button.fab` | 56 | `FabIconButton`'s drawn square (COMP-012) |
@@ -65,7 +67,10 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 Where the values come from: the source apps draw the status button at 38dp and the transport
 button at 50dp (Interval Trainer's spec gives "approximately 36–40" and "approximately 50"; Simple
 Water fixed them at 38 and 50), and their FAB is Material 3's own, 56dp with 16dp corners. Their
-text buttons' corners are `spacing.sm`, 8dp, and their disabled opacity is Material's 0.38. The
+text buttons are Material 3's `Button`, so they draw at least 58 by 40dp, and their corners are
+`spacing.sm`, 8dp; their disabled opacity is Material's 0.38. (One line of `BodyStrong` is about
+19dp tall once Compose trims its line height at the top and bottom, so the padding alone would draw
+35dp: the minimum is what keeps the apps' 40.) The
 dashed outline is new: both apps draw it 4dp wide with a 4dp dash and a 2dp gap on the outside of
 the 48dp touch box, which puts it 4dp away from the 40dp button above and below. Here it is drawn
 inside the button's own edge, so 2dp wide shows the same weight.
@@ -74,7 +79,9 @@ inside the button's own edge, so 2dp wide shows the same weight.
 
 - **COMP-004** `PrimaryButton(text, onClick, modifier = Modifier, enabled = true)` draws `text` in
   `TextRole.BodyStrong` and `onAccent` on an `accent` fill with `radius.button` corners, padded
-  `spacing.lg` left and right and `spacing.sm` above and below. It is the single primary action of
+  `spacing.lg` left and right and `spacing.sm` above and below and centred, drawn at least
+  `size.button.min-width` by `size.button.min-height` (58 by 40dp) inside its 48dp-high touch
+  target. It is the single primary action of
   a screen — Start, Save.
 - **COMP-005** `SecondaryButton(text, onClick, modifier = Modifier, enabled = true)` has
   `PrimaryButton`'s shape, padding and text role, a `chip` fill, `dim` text and a dashed `line`
@@ -150,7 +157,7 @@ no elevation of its own.
 | COMP-001 | `test/controls.test.js` › *COMP-001* |
 | COMP-002 | `test/controls.test.js` › *COMP-002*; `test/shared.test.js` › *TOK-041* |
 | COMP-003 | `test/controls.test.js` › *COMP-003*; `test/shared.test.js` › *TOK-051* |
-| COMP-004 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::primaryButtonDrawsOnAccentTextOnAnAccentFill`, `::theDefaultButtonIsDrawnFortyHighInsideItsTarget`, `::paddingComesFromTheThemesSpacing` |
+| COMP-004 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::primaryButtonDrawsOnAccentTextOnAnAccentFill`, `::aShortButtonIsDrawnAtTheMinimumSize`, `::paddingComesFromTheThemesSpacing` |
 | COMP-005 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::secondaryButtonDrawsDimTextOnChipWithADashedLineOutline` |
 | COMP-006 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::destructiveButtonDrawsTheMoreContrastingInkOnADestructiveFill`, `::destructiveButtonInkFollowsContrastNotAFixedRole` |
 | COMP-010 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::statusIconButtonIsAChipCircleOfItsSizeWithAnFgIcon` |

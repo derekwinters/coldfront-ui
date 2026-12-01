@@ -3,6 +3,8 @@
 package com.derekwinters.coldfront.ui
 
 internal const val SIZE_TOUCH_TARGET: Int = 48
+internal const val SIZE_BUTTON_MIN_WIDTH: Int = 58
+internal const val SIZE_BUTTON_MIN_HEIGHT: Int = 40
 internal const val SIZE_ICON_BUTTON_STATUS: Int = 38
 internal const val SIZE_ICON_BUTTON_TRANSPORT: Int = 50
 internal const val SIZE_ICON_BUTTON_FAB: Int = 56

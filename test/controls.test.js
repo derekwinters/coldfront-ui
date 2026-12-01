@@ -8,6 +8,8 @@ const SOURCE = join(ROOT, "tokens/shared/controls.json");
 // COMP-001's table: every control token, its DTCG type and its value.
 const TOKENS = [
   ["size.touch-target", "dimension", 48],
+  ["size.button.min-width", "dimension", 58],
+  ["size.button.min-height", "dimension", 40],
   ["size.icon-button.status", "dimension", 38],
   ["size.icon-button.transport", "dimension", 50],
   ["size.icon-button.fab", "dimension", 56],
@@ -70,7 +72,10 @@ describe("COMP-002: the web output", () => {
 
   it("exports size, radius, border and opacity as plain values", async () => {
     const mod = await import(join(out.outDir, "web/tokens.js"));
-    expect(mod.size).toEqual({ "touch-target": 48, "icon-button": { status: 38, transport: 50, fab: 56 } });
+    expect(mod.size).toEqual({
+      "touch-target": 48,
+      button: { "min-width": 58, "min-height": 40 },
+      "icon-button": { status: 38, transport: 50, fab: 56 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16 });
     expect(mod.border).toEqual({ dashed: { width: 2, dash: 4, gap: 2 } });
     expect(mod.opacity).toEqual({ disabled: 0.38 });
@@ -83,6 +88,8 @@ describe("COMP-003: the Kotlin output", () => {
     const kt = readText(out.kotlinFile);
     for (const line of [
       "internal const val SIZE_TOUCH_TARGET: Int = 48",
+      "internal const val SIZE_BUTTON_MIN_WIDTH: Int = 58",
+      "internal const val SIZE_BUTTON_MIN_HEIGHT: Int = 40",
       "internal const val SIZE_ICON_BUTTON_STATUS: Int = 38",
       "internal const val SIZE_ICON_BUTTON_TRANSPORT: Int = 50",
       "internal const val SIZE_ICON_BUTTON_FAB: Int = 56",
