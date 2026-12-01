@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * COMP-043 (docs/spec/components.md): the feedback sheet per brand and mode — three dialog panels,
- * an undo bar and two progress rings — compared with
+ * the third holding a field, chips and a stepper (COMP-136), an undo bar and two progress rings — compared with
  * docs/screenshots/components/feedback/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -105,8 +105,20 @@ private fun FeedbackSheet(title: String, modifier: Modifier = Modifier) {
                     confirmText = "Add",
                     onConfirm = {},
                     onCancel = {},
-                    // Over the 5,000 ml the app allows, so Add is disabled.
-                    content = { NumberField("9999", onValueChange = {}, contentDescription = "Amount", suffix = "ml") },
+                    // Over the 5,000 ml the app allows, so Add is disabled. Every input in it rests
+                    // on bg, not on the panel's chip (COMP-136).
+                    content = {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            NumberField("9999", onValueChange = {}, contentDescription = "Amount", suffix = "ml")
+                            ChoiceChips(listOf("ml", "oz"), isSelected = { it == 0 }, onToggle = {})
+                            CountStepper(
+                                count = 2,
+                                onCountChange = {},
+                                decrementDescription = "Fewer servings",
+                                incrementDescription = "More servings",
+                            )
+                        }
+                    },
                     cancelText = "Cancel",
                     confirmEnabled = false,
                 )

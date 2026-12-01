@@ -3,9 +3,11 @@ package com.derekwinters.coldfront.ui
 import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -458,6 +461,77 @@ class AlertDialogTest {
             text = "Sure?",
             cancelText = "",
         )
+    }
+
+    /** The input described [description] in the panel: a field, a stepper button or a toggle. */
+    private fun input(description: String) = composeRule.onNode(hasContentDescription(description))
+
+    // COMP-136: a field in the panel draws its box in bg; outside its rounded corner is the panel.
+    @Test
+    fun aNumberFieldInThePanelRestsOnBg() {
+        showPanel { Panel(text = null, content = { NumberField("70", onValueChange = {}, contentDescription = "Weight", suffix = "kg") }) }
+        val image = input("Weight").captureNode()
+        assertColorNear("fill", colors.bg, image.pixelAt(2.dp, 24.dp, density))
+        assertColorNear("outside the rounded corner, the panel", colors.chip, image.pixelAt(0.dp, 0.dp, density))
+    }
+
+    // COMP-136: an unselected chip rests on bg; a selected one keeps accent.
+    @Test
+    fun anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent() {
+        showPanel {
+            Panel(
+                text = null,
+                content = { ChoiceChips(listOf("kg", "lb"), isSelected = { it == 0 }, onToggle = {}, modifier = Modifier.width(208.dp)) },
+            )
+        }
+        assertColorNear("unselected", colors.bg, button("lb").captureNode().pixelAt(3.dp, 24.dp, density))
+        assertColorNear("selected", colors.accent, button("kg").captureNode().pixelAt(3.dp, 24.dp, density))
+    }
+
+    // COMP-136: a stepper button's circle rests on bg, its glyph still fg.
+    @Test
+    fun aStepperButtonInThePanelRestsOnBg() {
+        showPanel {
+            Panel(text = null, content = { CountStepper(5, onCountChange = {}, decrementDescription = "Fewer", incrementDescription = "More") })
+        }
+        for (description in listOf("Fewer", "More")) {
+            val image = input(description).captureNode()
+            assertColorNear("$description fill", colors.bg, image.pixelAt(16.dp, 18.dp, density))
+            assertColorNear("$description outside the circle, the panel", colors.chip, image.pixelAt(12.dp, 12.dp, density))
+            assertTrue(
+                "$description: no fg glyph near the circle's centre",
+                image.anyPixelNear(colors.fg, 18..30, 18..30, density, tolerance = 60),
+            )
+        }
+    }
+
+    // COMP-136: an unchecked toggle's track rests on bg; a checked one keeps accent.
+    @Test
+    fun anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent() {
+        showPanel {
+            Panel(
+                text = null,
+                content = {
+                    Column {
+                        Toggle(checked = false, onCheckedChange = {}, contentDescription = "Off")
+                        Toggle(checked = true, onCheckedChange = {}, contentDescription = "On")
+                    }
+                },
+            )
+        }
+        val off = input("Off").captureNode()
+        assertColorNear("unchecked track", colors.bg, off.pixelAt(42.dp, 24.dp, density))
+        assertColorNear("unchecked knob", colors.fg, off.pixelAt(14.dp, 24.dp, density))
+        assertColorNear("checked track", colors.accent, input("On").captureNode().pixelAt(8.dp, 24.dp, density))
+    }
+
+    // COMP-136, COMP-023: a disabled input in the panel is bg at the disabled opacity over the panel.
+    @Test
+    fun aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip() {
+        showPanel {
+            Panel(text = null, content = { NumberField("70", onValueChange = {}, contentDescription = "Weight", enabled = false) })
+        }
+        assertColorNear("fill", disabled(colors.bg, colors.chip), input("Weight").captureNode().pixelAt(2.dp, 24.dp, density))
     }
 
     private companion object {

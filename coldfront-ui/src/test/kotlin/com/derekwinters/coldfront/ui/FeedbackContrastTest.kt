@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * WCAG contrast of the dialog's and the undo bar's text in every preset and mode
- * (docs/spec/components.md, COMP-135 and COMP-140), with [wcagContrast] as the oracle.
+ * (docs/spec/components.md, COMP-135, COMP-137 and COMP-140), with [wcagContrast] as the oracle.
  */
 class FeedbackContrastTest {
 
@@ -32,6 +32,13 @@ class FeedbackContrastTest {
     fun theDestructiveAffirmativeReachesFourAndAHalf() = everyPreset.forEach { (name, colors) ->
         val ratio = maxOf(wcagContrast(colors.fg, colors.destructive), wcagContrast(colors.bg, colors.destructive))
         assertTrue("$name: ${"%.2f".format(ratio)}:1, below 4.5:1", ratio >= 4.5)
+    }
+
+    // COMP-137: inside the dialog an input rests on bg (COMP-136), so its ink is read on bg.
+    @Test
+    fun anInputInTheDialogKeepsItsInkContrastOnBg() {
+        assertEveryPreset("a field's value and an unselected chip's label, fg on bg") { it.fg to it.bg }
+        assertEveryPreset("a field's suffix, dim on bg") { it.dim to it.bg }
     }
 
     // COMP-140
