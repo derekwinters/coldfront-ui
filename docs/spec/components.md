@@ -8,7 +8,8 @@ from Interval Trainer: their `DS-008`, `DS-009`, `DS-014`, `DS-018`, `DS-019` an
 screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, their `DS-013`,
 `DS-015`, `DS-016`, `DS-020`, `DS-021` and `DS-070` to `DS-080`) and the feedback components
 (`AlertDialog.kt` from both apps, `UndoBar.kt` and `ProgressRing.kt` from Simple Water: their
-`DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`). The
+`DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`) and the free-text field (§17, new: the
+apps drew their own or Material's). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -38,7 +39,7 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > required `String`, with no default, no nullable type and no overload without it, and a blank one
 > fails rather than reaching a screen reader as silence. The same holds for every input whose
 > drawing says nothing a screen reader can read: the toggle, each stepper button (a `−` glyph is
-> not a label), the number field and each drum of the duration picker.
+> not a label), the number field, the text field and each drum of the duration picker.
 
 > **Invariant — a value control reports what the user did, never what it found.** A toggle,
 > stepper, chip, field or picker calls its change callback only in response to the user's input
@@ -55,6 +56,10 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > dialog panel is what tells it so. No input takes a parameter for it, so a field put in a dialog
 > cannot be drawn without its box because the caller forgot an argument, and no screen can ask for
 > the dialog's fill outside one.
+
+> **Invariant — a text field never draws a password in clear.** `TextField` draws what is typed
+> as it is, so it refuses a password keyboard (COMP-164) rather than show a password on screen and
+> in every screenshot of it; masking is a password field's job, a different component.
 
 > **Invariant — a dialog never closes itself.** `AlertDialog` is shown while the caller composes
 > it and gone when the caller stops. A tap on an action, the back gesture and a tap outside it each
@@ -103,7 +108,7 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.picker.row` | 40 | One row of a duration-picker drum (COMP-090) |
 | `size.picker.drum-width` | 48 | One drum's width (COMP-090) |
 | `radius.chip` | 8 | A choice chip's corners (COMP-070) |
-| `radius.field` | 8 | `NumberField`'s corners (COMP-080) |
+| `radius.field` | 8 | `NumberField`'s and `TextField`'s corners (COMP-080, COMP-160) |
 | `opacity.picker-distant` | 0.3 | A picker row one row or more from the centre (COMP-091) |
 | `size.icon` | 24 | An icon the library draws itself: the header's back arrow (COMP-101) |
 | `size.list-item.one-line` | 56 | `StockListItem`'s minimum height with a headline alone (COMP-110) |
@@ -240,7 +245,8 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | vocabulary | ![vocabulary buttons, dark](../screenshots/components/buttons/vocabulary-dark.png) | ![vocabulary buttons, light](../screenshots/components/buttons/vocabulary-light.png) |
 
 - **COMP-041** An inputs sheet per brand and mode — on `bg`, toggles on and off, steppers, single-
-  and multi-select chips, number fields and the duration picker, each enabled and disabled — rendered
+  and multi-select chips, number fields, the duration picker and text fields (one line with a value,
+  several lines empty with a placeholder), each enabled and disabled — rendered
   inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
   request.
 
@@ -269,8 +275,8 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | vocabulary | ![vocabulary structure, dark](../screenshots/components/structure/vocabulary-dark.png) | ![vocabulary structure, light](../screenshots/components/structure/vocabulary-light.png) |
 
 - **COMP-043** A feedback sheet per brand and mode — on `bg`, three dialog panels (a sentence with
-  Cancel and an affirmative, a destructive confirmation, and composable content — a `NumberField`
-  with a suffix, `ChoiceChips` with one chip selected and a `CountStepper`, resting on `bg`
+  Cancel and an affirmative, a destructive confirmation, and composable content — a `TextField`, a
+  `NumberField` with a suffix, `ChoiceChips` with one chip selected and a `CountStepper`, resting on `bg`
   (COMP-136) — with the affirmative disabled), an undo bar, and a progress ring without and then with the outer ring and its ticks —
   rendered inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every
   pull request. The panels are drawn in the sheet, not in windows of their own, so one image holds
@@ -539,7 +545,7 @@ one of these three.
   each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
   `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
 - **COMP-136** Inside the panel's body, an input rests on `bg` instead of `chip`: a
-  `NumberField`'s fill (COMP-080), an unselected chip (COMP-071), a stepper button (COMP-060) and
+  `NumberField`'s or `TextField`'s fill (COMP-080, COMP-160), an unselected chip (COMP-071), a stepper button (COMP-060) and
   an unchecked toggle's track (COMP-050). Everything else about them is unchanged: a selected chip
   and a checked toggle stay `accent`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
   draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
@@ -549,8 +555,8 @@ one of these three.
   `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
   and `bg` on `destructive` (COMP-006, COLOR-043).
 - **COMP-137** In every preset an input inside the panel keeps its ink's contrast on its `bg`
-  fill: a field's value and an unselected chip's label (`fg` on `bg`) and a field's suffix (`dim`
-  on `bg`) reach 4.5:1.
+  fill: a field's value and an unselected chip's label (`fg` on `bg`) and a field's suffix or
+  placeholder (`dim` on `bg`) reach 4.5:1.
 
 The apps drew both actions as Material's `TextButton`: a destructive affirmative as `destructive`
 text and any other as `accent` text, both bare on the panel. On the `chip` panel `destructive` text
@@ -633,6 +639,69 @@ into 0) reached the semantics, which throw on one, from inside the drawing; both
 with a message. The ring was 220dp because that was Simple Water's home screen; a caller that needs
 another size passes its own `Modifier.size`, and the strokes keep their widths.
 
+## 17. Text field
+
+- **COMP-160** `TextField(value, onValueChange, contentDescription, modifier = Modifier,
+  placeholder = null, enabled = true, singleLine = true, minLines = 1,
+  keyboardType = KeyboardType.Text, imeAction = if (singleLine) ImeAction.Done else
+  ImeAction.Default, onImeAction = {})` is a field for free text,
+  built as `NumberField` is: a `chip` fill (`bg` inside a dialog, COMP-136) with `radius.field`
+  corners, padded `spacing.md` left and right and `spacing.sm` above and below, at least
+  `size.touch-target` high and as wide as it is allowed; inside it `value` in `TextRole.Body` and
+  `fg`, from the start edge, with an `accent` cursor, centred vertically while it is one line. A
+  disabled field draws its fill and ink at `opacity.disabled` and cannot be focused or edited.
+- **COMP-161** `placeholder`, when given, is drawn only while `value` is empty, where the text would
+  start, in `TextRole.Body` and `dim`. It is a hint, not a value: it is never reported and never
+  replaces `contentDescription` as the field's name.
+- **COMP-162** Typed or pasted text is reported as it is, unfiltered: `onValueChange` is called
+  with the field's new text only when it differs from `value` (moving the cursor or selecting
+  reports nothing). Whether the text is valid (non-blank, trimmed, a URL) is the caller's decision.
+- **COMP-163** With `singleLine` (the default) the field is one line that scrolls sideways, and the
+  keyboard's action key never inserts a line break. With `singleLine = false` the text wraps and the
+  field grows with it, never shorter than `minLines` lines, and the action key inserts a line break
+  unless the caller asks for another action. A `minLines` below 1, or above 1 with `singleLine`,
+  fails with an `IllegalArgumentException`.
+- **COMP-164** The field asks for the `keyboardType` keyboard (`KeyboardType.Text` unless the caller
+  says otherwise, `Uri` for an address) and `imeAction`: `ImeAction.Done` for a single line and
+  `ImeAction.Default` (a line break) for several, unless the caller says otherwise. An action key
+  other than a line break calls `onImeAction`, then does what the platform does for that action, as
+  `NumberField`'s does (COMP-082). A password keyboard (`Password`, `NumberPassword`) fails with an
+  `IllegalArgumentException`: this field draws its text in clear.
+- **COMP-165** The field is one editable text node labelled by its `contentDescription`; a blank one
+  fails with an `IllegalArgumentException`. The whole drawn field, the padding included, is the text
+  field: a tap anywhere on it focuses it.
+
+The apps' call sites are what it takes. Interval Trainer's preset name (`NameField`, a
+`BasicTextField` on a `chip` box padded `spacing.md` by `spacing.sm`, single line) is this field
+almost exactly; its text was 15sp bold in `fg`, now `TextRole.Body` like any text a user writes, and
+its cursor was the `work` colour, now `accent`. Simple Stretch's `OutlinedTextField`s are a name and
+a schedule name on one line and a stretch's instructions over at least two (`minLines = 2`), in a
+dialog; chores-web-android's are names, a server address (the `Uri` keyboard and a placeholder) and
+passwords. Digits-only fields at those call sites are `NumberField` (COMP-080).
+
+What the call sites use that this field deliberately does not take:
+
+- **A floating label.** Material's `label` is drawn in the field's outline and moves above it when
+  the field is focused. Here the field's accessible name is `contentDescription`, as for every input,
+  and a visible name is the screen's own `AppText` above the field, or the `placeholder`; the
+  library has no outline to draw a label in (COMP-136).
+- **A password field.** chores-web-android's login and setup screens mask passwords with
+  `PasswordVisualTransformation`. A password field is a different component (masking, a show
+  control, autofill), so a password keyboard fails here rather than drawing a password in clear.
+- **An error state and supporting text.** chores' theme editor marks an invalid hex colour with
+  `isError`. A field's validity is the caller's (COMP-162), and how an error is drawn is a decision
+  for every input at once, not this one.
+- **Read-only fields with a trailing icon.** chores' date and dropdown fields are read-only
+  `OutlinedTextField`s that open a picker or a menu: those are pickers and menus, which the library
+  does not have yet, not text a user types.
+- **The shape.** chores' login fields pass flat corners; every field here has `radius.field`.
+- **A maximum length, capitalisation and autocorrect.** No call site sets them.
+
+The name is `TextField`, beside `NumberField`. Material 3's `TextField` is not on an app's compile
+classpath through this library (decision 9 in #1), so the name does not clash inside it; an app that
+has Material 3 of its own imports one `TextField` or the other by name, as it does `AlertDialog`
+(COMP-130), and a migrated screen changes only its import and the arguments the field does not take.
+
 ---
 
 ## Traceability
@@ -651,8 +720,8 @@ another size passes its own `Modifier.size`, and the strokes keep their widths.
 | COMP-013 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::contentDescriptionLabelsTheClickableNode`, `::aBlankContentDescriptionFailsForStatus`, `::aBlankContentDescriptionFailsForTransport`, `::aBlankContentDescriptionFailsForFab` |
 | COMP-020 | `ButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledButtonIgnoresClicks`; `IconButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledIconButtonIgnoresClicks` |
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
-| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide` |
-| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
+| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed` |
+| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
 | COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |
@@ -697,7 +766,7 @@ another size passes its own `Modifier.size`, and the strokes keep their widths.
 | COMP-133 | `AlertDialogTest.kt::theAffirmativeCallsOnConfirmOnce`, `::cancelCallsOnCancelOnce`, `::cancelWithoutOnCancelCallsOnDismissRequest`, `::backCallsOnDismissRequest`, `::aTapOutsideCallsOnDismissRequest`, `::nothingClosesTheDialogButTheCaller` |
 | COMP-134 | `AlertDialogTest.kt::theDialogIsShownInAWindowOfItsOwn`, `::theTitleIsAHeadingAndEachActionAButton`, `::aBlankTitleFails`, `::aBlankConfirmTextFails`, `::aBlankCancelTextFails` |
 | COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalf` |
-| COMP-136 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::aNumberFieldInThePanelRestsOnBg`, `::anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent`, `::aStepperButtonInThePanelRestsOnBg`, `::anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent`, `::aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip`; `::cancelIsDimBodyStrongOnThePanel` (cancel stays `chip`); outside a dialog, `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `ChoiceChipsTest.kt::anUnselectedChipIsChipWithAnFgBodyLabel`, `SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `ToggleTest.kt::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart`; the COMP-043 screenshots |
+| COMP-136 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::aNumberFieldInThePanelRestsOnBg`, `::anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent`, `::aStepperButtonInThePanelRestsOnBg`, `::anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent`, `::aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip`, `::aTextFieldInThePanelRestsOnBg`; `::cancelIsDimBodyStrongOnThePanel` (cancel stays `chip`); outside a dialog, `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `ChoiceChipsTest.kt::anUnselectedChipIsChipWithAnFgBodyLabel`, `SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `ToggleTest.kt::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart`; the COMP-043 screenshots |
 | COMP-137 | `FeedbackContrastTest.kt::anInputInTheDialogKeepsItsInkContrastOnBg` |
 | COMP-140 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/UndoBarTest.kt::theBarIsAChipFillWithItsCornersAndPadding`, `::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd`, `::theBarIsAtLeastTheTouchTargetHigh`, `::theBarFillsTheListLayoutsBottomSlot`; `FeedbackContrastTest.kt::undoBarTextReachesFourAndAHalf` |
 | COMP-141 | `UndoBarTest.kt::aTapOnTheActionCallsOnActionOnce`, `::theBarStaysUntilTheCallerRemovesIt` |
@@ -706,3 +775,9 @@ another size passes its own `Modifier.size`, and the strokes keep their widths.
 | COMP-151 | `ProgressRingTest.kt::theOuterRingMakesTheComponentLargerAndKeepsTheRing`, `::theOuterArcIsIdealOnALineTrack`, `::anEmptyOuterFractionDrawsItsTrackOnly`, `::aTickIsADimMarkOutsideTheOuterRing` |
 | COMP-152 | `ProgressRingTest.kt::ticksWithoutAnOuterFractionFail`, `::aNaNFractionFails`, `::aNaNOuterFractionFails` |
 | COMP-153 | `ProgressRingTest.kt::theRingReportsItsClampedFractionAsProgress`, `::aFractionInsideTheRangeIsReportedAsItIs`, `::theContentKeepsItsOwnNodes` |
+| COMP-160 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `::theValueIsBodyFgFromTheStartEdge`, `::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; the `accent` cursor is checked by eye, as COMP-080's is |
+| COMP-161 | `TextFieldTest.kt::thePlaceholderShowsOnlyWhileTheValueIsEmpty`, `::aDisabledPlaceholderIsDimmed`; its contrast, `dim` on `chip` and on `bg`: `FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::anInputInTheDialogKeepsItsInkContrastOnBg` |
+| COMP-162 | `TextFieldTest.kt::typedTextIsReportedAsItIs`, `::aChangeTheCallerIgnoresChangesNothingAndShowingItReportsNothing`, `::selectingOrReplacingWithTheSameTextReportsNothing` |
+| COMP-163 | `TextFieldTest.kt::aSingleLineFieldStaysOneLine`, `::aMultiLineFieldWrapsAndGrowsFromMinLines`, `::minLinesBelowOneFails`, `::minLinesAboveOneOnASingleLineFails` |
+| COMP-164 | `TextFieldTest.kt::theFieldAsksForTheTextKeyboardAndDone`, `::theFieldAsksForTheCallersKeyboard`, `::aMultiLineFieldWrapsAndGrowsFromMinLines` (a line break), `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField`, `::aPasswordKeyboardFails`, `::aNumberPasswordKeyboardFails` |
+| COMP-165 | `TextFieldTest.kt::theFieldIsOneEditableNodeLabelledByItsDescription`, `::aBlankContentDescriptionFails`, `::aTapAnywhereOnTheFieldFocusesIt` |

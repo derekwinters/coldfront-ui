@@ -38,7 +38,7 @@ class FeedbackContrastTest {
     @Test
     fun anInputInTheDialogKeepsItsInkContrastOnBg() {
         assertEveryPreset("a field's value and an unselected chip's label, fg on bg") { it.fg to it.bg }
-        assertEveryPreset("a field's suffix, dim on bg") { it.dim to it.bg }
+        assertEveryPreset("a field's suffix or placeholder, dim on bg") { it.dim to it.bg }
     }
 
     // COMP-140
