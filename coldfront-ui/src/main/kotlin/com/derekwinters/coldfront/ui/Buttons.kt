@@ -20,7 +20,7 @@ public fun PrimaryButton(
     enabled: Boolean = true,
 ) {
     val colors = ColdfrontTheme.colors
-    TextButton(text, onClick, modifier, enabled, fill = colors.accent, ink = colors.onAccent, dashedOutline = null)
+    LabelledButton(text, onClick, modifier, enabled, fill = colors.accent, ink = colors.onAccent, dashedOutline = null)
 }
 
 /**
@@ -35,7 +35,7 @@ public fun SecondaryButton(
     enabled: Boolean = true,
 ) {
     val colors = ColdfrontTheme.colors
-    TextButton(text, onClick, modifier, enabled, fill = colors.chip, ink = colors.dim, dashedOutline = colors.line)
+    LabelledButton(text, onClick, modifier, enabled, fill = colors.chip, ink = colors.dim, dashedOutline = colors.line)
 }
 
 /**
@@ -51,16 +51,31 @@ public fun DestructiveButton(
 ) {
     val colors = ColdfrontTheme.colors
     val ink = moreContrasting(colors.fg, colors.bg, against = colors.destructive)
-    TextButton(text, onClick, modifier, enabled, fill = colors.destructive, ink = ink, dashedOutline = null)
+    LabelledButton(text, onClick, modifier, enabled, fill = colors.destructive, ink = ink, dashedOutline = null)
+}
+
+/**
+ * Any other labelled action — Clear filters, Mark as read, Retry (COMP-007): [text] in `fg` with no
+ * fill and no outline, over whatever is behind it, a screen's `bg` or a `chip` panel. It takes no
+ * colour; a deletion is a [DestructiveButton].
+ */
+@Composable
+public fun TextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    LabelledButton(text, onClick, modifier, enabled, fill = Color.Transparent, ink = ColdfrontTheme.colors.fg, dashedOutline = null)
 }
 
 /**
  * The text buttons' one shape: at least `size.button.min-width` by `min-height`, `radius.button`
  * corners, [text] in `BodyStrong` padded `spacing.lg` by `spacing.sm` and centred. Also the dialog's
- * cancel (COMP-132) and the undo bar's action (COMP-140), each on its surface's own `chip`.
+ * cancel (COMP-132), on the panel's own `chip`.
  */
 @Composable
-internal fun TextButton(
+internal fun LabelledButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier,

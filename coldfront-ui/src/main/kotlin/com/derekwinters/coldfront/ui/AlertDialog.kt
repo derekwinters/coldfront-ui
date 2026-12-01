@@ -104,7 +104,7 @@ internal fun DialogPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (cancelText != null) {
-                TextButton(cancelText, onCancel, Modifier, enabled = true, fill = colors.chip, ink = colors.dim, dashedOutline = null)
+                LabelledButton(cancelText, onCancel, Modifier, enabled = true, fill = colors.chip, ink = colors.dim, dashedOutline = null)
             }
             if (isConfirmDestructive) {
                 DestructiveButton(confirmText, onConfirm, enabled = confirmEnabled)

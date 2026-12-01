@@ -126,8 +126,11 @@ internal fun requireLabel(description: String, what: String) {
     require(description.isNotBlank()) { "$what must not be blank: it is all a screen reader announces" }
 }
 
-/** [this] colour as a control in that state draws it: unchanged, or at `opacity.disabled` (COMP-023). */
-internal fun Color.forState(enabled: Boolean): Color = if (enabled) this else copy(alpha = OPACITY_DISABLED)
+/**
+ * [this] colour as a control in that state draws it: unchanged, or its alpha scaled by
+ * `opacity.disabled` (COMP-023), so a transparent fill stays transparent.
+ */
+internal fun Color.forState(enabled: Boolean): Color = if (enabled) this else copy(alpha = alpha * OPACITY_DISABLED)
 
 /**
  * A dashed outline of [shape] in [color], `border.dashed.*`, drawn just inside the edge so the

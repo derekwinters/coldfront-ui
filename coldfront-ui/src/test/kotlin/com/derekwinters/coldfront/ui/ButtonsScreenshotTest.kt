@@ -2,13 +2,16 @@ package com.derekwinters.coldfront.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -85,6 +88,15 @@ private fun ButtonsSheet(title: String, modifier: Modifier = Modifier) {
                 PrimaryButton("Start", onClick = {}, enabled = enabled)
                 SecondaryButton("+ Add", onClick = {}, enabled = enabled)
                 DestructiveButton("Delete", onClick = {}, enabled = enabled)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton("Clear filters", onClick = {}, enabled = enabled)
+                Box(Modifier.clip(RoundedCornerShape(RADIUS_DIALOG.dp)).background(ColdfrontTheme.colors.chip).padding(spacing.sm)) {
+                    TextButton("View log", onClick = {}, enabled = enabled)
+                }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.lg),

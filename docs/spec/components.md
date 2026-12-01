@@ -9,7 +9,8 @@ screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, 
 `DS-015`, `DS-016`, `DS-020`, `DS-021` and `DS-070` to `DS-080`) and the feedback components
 (`AlertDialog.kt` from both apps, `UndoBar.kt` and `ProgressRing.kt` from Simple Water: their
 `DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`) and the free-text field (§17, new: the
-apps drew their own or Material's). The
+apps drew their own or Material's) and the borderless `TextButton` (COMP-007, new: Simple Stretch
+and chores-web-android use Material's). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -23,10 +24,11 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 ## Invariants
 
 > **Invariant — an app builds from these, never from Material's controls.** A primary, secondary
-> or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, an
-> icon-only action one of the three icon buttons, and a dialog `AlertDialog`. Material 3 is an
-> `implementation` dependency (decision 9 in #1), so Material's `Button`, `IconButton`,
-> `FloatingActionButton` and `AlertDialog` are not on an app's compile classpath at all; the
+> or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, any other
+> labelled action `TextButton`, an icon-only action one of the three icon buttons, and a dialog
+> `AlertDialog`. Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
+> `Button`, `TextButton`, `IconButton`, `FloatingActionButton` and `AlertDialog` are not on an
+> app's compile classpath at all; the
 > components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
 > Material only for the ripple.
 
@@ -56,6 +58,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > dialog panel is what tells it so. No input takes a parameter for it, so a field put in a dialog
 > cannot be drawn without its box because the caller forgot an argument, and no screen can ask for
 > the dialog's fill outside one.
+
+> **Invariant — a text button has no fill, and one ink.** `TextButton` draws its label in `fg` on
+> whatever is behind it, `bg` or `chip`, and takes no colour at all: not a `Color`, not a role. Its
+> ink is the one that reaches 4.5:1 on both surfaces in every preset (COMP-008), so a caller cannot
+> put `accent` or `destructive` text where it fails, and a destructive action stays a
+> `DestructiveButton`.
 
 > **Invariant — a caller picks a colour role, never a colour.** Where a component lets its caller
 > choose a colour, as `ProgressRing`'s arc does (COMP-154), the parameter is a choice among the
@@ -191,10 +199,52 @@ same values.
   Material's `onError` (COLOR-060). It is reserved for a confirmed or saved-state deletion; deleting
   something undo restores, or an unsaved row, is plain (the apps' `DS-003` and `DS-004`).
 
+- **COMP-007** `TextButton(text, onClick, modifier = Modifier, enabled = true)` has
+  `PrimaryButton`'s shape, padding, minimum size and text role with no fill and no outline: `text`
+  in `TextRole.BodyStrong` and `fg`, drawn over whatever is behind it — a screen's `bg`, a dialog's
+  `chip` panel, a list row. It is any labelled action that is not the screen's primary, an optional
+  addition or a deletion: Clear filters, Mark as read, View log, Previous and Next, Retry, a Cancel
+  on a screen. A disabled one draws its text at `opacity.disabled` (COMP-023) and still has no fill.
+- **COMP-008** In every preset `TextButton`'s text, `fg`, reaches 4.5:1 on `bg` (COLOR-040) and on
+  `chip`, the two surfaces it is put on.
+
 There is no `onDestructive` colour role. Simple Water and Interval Trainer draw this text in `fg`,
 which is light in their dark-only themes; in a light mode `fg` is near-black, and on Stretch's dark
 `destructive` (a pale pink) light text fails. Taking the more contrasting of `fg` and `bg` keeps
 every preset legible without a fifteenth role.
+
+`TextButton` is what Simple Stretch and chores-web-android draw with Material's `TextButton`
+outside a dialog's own actions and a top bar's (those are `AlertDialog`'s, COMP-132, and
+`ScreenHeader`'s, COMP-102): an action beside a heading (Stretch's Skip today and Resume today), in
+a row (chores' History, Mark as read, Clear filters, Check now), under a list (Previous and Next),
+a link-like row in settings (View event log, the releases pages), Retry and a Cancel on a screen,
+and Delete stretch, Delete user and Delete theme inside a dialog's content, which open a
+confirmation. They take `enabled` (Save until the form is valid, Previous on the first page) and a
+`modifier` (`weight`, padding), and nothing else. Material drew their text in `accent`; `accent` on
+`bg` is 2.9:1 in Water dark and 4.0:1 and 4.3:1 in chores dark and light, and on `chip` 2.4:1 in
+Water dark, so the text is `fg`, set apart from body text by `BodyStrong` and its place, as the
+header's text action (COMP-102) and the undo bar's action (COMP-140) already are. With no fill it
+sits on a dialog's `chip` panel as well as on `bg`, and `fg` reaches 4.5:1 on both in every preset
+(COMP-008). The undo bar's action is a `TextButton` on the bar's `chip` (COMP-140).
+
+What those call sites use that `TextButton` deliberately does not take:
+
+- **A colour.** chores' points log draws Delete entry and its confirmation's Delete in `error`
+  through `textButtonColors`. `destructive` text on `chip` is 3.6:1 in Interval, Water and
+  Vocabulary dark, so it cannot go on the dialog panel; a confirmation's Delete is `AlertDialog`'s
+  destructive affirmative (COMP-132), and the button that opens it is a `TextButton` like Stretch's
+  Delete stretch. No other call site sets a colour.
+- **An icon.** Stretch's New stretch… draws Material's `Add` icon before its text, in two places.
+  The library's text buttons are text only (as `PrimaryButton` is, COMP-004), so the icon becomes a
+  `+` in the label, as `SecondaryButton`'s `+ Interval` does.
+- **Arbitrary content.** chores' dashboard draws a count over a caption inside a `TextButton` (Due
+  now, Due soon): a tile, not a labelled action, which stays the app's own.
+
+`AlertDialog`'s Cancel is not a `TextButton`: it is `dim`, quieter than any other action, beside a
+filled affirmative (COMP-132, decision 59 in #1), and a second ink would be the colour parameter
+`TextButton` does not take. The name is Material's, as `AlertDialog`'s and `TextField`'s are
+(COMP-130, §17): an app that still has Material 3 of its own imports one `TextButton` or the
+other, and a migrated call changes its import and passes its label as `text`.
 
 ## 3. Icon buttons
 
@@ -229,17 +279,19 @@ the inputs (§6 to §10) included, each of which states its own click and access
   across is 48dp to touch, and a click in its corner, outside the circle, counts; so does one
   beside a 24dp-high toggle track or a 26dp stepper button.
 - **COMP-023** A disabled control draws its fill, outline and ink at `opacity.disabled` over what
-  is behind it. Its shape and size do not change. (Simple Water and Interval Trainer dim a disabled
-  icon button's icon to `dim` instead, and their text buttons by opacity; one rule now covers all
-  six, and the inputs follow it.)
+  is behind it, and a control with no fill (`TextButton`, COMP-007) still has none: the opacity
+  scales a colour's own alpha, so a transparent fill stays transparent. Its shape and size do not
+  change. (Simple Water and Interval Trainer dim a disabled icon button's icon to `dim` instead,
+  and their text buttons by opacity; one rule now covers all seven, and the inputs follow it.)
 - **COMP-024** Every colour is read from `ColdfrontTheme.colors` and every padding from
   `ColdfrontTheme.spacing` when the control draws: an app's own `ColdfrontColors` and `Spacing`
   reach every control.
 
 ## 5. The components sheets
 
-- **COMP-040** A buttons sheet per brand and mode — on `bg`, the three text buttons enabled and
-  then disabled, and the three icon buttons enabled and then disabled — rendered inside
+- **COMP-040** A buttons sheet per brand and mode — on `bg`, the four text buttons enabled and
+  then disabled (`TextButton` once on `bg` and once on a `chip` panel, as in a dialog's content),
+  and the three icon buttons enabled and then disabled — rendered inside
   `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
 
 | | Dark | Light |
@@ -617,8 +669,8 @@ field has no outline anywhere else, so it gets none here.
   is allowed and at least `size.touch-target` high, with a `chip` fill and `radius.undo-bar`
   corners, padded `spacing.lg` at the start and `spacing.xs` at the end. In it, centred vertically:
   `message` in `TextRole.Body` (`fg`), padded `spacing.sm` above and below and taking the width the
-  action leaves; then the action, `actionLabel` in `TextRole.BodyStrong` and `fg` with the text
-  buttons' shape, padding and minimum size (COMP-004) on the bar's own `chip`, with no outline. It
+  action leaves; then the action, a `TextButton` of `actionLabel` (COMP-007): `TextRole.BodyStrong`
+  and `fg` with the text buttons' shape, padding and minimum size, on the bar's own `chip`. It
   goes in a `ListLayout`'s bottom slot (COMP-121), which it fills from `spacing.lg` to `spacing.lg`.
   Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every preset.
 - **COMP-141** A tap on the action calls `onAction` once. The bar never hides itself: how long it is
@@ -799,6 +851,8 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-004 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::primaryButtonDrawsOnAccentTextOnAnAccentFill`, `::aShortButtonIsDrawnAtTheMinimumSize`, `::paddingComesFromTheThemesSpacing` |
 | COMP-005 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::secondaryButtonDrawsDimTextOnChipWithADashedLineOutline` |
 | COMP-006 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::destructiveButtonDrawsTheMoreContrastingInkOnADestructiveFill`, `::destructiveButtonInkFollowsContrastNotAFixedRole` |
+| COMP-007 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsTest.kt::textButtonDrawsFgBodyStrongTextWithNoFillOfItsOwn`, `::textButtonOnAChipPanelShowsThePanelBehindIt`, `::aShortTextButtonIsLaidOutAtTheMinimumWidth`, `::aDisabledTextButtonStillHasNoFill`; `UndoBarTest.kt::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd` (the undo bar's action) |
+| COMP-008 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsContrastTest.kt::textButtonTextReachesFourAndAHalfOnBgAndOnChip` |
 | COMP-010 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::statusIconButtonIsAChipCircleOfItsSizeWithAnFgIcon` |
 | COMP-011 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::transportIconButtonIsAChipCircleOfItsSizeWithAnFgIcon` |
 | COMP-012 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::fabIconButtonIsAnAccentSquareOfItsSizeWithAnOnAccentIcon` |
@@ -806,7 +860,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-020 | `ButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledButtonIgnoresClicks`; `IconButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledIconButtonIgnoresClicks` |
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
 | COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed` |
-| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
+| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`, `::aDisabledTextButtonStillHasNoFill`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
 | COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |

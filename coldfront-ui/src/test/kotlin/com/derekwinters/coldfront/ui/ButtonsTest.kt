@@ -1,6 +1,7 @@
 package com.derekwinters.coldfront.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -29,8 +30,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * `PrimaryButton`, `SecondaryButton` and `DestructiveButton` (docs/spec/components.md, COMP-004 to
- * COMP-006 and COMP-020 to COMP-024). Colours are read back from pixels and from the text's laid-out
+ * `PrimaryButton`, `SecondaryButton`, `DestructiveButton` and `TextButton` (docs/spec/components.md,
+ * COMP-004 to COMP-007 and COMP-020 to COMP-024). Colours are read back from pixels and from the text's laid-out
  * style, inside a theme of [TestColors], which no brand uses (COMP-024).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -123,11 +124,13 @@ class ButtonsTest {
             PrimaryButton("Save", onClick = { clicks += "primary" })
             SecondaryButton("Skip", onClick = { clicks += "secondary" })
             DestructiveButton("Delete", onClick = { clicks += "destructive" })
+            TextButton("Retry", onClick = { clicks += "text" })
         }
         button("Save").performClick()
         button("Skip").performClick()
         button("Delete").performClick()
-        assertEquals(listOf("primary", "secondary", "destructive"), clicks)
+        button("Retry").performClick()
+        assertEquals(listOf("primary", "secondary", "destructive", "text"), clicks)
     }
 
     // COMP-020
@@ -138,8 +141,9 @@ class ButtonsTest {
             PrimaryButton("Save", onClick = { clicks++ }, enabled = false)
             SecondaryButton("Skip", onClick = { clicks++ }, enabled = false)
             DestructiveButton("Delete", onClick = { clicks++ }, enabled = false)
+            TextButton("Retry", onClick = { clicks++ }, enabled = false)
         }
-        listOf("Save", "Skip", "Delete").forEach { button(it).performClick() }
+        listOf("Save", "Skip", "Delete", "Retry").forEach { button(it).performClick() }
         assertEquals(0, clicks)
     }
 
@@ -150,14 +154,18 @@ class ButtonsTest {
             PrimaryButton("Save", onClick = {})
             SecondaryButton("Skip", onClick = {}, enabled = false)
             DestructiveButton("Delete", onClick = {})
+            TextButton("Retry", onClick = {}, enabled = false)
+            TextButton("Next", onClick = {})
         }
-        for (text in listOf("Save", "Skip", "Delete")) {
+        for (text in listOf("Save", "Skip", "Delete", "Retry", "Next")) {
             val node = button(text).fetchSemanticsNode()
             assertEquals(text, Role.Button, node.config[SemanticsProperties.Role])
         }
         button("Save").assertIsEnabled()
         button("Skip").assertIsNotEnabled()
         button("Delete").assertIsEnabled()
+        button("Retry").assertIsNotEnabled()
+        button("Next").assertIsEnabled()
     }
 
     // COMP-022
@@ -167,8 +175,9 @@ class ButtonsTest {
             PrimaryButton("A", onClick = {})
             SecondaryButton("B", onClick = {})
             DestructiveButton("C", onClick = {}, enabled = false)
+            TextButton("D", onClick = {})
         }
-        for (text in listOf("A", "B", "C")) button(text).assertTouchTargetAtLeast(48.dp)
+        for (text in listOf("A", "B", "C", "D")) button(text).assertTouchTargetAtLeast(48.dp)
     }
 
     // COMP-023
@@ -178,6 +187,7 @@ class ButtonsTest {
             PrimaryButton("Save", onClick = {}, enabled = false)
             SecondaryButton("Skip", onClick = {}, enabled = false)
             DestructiveButton("Delete", onClick = {}, enabled = false)
+            TextButton("Retry", onClick = {}, enabled = false)
         }
         assertColorNear("primary fill", disabled(colors.accent, colors.bg), fillOf("Save"))
         assertColorNear("secondary fill", disabled(colors.chip, colors.bg), fillOf("Skip"))
@@ -185,6 +195,7 @@ class ButtonsTest {
         assertEquals(colors.onAccent.copy(alpha = 0.38f), textStyleOf("Save").color)
         assertEquals(colors.dim.copy(alpha = 0.38f), textStyleOf("Skip").color)
         assertEquals(colors.bg.copy(alpha = 0.38f), textStyleOf("Delete").color)
+        assertEquals(colors.fg.copy(alpha = 0.38f), textStyleOf("Retry").color)
     }
 
     // COMP-004, COMP-024: the vertical padding is ColdfrontTheme.spacing.sm. Two buttons, one in a
@@ -211,5 +222,49 @@ class ButtonsTest {
         assertEquals(40f, image.drawnHeightPx(8.dp, colors.bg, density) / density, 1.5f)
         assertEquals(58f, image.drawnWidthPx(colors.bg) / density, 1.5f)
         assertEquals(48f, image.height / density, 0.5f)
+    }
+
+    // COMP-007: the label is fg in BodyStrong, and where a filled button shows its fill the screen's
+    // bg shows through.
+    @Test
+    fun textButtonDrawsFgBodyStrongTextWithNoFillOfItsOwn() {
+        show { TextButton("Clear filters", onClick = {}) }
+        assertColorNear("behind the label", colors.bg, fillOf("Clear filters"))
+        val style = textStyleOf("Clear filters")
+        assertEquals(colors.fg, style.color)
+        assertEquals(ColdfrontTypography.Default.bodyStrong.fontSize, style.fontSize)
+        assertEquals(ColdfrontTypography.Default.bodyStrong.fontWeight, style.fontWeight)
+    }
+
+    // COMP-007: on a chip panel, as in a dialog's content, the panel shows through.
+    @Test
+    fun textButtonOnAChipPanelShowsThePanelBehindIt() {
+        show {
+            Box(Modifier.background(colors.chip).padding(16.dp)) { TextButton("Delete stretch", onClick = {}) }
+        }
+        assertColorNear("behind the label", colors.chip, fillOf("Delete stretch"))
+        assertEquals(colors.fg, textStyleOf("Delete stretch").color)
+    }
+
+    // COMP-007: a short label is laid out at the text buttons' minimum width, 58dp, and the 48dp
+    // touch target's height, though nothing is drawn around it.
+    @Test
+    fun aShortTextButtonIsLaidOutAtTheMinimumWidth() {
+        show { TextButton("A", onClick = {}) }
+        val image = button("A").captureNode()
+        assertEquals(58f, image.width / density, 1.5f)
+        assertEquals(48f, image.height / density, 0.5f)
+    }
+
+    // COMP-007, COMP-023: disabled, the label is dimmed and there is still no fill: the opacity
+    // scales a transparent fill's alpha, so it does not turn into a dark veil.
+    @Test
+    fun aDisabledTextButtonStillHasNoFill() {
+        show {
+            TextButton("Retry", onClick = {}, enabled = false)
+            Box(Modifier.background(colors.chip).padding(16.dp)) { TextButton("Next", onClick = {}, enabled = false) }
+        }
+        assertColorNear("on bg", colors.bg, fillOf("Retry"))
+        assertColorNear("on chip", colors.chip, fillOf("Next"))
     }
 }

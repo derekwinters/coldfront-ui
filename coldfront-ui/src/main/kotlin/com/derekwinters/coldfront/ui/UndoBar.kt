@@ -48,6 +48,6 @@ public fun UndoBar(
                 .padding(vertical = spacing.sm)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        TextButton(actionLabel, onAction, Modifier, enabled = true, fill = colors.chip, ink = colors.fg, dashedOutline = null)
+        TextButton(actionLabel, onAction)
     }
 }

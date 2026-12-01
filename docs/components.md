@@ -16,8 +16,9 @@ stops showing it ([Components](spec/components.md#invariants)).
 
 ## Buttons
 
-Three text buttons for the actions of a screen, and three icon buttons. Each sheet shows them
-enabled, then disabled.
+Four text buttons for the actions of a screen, and three icon buttons. Each sheet shows them
+enabled, then disabled, with `TextButton` once on `bg` and once on a `chip` panel, as in a
+dialog's content.
 
 === "interval"
 
@@ -58,6 +59,12 @@ outline. [Spec](spec/components.md#2-buttons)
 
 A confirmed or saved-state deletion, on a `destructive` fill. Deleting something undo restores is
 not destructive and uses a plain button. [Spec](spec/components.md#2-buttons)
+
+### `TextButton`
+
+Any other labelled action — Clear filters, Mark as read, Previous and Next, Retry: `fg` text with
+no fill and no outline, on a screen or in a dialog's content. It takes no colour.
+[Spec](spec/components.md#2-buttons)
 
 ### `StatusIconButton`
 
