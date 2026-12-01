@@ -105,7 +105,8 @@ private fun FeedbackSheet(title: String, modifier: Modifier = Modifier) {
                     confirmText = "Add",
                     onConfirm = {},
                     onCancel = {},
-                    content = { NumberField("", onValueChange = {}, contentDescription = "Amount", suffix = "ml") },
+                    // Over the 5,000 ml the app allows, so Add is disabled.
+                    content = { NumberField("9999", onValueChange = {}, contentDescription = "Amount", suffix = "ml") },
                     cancelText = "Cancel",
                     confirmEnabled = false,
                 )

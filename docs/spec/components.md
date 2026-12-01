@@ -548,6 +548,11 @@ through this library, and an app that has Material 3 of its own imports one `Ale
 other by name, so a migrated screen changes only its import. Requiring exactly one of `text` and
 `content` is new: the apps drew an empty body for neither and preferred `content` for both.
 
+The panel is `chip`, as the apps drew it, which is also the fill of a `NumberField` or a chip put in
+`content`: such a field shows its value and suffix on the panel with no box of its own (COMP-043's
+third panel). The apps' dialogs looked the same; a surface role a step above `chip`, or an outlined
+field, is a separate decision.
+
 ## 15. Undo bar
 
 - **COMP-140** `UndoBar(message, actionLabel, onAction, modifier = Modifier)` is a row as wide as it
