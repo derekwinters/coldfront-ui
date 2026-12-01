@@ -18,7 +18,8 @@ Material's `LinearProgressIndicator` and `CircularProgressIndicator`) and the me
 field (§21, new: chores-web-android uses Material's `DropdownMenu`, anchored to an icon button, its
 avatar, a button or a read-only text field) and the navigation bar and its badges (§22, new:
 Simple Stretch and chores-web-android use Material's `NavigationBar`, and chores its `BadgedBox`
-and `Badge`). The
+and `Badge`) and the date and time pickers (§23, new: Simple Stretch and chores-web-android
+use Material's `DatePicker`, `DatePickerDialog` and `TimePicker`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -39,12 +40,14 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > progress towards a goal on a line `ProgressBar`, waiting of unknown length `LoadingSpinner`,
 > a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s,
 > a choice of one value from a list in a form `SelectField`, navigation between top-level
-> screens `NavigationBarLayout`, and a count or dot on an icon a `Badge`.
+> screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, and a date or a time of
+> day `DatePicker` or `TimePicker`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
 > `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem`, `ExposedDropdownMenuBox`,
-> `NavigationBar`, `NavigationBarItem`, `BadgedBox` and `Badge` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> `NavigationBar`, `NavigationBarItem`, `BadgedBox`, `Badge`, `DatePicker`, `DatePickerDialog` and
+> `TimePicker` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
 > dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
 > only for the ripple.
 
@@ -58,7 +61,7 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > fails rather than reaching a screen reader as silence. The same holds for every input whose
 > drawing says nothing a screen reader can read: the toggle, the bare `Checkbox`, each stepper
 > button (a `−` glyph is not a label), the number field, the text field and each drum of the
-> duration picker. A control that draws its own label (`CheckboxRow`, `RadioGroup`'s options)
+> duration, date and time pickers. A control that draws its own label (`CheckboxRow`, `RadioGroup`'s options)
 > requires that label non-blank instead, and it is what a screen reader says.
 
 > **Invariant — a value control reports what the user did, never what it found.** A toggle,
@@ -117,7 +120,8 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > modal overlay, centred in a window of its own; `DropdownMenu` is the one anchored overlay, a
 > popup placed against the layout that opens it (COMP-201), and `SelectField` opens that same menu
 > rather than one of its own. Nothing else in the library draws in a window over the screen: no
-> bottom sheet, no tooltip, no snackbar host, no second kind of popup. A new overlay is a decision
+> bottom sheet, no tooltip, no snackbar host, no second kind of popup, and no picker dialog (a
+> date or time is chosen in `AlertDialog`'s content, §23). A new overlay is a decision
 > in #1, not a component that happens to call `Popup`.
 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
@@ -170,6 +174,7 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.number-field.value-width` | 96 | `NumberField`'s value area, exactly: five digits in `NumericRole.Stat` with room to spare (COMP-080) |
 | `size.picker.row` | 40 | One row of a duration-picker drum (COMP-090) |
 | `size.picker.drum-width` | 48 | One drum's width (COMP-090) |
+| `size.picker.word-drum-width` | 72 | A drum of words: the date picker's months and the time picker's periods (COMP-240, COMP-243) |
 | `radius.chip` | 8 | A choice chip's corners (COMP-070) |
 | `radius.field` | 8 | `NumberField`'s and `TextField`'s corners (COMP-080, COMP-160) |
 | `opacity.picker-distant` | 0.3 | A picker row one row or more from the centre (COMP-091) |
@@ -241,6 +246,10 @@ A chip is drawn as tall as its touch target, 48dp, rather than 40dp inside it li
 the gap between drawn chips is `spacing.sm` down as well as across whatever the labels wrap to. The picker's
 0.3 is Interval Trainer's fade; its 0.7 scale and three visible rows are behaviour, stated in
 COMP-090 and COMP-091, not tokens.
+
+The word drum is new: a short month name or a period name in `NumericRole.Inline` runs to five
+characters in common locales (`janv.`, `sept.`, `vorm.`), about 48dp at its 0.6em advance, so
+72dp holds seven with room either side; the year's four digits fit the 48dp drum.
 
 The selection sizes are what Simple Stretch and chores-web-android render through Material 3's
 `Checkbox` and `RadioButton`: an 18dp box with 2dp corners and a 2dp stroke, and a 20dp circle with a
@@ -667,7 +676,7 @@ one to the next from the keyboard. The minimum height is new too: the apps drew 
   the drum shows (the value given, clamped to the range). Showing the picker reports nothing.
 - **COMP-093** A drum stops at the ends of its range; it does not wrap from 59 to 00. A value given
   outside its range is shown at the nearer end and nothing is reported until the user scrolls.
-- **COMP-094** When the caller passes a different value, the drum moves to it without reporting.
+- **COMP-094** When the caller passes a different value, the drum moves to it without reporting; a drum the user scrolled to a value the caller does not take moves back (COMP-246).
 - **COMP-095** Each drum is one adjustable node: its description (`minutesDescription`,
   `secondsDescription`), its value as its state description, its range as range information, and a
   set-progress action that reports the value asked for, rounded and clamped to the range, as the
@@ -1565,6 +1574,124 @@ What those call sites use that these deliberately do not take:
   **an animation** for the bar's showing and hiding (Stretch slides it): no call site needs the
   first three, and the library has no animation yet (the menu appears and disappears too).
 
+## 23. Date and time pickers
+
+- **COMP-240** `DatePicker(date, onDateChange, dayDescription, monthDescription, yearDescription,
+  modifier = Modifier, minDate = LocalDate.of(1900, 1, 1), maxDate = LocalDate.of(2100, 12, 31),
+  enabled = true)` is the date written out in the locale's full form (`FormatStyle.FULL`: "Tuesday,
+  December 8, 2026" in `en-US`) in `TextRole.Body` and `fg`, centred, `spacing.sm` above three
+  drums, `spacing.sm` apart: the day, the month and the year, in the order the locale's medium
+  date pattern names them (month, day, year in `en-US`; day, month, year in `en-GB`). The locale
+  is the configuration's first. Each drum is drawn as COMP-090 and COMP-091 draw one, three rows
+  of `size.picker.row` in `NumericRole.Inline` and `fg`: the day drum `size.picker.drum-width`
+  wide, its rows two digits; the month drum `size.picker.word-drum-width` wide, its rows the
+  locale's short month names; the year drum `size.picker.drum-width` wide, its rows four digits.
+- **COMP-241** The day drum holds the days of the month on show (28 to 31 of them), the month drum
+  the twelve months, and the year drum the years from `minDate` to `maxDate`. A drum that settles on a row reports
+  the date with that row's day, month or year and the other two units as the picker shows them; a
+  day past the end of the month it lands in becomes that month's last day (31 January to February
+  is 28 February, or 29th in a leap year), and a date before `minDate` or after `maxDate` becomes
+  that end. `onDateChange` is called only when that date differs from the one shown.
+- **COMP-242** A `date` before `minDate` or after `maxDate` is shown as that end, and nothing is
+  reported until the user moves a drum. A `maxDate` before `minDate` fails with an
+  `IllegalArgumentException`. (The bounds are two dates rather than a `ClosedRange`: `LocalDate` is
+  `Comparable<ChronoLocalDate>`, so Kotlin's `..` cannot make a `ClosedRange<LocalDate>`.)
+- **COMP-243** `TimePicker(time, onTimeChange, hourDescription, minuteDescription,
+  periodDescription, modifier = Modifier, is24Hour = DateFormat.is24HourFormat(context), enabled =
+  true)` is an hour drum and a minute drum, each `size.picker.drum-width` wide, joined by a fixed
+  `:` `spacing.lg` wide, as `DurationScrollPicker` draws them (COMP-090). With `is24Hour` the hour
+  drum holds 00 to 23, two digits; otherwise it holds 12, 1, 2 … 11, without a leading zero, and
+  `spacing.sm` after the minutes a period drum `size.picker.word-drum-width` wide holds the
+  locale's two period names (`AM`, `PM` in `en-US`). Minutes are two digits, 00 to 59. By default
+  `is24Hour` follows the device's 12- or 24-hour setting, as Simple Stretch reads it.
+- **COMP-244** A drum that settles on a row reports the time with that row's hour, minute or period
+  and the others as the picker shows them, to the minute. On a 12-hour clock the period keeps the
+  hour's half of the day: 12 is noon in `PM` and midnight in `AM`, and moving the period from `PM`
+  to `AM` moves the time 12 hours back. A `time` with seconds is shown, and reported from, as its
+  minute; `onTimeChange` is called only when the time differs from the one shown.
+- **COMP-245** Every drum of both pickers behaves as the duration picker's (COMP-092 to COMP-095):
+  it reports only once the user has scrolled it and it has settled, never on showing; it stops at
+  the ends of its rows and does not wrap; a value the caller changes moves it without a report; and
+  it is one adjustable node with its description, its value as its state description (the day
+  "8", the month in full, "December", the year "2026", the hour "7" or "19", the minute "30", the
+  period "PM"), its rows as range information and a set-progress action, which reports as a
+  settled scroll does. The range information is the value for the day (1 to the month's length),
+  the month (1 to 12), the year (`minDate`'s to `maxDate`'s), the minute (0 to 59) and the 24-hour hour (0
+  to 23), and the row's position for the 12-hour hour (0 for 12 to 11 for 11) and the period (0
+  and 1). A disabled picker does not scroll, has no set-progress actions, reports each drum
+  disabled and draws at `opacity.disabled`. A blank description fails with an
+  `IllegalArgumentException`.
+- **COMP-246** A drum the user moved to a value the caller does not take returns to the value the
+  caller passes: when the report is ignored, or changed (a date past `minDate` or `maxDate` becomes
+  that end), the drum moves to what the caller shows, without another report. The same holds for
+  `DurationScrollPicker`'s drums, which share them.
+- **COMP-247** Neither picker has a fill: each draws on whatever is behind it, the same on a
+  screen's `bg` as on a dialog's or a card's `chip` panel, so there is nothing for COMP-136 to
+  change. In every preset `fg`, the drums' and the written date's ink, reaches 4.5:1 on `bg` and
+  on `chip`.
+- **COMP-248** A pickers sheet per brand and mode — on `bg`, a `DatePicker`, a 12-hour and a
+  24-hour `TimePicker`, each enabled and then disabled; and beside them two dialog panels, Simple
+  Stretch's skip-a-day date (`minDate` the day shown) and its reminder time on a 12-hour
+  clock — rendered inside `ColdfrontTheme(brand, darkTheme)` in `en-US`, is a committed
+  screenshot, verified on every pull request. The panels are drawn in the sheet, as COMP-043
+  draws them.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval pickers, dark](../screenshots/components/pickers/interval-dark.png) | ![interval pickers, light](../screenshots/components/pickers/interval-light.png) |
+| water | ![water pickers, dark](../screenshots/components/pickers/water-dark.png) | ![water pickers, light](../screenshots/components/pickers/water-light.png) |
+| stretch | ![stretch pickers, dark](../screenshots/components/pickers/stretch-dark.png) | ![stretch pickers, light](../screenshots/components/pickers/stretch-light.png) |
+| chores | ![chores pickers, dark](../screenshots/components/pickers/chores-dark.png) | ![chores pickers, light](../screenshots/components/pickers/chores-light.png) |
+| vocabulary | ![vocabulary pickers, dark](../screenshots/components/pickers/vocabulary-dark.png) | ![vocabulary pickers, light](../screenshots/components/pickers/vocabulary-light.png) |
+
+> **Invariant — a picker is content, never an overlay of its own.** `DatePicker` and `TimePicker`
+> draw in place, where the caller composes them. A picker in a dialog is a picker in
+> `AlertDialog`'s `content`: the caller holds the date or time being chosen in its own state,
+> passes it to the picker, keeps what the picker reports, and commits it in `onConfirm`. There is
+> no `DatePickerDialog` or `TimePickerDialog`, and no picker opens a window, so `AlertDialog` stays
+> the one modal overlay and its rules (it never closes itself, its affirmative and cancel) hold for
+> every picker dialog.
+
+> **Invariant — a picker's value is a `java.time` value, never a number of milliseconds.** `date`
+> is a `LocalDate` and `time` a `LocalTime`, with no time zone, so no caller converts to UTC
+> midnight and back. Material's picker hands back UTC-midnight milliseconds, and both apps carry
+> the conversion (and chores a comment explaining why its "Today" uses UTC).
+
+The call sites: Simple Stretch's `ScheduleEditScreen` opens a private `TimePickerDialog`, Material's
+`AlertDialog` holding Material's `TimePicker` dial, for a schedule's window start and end and each
+reminder time, titled "From", "Until" or "Reminder time", from a `LocalTime`, with
+`is24Hour = DateFormat.is24HourFormat(context)`, OK and Cancel. Its `SkipDaysScreen` opens
+Material's `DatePickerDialog` at today, with only today and later selectable, and a "Skip"
+affirmative disabled while nothing is selected. chores-web-android's `ChoreFormScreen` (Next Due)
+and `ActivityLogScreen` (`DateFilterField`, the start and end of a date filter) open a
+`DatePickerDialog` from a read-only field's calendar icon, from an ISO date or none, with OK and
+Cancel, and the chore form adds a "Today" action. Simple Water, Interval Trainer and the
+vocabulary app pick no dates or times.
+
+Why drums and not Material's calendar and clock: one input idiom, the duration picker's
+(decision 52 in #1), for every value chosen by scrolling; a drum is one adjustable node to a
+screen reader where a calendar month is 28 to 42 buttons and a clock face 12 to 24 targets drawn
+under 48dp apart; and the drums fit `AlertDialog`'s narrowest panel, 280dp less its padding, with
+every target at full size. A seven-column calendar of 48dp days is 336dp before the panel's
+`spacing.xxl` padding on each side, wider than a 360dp phone allows a dialog, which is why
+Material's `DatePickerDialog` is a window of its own with no padding. The day of the week, which a
+calendar shows by its columns, is in the written date over the drums.
+
+What those call sites use that these deliberately do not take:
+
+- **No selection** (chores' `initialSelectedDateMillis = null`): a drum always shows a value, so a
+  caller with no date passes the one to start from (today) and commits only on its affirmative, as
+  now.
+- **A "Today" action** (chores' Next Due): `AlertDialog` has one affirmative and one cancel. A
+  caller moves its pending date to today with its own `TextButton` in the dialog's content, or
+  leaves it out; a third dialog action would be a decision in #1.
+- **Selectable dates other than a first and last** (Material's `SelectableDates`): Stretch's rule,
+  today and later, is `minDate = today`. Rows past either end are drawn as the others; the drum
+  moves back to the end when it settles (COMP-246).
+- **Date ranges, typed entry and a clock dial** (Material's `DateRangePicker`, its input mode and
+  `TimeInput`): no call site uses them; chores' date-range filter is two single dates.
+- **Seconds, and minute steps**: no call site picks seconds or rounds minutes.
+
 ---
 
 ## Traceability
@@ -1612,7 +1739,7 @@ What those call sites use that these deliberately do not take:
 | COMP-091 | `DurationScrollPickerTest.kt::theGivenValueIsTheCentredFullSizeRow`; the fade is in the COMP-041 screenshots |
 | COMP-092 | `DurationScrollPickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::scrollingOneDrumAndThenTheOtherKeepsTheFirstDrumsUnit` |
 | COMP-093 | `DurationScrollPickerTest.kt::aDrumStopsAtTheEndOfItsRange`, `::aValueOutsideTheRangeShowsAtTheNearerEnd` |
-| COMP-094 | `DurationScrollPickerTest.kt::aValueTheCallerChangesMovesTheDrum`, `::setProgressThatTheCallerKeepsMovesTheDrum` |
+| COMP-094 | `DurationScrollPickerTest.kt::aValueTheCallerChangesMovesTheDrum`, `::setProgressThatTheCallerKeepsMovesTheDrum`, `::aScrollTheCallerIgnoresReturnsTheDrum` |
 | COMP-095 | `DurationScrollPickerTest.kt::eachDrumIsOneAdjustableNode`, `::setProgressReportsTheValueAskedForClampedToTheRange`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankMinutesDescriptionFails`, `::aBlankSecondsDescriptionFails` |
 | COMP-100 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenHeaderTest.kt::theTitleIsTitleFgAtThePaddingWithoutABackButton`, `::theHeaderIsSeventyTwoHighWithOrWithoutAButton`, `::theHeaderWithBothButtonsIsSeventyTwoHigh`, `::theActionSitsAtTheEndEdge` |
 | COMP-101 | `ScreenHeaderTest.kt::theBackButtonComesBeforeTheTitleAndReportsATap`, `::theBackArrowPointsToTheStart`, `::theBackArrowMirrorsRightToLeft`, `::aBlankBackDescriptionFails` |
@@ -1701,3 +1828,12 @@ What those call sites use that these deliberately do not take:
 | COMP-228 | `BadgeTest.kt::anItemSaysItsBadgesDescriptionAndNotItsNumber`, `::aBlankDotDescriptionFails`, `::aBlankCountDescriptionFails`, `::aCountBelowOneFails` |
 | COMP-229 | `BadgeTest.kt::aStatusIconButtonDrawsItsBadgeOutsideItsCircle`, `::aStatusIconButtonSaysItsDescriptionThenTheBadges`, `::aDisabledStatusIconButtonDimsItsBadge` |
 | COMP-230 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationContrastTest.kt::theLabelReachesFourAndAHalfOnChip`, `::theIconsReachThree`, `::theIndicatorReachesThreeOnChipOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree`, `::aBadgeReachesThreeOnItsRingAndOnBg`, `::aCountsTextReachesFourAndAHalf` |
+| COMP-240 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DatePickerTest.kt::theDrumsFollowTheLocalesOrderUnderTheWrittenDate`, `::theDrumsFollowTheBritishOrder`, `::theDrumsAreSizedAndDrawnAsThePickersDrums`, `::theWrittenDateIsBodyInFg`; the COMP-248 screenshots |
+| COMP-241 | `DatePickerTest.kt::scrollingTheDayDrumReportsTheDayInTheShownMonth`, `::theDayDrumHoldsTheDaysOfTheMonthOnShow`, `::aDayPastTheEndOfTheNewMonthBecomesItsLastDay`, `::aDateOutsideTheRangeBecomesItsNearerEnd` |
+| COMP-242 | `DatePickerTest.kt::aDateOutsideTheRangeShowsAtTheNearerEndAndReportsNothing`, `::aMaxDateBeforeTheMinDateFails` |
+| COMP-243 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TimePickerTest.kt::aTwentyFourHourPickerIsTwoDrumsAndAColon`, `::aTwelveHourPickerAddsThePeriodDrum`, `::theDefaultClockFollowsTheDevicesTwentyFourHourSetting`, `::theDefaultClockFollowsTheDevicesTwelveHourSetting`; the COMP-248 screenshots |
+| COMP-244 | `TimePickerTest.kt::scrollingTheMinuteDrumKeepsTheHour`, `::theTwelveHourDrumKeepsTheHoursHalfOfTheDay`, `::movingThePeriodMovesTheTimeTwelveHours`, `::twelveIsNoonInPmAndMidnightInAm`, `::aTimeWithSecondsIsShownAndReportedAsItsMinute` |
+| COMP-245 | `DatePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aDateTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankDayDescriptionFails`, `::aBlankMonthDescriptionFails`, `::aBlankYearDescriptionFails`; `TimePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aTwentyFourHourDrumReadsItsHour`, `::aTimeTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankHourDescriptionFails`, `::aBlankMinuteDescriptionFails`, `::aBlankPeriodDescriptionFails` |
+| COMP-246 | `DatePickerTest.kt::aMonthScrolledOutOfTheRangeReturnsToTheRange`, `TimePickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum`, `DurationScrollPickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum` |
+| COMP-247 | `DatePickerTest.kt::thePickerHasNoFillOfItsOwn`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersContrastTest.kt::fgReachesFourAndAHalfOnBgAndOnChip` |
+| COMP-248 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersScreenshotTest.kt` (ten images under `docs/screenshots/components/pickers/`) |

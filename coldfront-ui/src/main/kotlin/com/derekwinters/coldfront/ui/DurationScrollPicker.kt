@@ -15,8 +15,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -62,7 +65,7 @@ public fun DurationScrollPicker(
     requireLabel(minutesDescription, "a duration picker drum's description")
     requireLabel(secondsDescription, "a duration picker drum's description")
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        ScrollDrum(minutes, minutesRange, minutesDescription, enabled) { onDurationChange(it, seconds) }
+        NumberDrum(minutes, minutesRange, minutesDescription, enabled) { onDurationChange(it, seconds) }
         NumericText(
             text = ":",
             role = NumericRole.Inline,
@@ -70,8 +73,33 @@ public fun DurationScrollPicker(
             color = ColdfrontTheme.colors.fg.forState(enabled),
             textAlign = TextAlign.Center,
         )
-        ScrollDrum(seconds, secondsRange, secondsDescription, enabled) { onDurationChange(minutes, it) }
+        NumberDrum(seconds, secondsRange, secondsDescription, enabled) { onDurationChange(minutes, it) }
     }
+}
+
+/**
+ * A drum of [range]'s numbers, each row its value as two digits: the duration picker's two and the
+ * time picker's minutes and 24-hour hours. [value] outside [range] shows at the nearer end (COMP-093).
+ */
+@Composable
+internal fun NumberDrum(
+    value: Int,
+    range: IntRange,
+    description: String,
+    enabled: Boolean,
+    onValueChange: (Int) -> Unit,
+) {
+    ScrollDrum(
+        count = range.last - range.first + 1,
+        index = value.coerceIn(range) - range.first,
+        first = range.first,
+        label = { (range.first + it).toString().padStart(2, '0') },
+        spoken = { (range.first + it).toString() },
+        description = description,
+        enabled = enabled,
+        width = SIZE_PICKER_DRUM_WIDTH.dp,
+        onIndexChange = { onValueChange(range.first + it) },
+    )
 }
 
 /** How many rows a drum shows: the centre row and one either side (COMP-090). */
@@ -95,42 +123,54 @@ private fun LazyListState.centredIndex(): Int? {
 }
 
 /**
- * One drum of [range]'s values (COMP-090 to COMP-095). The row drawn as selected and the row
- * reported as selected are measured from the same [viewportCentre], and a report follows only a
- * scroll that ends, never the drum appearing.
+ * One drum of [count] rows, [index] the row on show (COMP-090 to COMP-095, COMP-245, COMP-246):
+ * every scroll picker's drums. Row `i` draws [label] of `i`; to accessibility services the drum is
+ * one adjustable node, named [description], saying [spoken] of the row on show, with range
+ * information running from [first] for row 0. The row drawn as selected and the row reported as
+ * selected are measured from the same [viewportCentre], a report follows only a scroll that ends or
+ * a set-progress action, never the drum appearing, and a drum left on a row the caller did not take
+ * moves back to [index].
  */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
-private fun ScrollDrum(
-    value: Int,
-    range: IntRange,
+internal fun ScrollDrum(
+    count: Int,
+    index: Int,
+    first: Int,
+    label: (Int) -> String,
+    spoken: (Int) -> String,
     description: String,
     enabled: Boolean,
-    onValueChange: (Int) -> Unit,
+    width: Dp,
+    onIndexChange: (Int) -> Unit,
 ) {
-    val shown = value.coerceIn(range)
-    val index = shown - range.first
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = index)
     val rowHeight = SIZE_PICKER_ROW.dp
     val rowHeightPx = with(LocalDensity.current) { rowHeight.toPx() }
-    // The latest value and callback, not the ones captured when the effect below launched: the
-    // callback closes over the other drum's current unit, and a stale one would write that back.
-    val currentShown by rememberUpdatedState(shown)
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
-    // Only a value other than the one on show is the user's choice: settling back where it was, or
+    // The latest row and callback, not the ones captured when the effect below launched: a callback
+    // closes over the other drums' current units, and a stale one would write those back.
+    val currentIndex by rememberUpdatedState(index)
+    val currentOnIndexChange by rememberUpdatedState(onIndexChange)
+    // Only a row other than the one on show is the user's choice: settling back where it was, or
     // where the caller just moved the drum, is not.
-    val report = { settled: Int -> if (settled != currentShown) currentOnValueChange(settled) }
-    val values = remember(range) { range.toList() }
+    val report = { settled: Int -> if (settled != currentIndex) currentOnIndexChange(settled) }
+    // Counts the scrolls that ended, so the effect below runs after each, even when the caller kept
+    // its value and the index did not change (COMP-246).
+    var settles by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(listState, range) {
+    LaunchedEffect(listState, count) {
         snapshotFlow { listState.isScrollInProgress }
             // The first emission is the drum appearing, not a scroll ending.
             .drop(1)
             .filter { inProgress -> !inProgress }
-            .collect { listState.centredIndex()?.let { report(range.first + it) } }
+            .collect {
+                listState.centredIndex()?.let { report(it) }
+                settles++
+            }
     }
-    // COMP-094: a value the caller changes moves the drum, and reports nothing.
-    LaunchedEffect(index) {
+    // COMP-094, COMP-246: the drum shows the caller's row, whether the caller moved it or did not
+    // take the row the user left it on; neither reports.
+    LaunchedEffect(index, settles) {
         val centred = listState.centredIndex()
         if (centred != null && centred != index) listState.scrollToItem(index)
     }
@@ -139,19 +179,19 @@ private fun ScrollDrum(
         state = listState,
         flingBehavior = rememberSnapFlingBehavior(listState),
         modifier = Modifier
-            .width(SIZE_PICKER_DRUM_WIDTH.dp)
+            .width(width)
             .height(rowHeight * VISIBLE_ROWS)
             .semantics {
                 contentDescription = description
-                stateDescription = shown.toString()
+                stateDescription = spoken(index)
                 progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = shown.toFloat(),
-                    range = range.first.toFloat()..range.last.toFloat(),
-                    steps = (range.last - range.first - 1).coerceAtLeast(0),
+                    current = (first + index).toFloat(),
+                    range = first.toFloat()..(first + count - 1).toFloat(),
+                    steps = (count - 2).coerceAtLeast(0),
                 )
                 if (enabled) {
                     setProgress { asked ->
-                        report(asked.roundToInt().coerceIn(range))
+                        report((asked.roundToInt() - first).coerceIn(0, count - 1))
                         true
                     }
                 } else {
@@ -162,7 +202,7 @@ private fun ScrollDrum(
         userScrollEnabled = enabled,
     ) {
         // `items(count)`, not the inline `itemsIndexed`, whose inlined key handling no drum uses.
-        items(values.size) { row ->
+        items(count) { row ->
             // COMP-091: full size and opacity at the centre, easing linearly to
             // opacity.picker-distant and DISTANT_SCALE one row away. Read in composition, so the
             // row recomposes as the drum scrolls.
@@ -177,7 +217,7 @@ private fun ScrollDrum(
                 contentAlignment = Alignment.Center,
             ) {
                 NumericText(
-                    text = values[row].toString().padStart(2, '0'),
+                    text = label(row),
                     role = NumericRole.Inline,
                     // The layer before the semantics, so the row's bounds are the scaled ones.
                     modifier = Modifier

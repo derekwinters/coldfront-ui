@@ -74,6 +74,8 @@ screenshots on every device.
 | `Card(Modifier.fillMaxWidth())` with a `Column` or `Row` padded 12dp: the daily score and `StatCard` (`TrendsScreens`), each reminder time (`ScheduleEditScreen`) | `Card(Modifier.fillMaxWidth()) { … }` (`Modifier.weight(1f)` for the stat cards), without the 12dp padding, which the card now applies (`spacing.md`); a `Row` inside keeps its own layout. The reminder card's `IconButton` becomes a `StatusIconButton` |
 | `WarningCard` (`HomeScreen`): a `Card` filled `errorContainer` | not a `Card`: the card takes no colour, and `errorContainer` is not a role (a gap, below) |
 | `LinearProgressIndicator(progress = { done / target }, Modifier.fillMaxWidth())` under each of the day's goals (`TrendsScreens`) | `ProgressBar(g.done.toFloat() / g.target)`, which fills the width itself and clamps the fraction: 4dp in `accent` on a `chip` track, filled from the start, without Material 1.3's gap and stop dot ([COMP-190](../spec/components.md#20-progress-bar-and-loading-spinner)); the count beside the name stays the app's text |
+| `TimePickerDialog` (`ScheduleEditScreen`'s own: Material's `AlertDialog` holding `TimePicker(rememberTimePickerState(initial.hour, initial.minute, is24Hour))`) for From, Until and each reminder time | `AlertDialog(title, confirmText = "OK", cancelText = "Cancel", onConfirm = { onConfirm(pending) }, onDismissRequest = onDismiss, content = { TimePicker(pending, { pending = it }, "Hour", "Minute", "AM or PM") })`, with `var pending by remember { mutableStateOf(initial) }`. The clock dial becomes hour and minute drums with an AM/PM drum ([COMP-243](../spec/components.md#23-date-and-time-pickers)); `is24Hour` follows `DateFormat.is24HourFormat` by default, so that argument goes, and `LocalTime.of(state.hour, state.minute)` becomes `pending` |
+| `DatePickerDialog` with `DatePicker` (`SkipDaysScreen`): today and later selectable, Skip disabled while nothing is selected | `AlertDialog(title = "Skip a day", confirmText = "Skip", cancelText = "Cancel", onConfirm = { viewModel.add(pending); picking = false }, …, content = { DatePicker(pending, { pending = it }, "Day", "Month", "Year", minDate = today) })`, `pending` starting at `today`. The calendar becomes day, month and year drums under the date in full ([COMP-240](../spec/components.md#23-date-and-time-pickers)); the UTC-midnight millisecond conversion and `SelectableDates` go, and Skip needs no `confirmEnabled`, since a drum always shows a date |
 | `Checkbox` as a `ListItem`'s `leadingContent` (`SessionScreen`'s `SessionRow`, with the progress as supporting text) | `StockListItem(entry.name, supportingText = progressLabel(entry), trailingContent = { Checkbox(checked, { onToggle() }, contentDescription = entry.name) })`. `StockListItem` has no leading slot, so the box moves to the end of the row; the `secondaryContainer` highlight has no role (a gap, below) |
 
 ## Gaps
@@ -83,8 +85,6 @@ What Stretch uses that the library has no component for. Each stays a Material w
 
 - **The highlighted session row**: `SessionRow`'s `secondaryContainer` fill has no role and
   `StockListItem` no fill parameter; the row stays unhighlighted or keeps a fill of its own.
-- **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
-  `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).
 - **The bar's slide** in and out (`AnimatedVisibility` with `NavMotion`): `NavigationBarLayout` shows and hides the bar at once.
 - **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
   `SkipDaysScreen` (`FabIconButton` is icon only).
@@ -114,7 +114,8 @@ What Stretch uses that the library has no component for. Each stays a Material w
    (list rows, dividers and the stepper), `StretchesScreen` (list rows, dividers and FAB),
    `SchedulesScreen` (list rows, dividers and toggles; its extended FAB stays), each onto
    `ListLayout`.
-5. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
-   is still a gap; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`
+5. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s and its time picker a
+   `TimePicker` in `AlertDialog` now; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen` (its date picker a
+   `DatePicker` in `AlertDialog`; its extended FAB stays), `HomeScreen`
    (its warning card stays), `TrendsScreens` (its cards are `Card`s and its goal bars `ProgressBar`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.

@@ -38,7 +38,9 @@ menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
 navigation (`NavigationBarLayout`, a `chip` bottom bar of three to five
 `NavigationBarItem`s around the app's navigation host, and `Badge`, a
 `destructive` count or dot with a required description, on bar items and on
-`StatusIconButton`), built on the shared control tokens
+`StatusIconButton`) and the date and time pickers (`DatePicker` and `TimePicker`,
+`java.time` values on the duration picker's scroll drums, placed in `AlertDialog`'s
+content rather than opening a dialog of their own), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
 the dashed outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and
