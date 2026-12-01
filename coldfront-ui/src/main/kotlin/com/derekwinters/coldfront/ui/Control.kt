@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +103,22 @@ internal fun ControlFrame(
             content()
         }
     }
+}
+
+/**
+ * Whether the content sits on a `chip` surface: true only inside [AlertDialog]'s panel, which
+ * provides it (COMP-136). Internal, so no screen can ask for the dialog's fill outside one.
+ */
+internal val LocalOnChipSurface = staticCompositionLocalOf { false }
+
+/**
+ * The fill an input rests on: `chip` on a screen, `bg` on a `chip` surface such as a dialog's panel,
+ * so the input is one step off what it sits on either way (COMP-136).
+ */
+@Composable
+internal fun inputRestingFill(): Color {
+    val colors = ColdfrontTheme.colors
+    return if (LocalOnChipSurface.current) colors.bg else colors.chip
 }
 
 /** A description a screen reader can say: [description] must not be blank, or [what] fails. */

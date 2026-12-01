@@ -50,6 +50,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > a tap reports the new value and changes nothing on screen until the caller passes it back. No
 > input holds its own copy of the value in `remember` state that can drift from the caller's.
 
+> **Invariant — an input learns what it sits on from the dialog, never from its caller.** An
+> input's resting fill is `chip` on a screen and `bg` inside `AlertDialog` (COMP-136), and the
+> dialog panel is what tells it so. No input takes a parameter for it, so a field put in a dialog
+> cannot be drawn without its box because the caller forgot an argument, and no screen can ask for
+> the dialog's fill outside one.
+
 > **Invariant — a dialog never closes itself.** `AlertDialog` is shown while the caller composes
 > it and gone when the caller stops. A tap on an action, the back gesture and a tap outside it each
 > report what the user did (COMP-133); none of them hides the dialog, so a caller that keeps it
@@ -263,8 +269,9 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | vocabulary | ![vocabulary structure, dark](../screenshots/components/structure/vocabulary-dark.png) | ![vocabulary structure, light](../screenshots/components/structure/vocabulary-light.png) |
 
 - **COMP-043** A feedback sheet per brand and mode — on `bg`, three dialog panels (a sentence with
-  Cancel and an affirmative, a destructive confirmation, and composable content with the affirmative
-  disabled), an undo bar, and a progress ring without and then with the outer ring and its ticks —
+  Cancel and an affirmative, a destructive confirmation, and composable content — a `NumberField`
+  with a suffix, `ChoiceChips` with one chip selected and a `CountStepper`, resting on `bg`
+  (COMP-136) — with the affirmative disabled), an undo bar, and a progress ring without and then with the outer ring and its ticks —
   rendered inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every
   pull request. The panels are drawn in the sheet, not in windows of their own, so one image holds
   all three; the platform's dimming behind a real dialog is not part of the component.
@@ -283,7 +290,7 @@ the inputs (§6 to §10) included, each of which states its own click and access
   enabled = true)` draws a pill-shaped track `size.toggle.width` by `size.toggle.height`, centred in
   its touch target, with a round knob `size.toggle.knob` across inset equally from the track's top,
   bottom and nearer end: when `checked`, an `accent` track with an `onAccent` knob at the end; when
-  not, a `chip` track with an `fg` knob at the start. It is drawn with Compose Foundation, never
+  not, a `chip` track (`bg` inside a dialog, COMP-136) with an `fg` knob at the start. It is drawn with Compose Foundation, never
   Material's `Switch`.
 - **COMP-051** A tap calls `onCheckedChange(!checked)` once. The toggle draws `checked` and nothing
   else: a tap the caller ignores leaves it as it was.
@@ -300,7 +307,7 @@ a saturated fill, so the on knob is `onAccent`, the role made to sit on `accent`
 - **COMP-060** `ValueStepper(label, onDecrement, onIncrement, decrementDescription,
   incrementDescription, modifier = Modifier, decrementEnabled = true, incrementEnabled = true)` is a
   row of a `−` button, `label` in `NumericRole.Stat` (`fg`) padded `spacing.sm` left and right, and
-  a `+` button, centred vertically. Each button is a `chip` circle `size.stepper-button` across with
+  a `+` button, centred vertically. Each button is a `chip` circle (`bg` inside a dialog, COMP-136) `size.stepper-button` across with
   its glyph (`−` U+2212, `+`) in `TextRole.BodyStrong` and `fg`, centred in its touch target. It is
   for a value that is not a plain count, such as a time of day in 30-minute steps: the caller owns
   the value, the step and the label.
@@ -334,7 +341,8 @@ parameters, required like an icon button's. The apps laid the count in a fixed 2
   `radius.chip` corners, its label centred and padded `spacing.xs` left and right and `spacing.sm`
   above and below; chips are `spacing.sm` apart across and down. The whole chip takes the tap.
 - **COMP-071** A chip for which `isSelected(index)` is true has an `accent` fill and its label in
-  `TextRole.BodyStrong` and `onAccent`; any other chip has a `chip` fill and its label in
+  `TextRole.BodyStrong` and `onAccent`; any other chip has a `chip` fill (`bg` inside a dialog,
+  COMP-136) and its label in
   `TextRole.Body` and `fg`.
 - **COMP-072** A tap on a chip calls `onToggle(index)` once; the chips draw `isSelected` and nothing
   else. A disabled group ignores taps and draws every chip at `opacity.disabled`.
@@ -357,7 +365,7 @@ The source apps drew a selected chip's label in `bg`; on `accent` that is `onAcc
 
 - **COMP-080** `NumberField(value, onValueChange, contentDescription, modifier = Modifier,
   suffix = null, enabled = true, imeAction = ImeAction.Done, onImeAction = {})` draws a `chip` fill
-  with `radius.field` corners, padded `spacing.md` left and right and `spacing.sm` above and below,
+  (`bg` inside a dialog, COMP-136) with `radius.field` corners, padded `spacing.md` left and right and `spacing.sm` above and below,
   at least `size.touch-target` high; inside it `value` in `NumericRole.Stat` and `fg` in an area
   exactly `size.number-field.value-width` wide, with an `accent` cursor, then `suffix`, if any, in
   `TextRole.Meta` (`dim`) `spacing.sm` after it. A disabled field draws its fill and ink at
@@ -530,10 +538,19 @@ one of these three.
 - **COMP-134** The dialog is a dialog window to accessibility services, its title is a heading, and
   each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
   `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
+- **COMP-136** Inside the panel's body, an input rests on `bg` instead of `chip`: a
+  `NumberField`'s fill (COMP-080), an unselected chip (COMP-071), a stepper button (COMP-060) and
+  an unchecked toggle's track (COMP-050). Everything else about them is unchanged: a selected chip
+  and a checked toggle stay `accent`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
+  draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
+  keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected.
 - **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
   (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill:
   `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
   and `bg` on `destructive` (COMP-006, COLOR-043).
+- **COMP-137** In every preset an input inside the panel keeps its ink's contrast on its `bg`
+  fill: a field's value and an unselected chip's label (`fg` on `bg`) and a field's suffix (`dim`
+  on `bg`) reach 4.5:1.
 
 The apps drew both actions as Material's `TextButton`: a destructive affirmative as `destructive`
 text and any other as `accent` text, both bare on the panel. On the `chip` panel `destructive` text
@@ -549,10 +566,22 @@ through this library, and an app that has Material 3 of its own imports one `Ale
 other by name, so a migrated screen changes only its import. Requiring exactly one of `text` and
 `content` is new: the apps drew an empty body for neither and preferred `content` for both.
 
-The panel is `chip`, as the apps drew it, which is also the fill of a `NumberField` or a chip put in
-`content`: such a field shows its value and suffix on the panel with no box of its own (COMP-043's
-third panel). The apps' dialogs looked the same; a surface role a step above `chip`, or an outlined
-field, is a separate decision.
+The panel is `chip`, as the apps drew it, which is also the resting fill of every input: put in
+`content` as the apps did (Simple Water's weight, goal, sizes and custom-amount dialogs hold
+`NumberField`s and `ChoiceChips`, Interval Trainer's round generator a `CountStepper`), a field
+showed its value and suffix on the panel with no box of its own, and an unselected chip or a
+stepper button vanished the same way. Inside the panel an input therefore rests on `bg`
+(COMP-136): the step between `chip` and `bg` is what marks an input on every screen, and contrast
+is symmetric, so a `bg` field on the `chip` panel stands out exactly as much as a `chip` field on
+a `bg` screen, in every preset and mode, with no new role and no new token.
+
+Two other answers were weighed. A surface role a step above `chip` for the panel is a fifteenth
+role (COLOR-001) with a value to choose in every brand's dark and light set, and in a light mode
+"above `chip`" has nowhere to go: chores' light `chip` is already lighter than its `bg`. An
+outlined field in `line` reaches 1.1:1 to 1.5:1 on `chip` across the presets, about what `bg`
+does (1.1:1 to 1.3:1) and nowhere near 3:1 either, needs a stroke token, and would outline only the field, leaving chips, steppers and toggles to vanish
+in the same dialog. Simple Stretch's dialogs use Material's outlined text field; the library's
+field has no outline anywhere else, so it gets none here.
 
 ## 15. Undo bar
 
@@ -668,6 +697,8 @@ another size passes its own `Modifier.size`, and the strokes keep their widths.
 | COMP-133 | `AlertDialogTest.kt::theAffirmativeCallsOnConfirmOnce`, `::cancelCallsOnCancelOnce`, `::cancelWithoutOnCancelCallsOnDismissRequest`, `::backCallsOnDismissRequest`, `::aTapOutsideCallsOnDismissRequest`, `::nothingClosesTheDialogButTheCaller` |
 | COMP-134 | `AlertDialogTest.kt::theDialogIsShownInAWindowOfItsOwn`, `::theTitleIsAHeadingAndEachActionAButton`, `::aBlankTitleFails`, `::aBlankConfirmTextFails`, `::aBlankCancelTextFails` |
 | COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalf` |
+| COMP-136 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::aNumberFieldInThePanelRestsOnBg`, `::anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent`, `::aStepperButtonInThePanelRestsOnBg`, `::anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent`, `::aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip`; `::cancelIsDimBodyStrongOnThePanel` (cancel stays `chip`); outside a dialog, `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `ChoiceChipsTest.kt::anUnselectedChipIsChipWithAnFgBodyLabel`, `SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `ToggleTest.kt::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart`; the COMP-043 screenshots |
+| COMP-137 | `FeedbackContrastTest.kt::anInputInTheDialogKeepsItsInkContrastOnBg` |
 | COMP-140 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/UndoBarTest.kt::theBarIsAChipFillWithItsCornersAndPadding`, `::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd`, `::theBarIsAtLeastTheTouchTargetHigh`, `::theBarFillsTheListLayoutsBottomSlot`; `FeedbackContrastTest.kt::undoBarTextReachesFourAndAHalf` |
 | COMP-141 | `UndoBarTest.kt::aTapOnTheActionCallsOnActionOnce`, `::theBarStaysUntilTheCallerRemovesIt` |
 | COMP-142 | `UndoBarTest.kt::theMessageIsAPoliteLiveRegionAndTheActionAButton`, `::aBlankMessageFails`, `::aBlankActionLabelFails` |

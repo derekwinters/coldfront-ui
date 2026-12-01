@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 /**
  * An on/off switch (COMP-050 to COMP-052, docs/spec/components.md): a pill track
  * (`size.toggle.width` by `size.toggle.height`) with a round knob (`size.toggle.knob`), an `accent`
- * track and `onAccent` knob at the end when [checked], a `chip` track and `fg` knob at the start when
- * not. A tap reports `!checked` to [onCheckedChange]; the toggle draws [checked] and nothing else.
+ * track and `onAccent` knob at the end when [checked], a `chip` track (`bg` in a dialog, COMP-136)
+ * and `fg` knob at the start when not. A tap reports `!checked` to [onCheckedChange]; the toggle draws [checked] and nothing else.
  * [contentDescription] is what a screen reader says, with the on or off state; it must not be blank.
  */
 @Composable
@@ -40,7 +40,7 @@ public fun Toggle(
         modifier = modifier,
         enabled = enabled,
         shape = RoundedCornerShape(percent = 50),
-        fill = if (checked) colors.accent else colors.chip,
+        fill = if (checked) colors.accent else inputRestingFill(),
         dashedOutline = null,
         ink = knob,
         drawn = Modifier.size(width = SIZE_TOGGLE_WIDTH.dp, height = SIZE_TOGGLE_HEIGHT.dp),

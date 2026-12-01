@@ -69,7 +69,7 @@ Change the import from `com.derekwinters.intervaltrainer.designsystem` to
 | `FullBleedLayout` | `RunningScreen` | nothing |
 | `FormLayout` | `FirstRunScreen` | nothing |
 | `StockListItem` | `SummaryScreen`, `SettingsScreen` | nothing |
-| `AlertDialog` | `RunningScreen` (stop), `PresetEditorScreen`, `RoundGeneratorDialog`, `CrashReportDialog` | nothing; the affirmative is a filled button, `DestructiveButton` when `isConfirmDestructive` (decision 59) |
+| `AlertDialog` | `RunningScreen` (stop), `PresetEditorScreen`, `RoundGeneratorDialog`, `CrashReportDialog` | nothing; the affirmative is a filled button, `DestructiveButton` when `isConfirmDestructive` (decision 59), and the round generator's stepper buttons and toggle rest on `bg` inside it, so they no longer vanish into the panel (COMP-136) |
 
 `ComponentGallery.kt` has no counterpart: the [component gallery](../components.md) shows every
 component in every brand.

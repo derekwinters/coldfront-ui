@@ -91,12 +91,12 @@ contrast failures; the [decisions](../decisions.md) say why. On Simple Water's s
 - Text rows grow slightly: the text roles now have line heights (decision 35).
 - The secondary button's dashed outline is drawn inside the button (decision 43), and disabled
   controls are at 0.38 opacity (decision 42).
+- In the settings and custom-amount dialogs, the `NumberField`s and the unselected chips rest on
+  `bg`, so they show a box on the dialog's `chip` panel where the app drew none
+  ([Alert dialog](../spec/components.md#14-alert-dialog), COMP-136).
 
 ## Gaps
 
-- **A field in a dialog draws no box**: the dialog and `NumberField` both fill with `chip`
-  ([#31](https://github.com/derekwinters/coldfront-ui/issues/31)). The app's dialogs look the same
-  today, so this is not a regression.
 - **`HistoryScreen`'s bar chart** is drawn by the app itself and stays the app's.
 - **`widget/CupBitmap.kt`** draws the cup on an Android `Canvas`; it only reads colours from the
   library.

@@ -103,7 +103,7 @@ private const val MINUS = "−"
 private const val PLUS = "+"
 
 /**
- * One stepper button (COMP-060, COMP-062): [glyph] in `BodyStrong` and `fg` on a `chip` circle
+ * One stepper button (COMP-060, COMP-062): [glyph] in `BodyStrong` and `fg` on a `chip` circle (`bg` in a dialog, COMP-136)
  * `size.stepper-button` across, in a 48dp target, labelled [description] rather than its glyph.
  */
 @Composable
@@ -114,7 +114,7 @@ private fun StepperButton(glyph: String, description: String, enabled: Boolean, 
         modifier = Modifier.semantics { contentDescription = description },
         enabled = enabled,
         shape = CircleShape,
-        fill = colors.chip,
+        fill = inputRestingFill(),
         dashedOutline = null,
         ink = colors.fg,
         drawn = Modifier.size(SIZE_STEPPER_BUTTON.dp),
