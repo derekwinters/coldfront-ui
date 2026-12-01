@@ -1,10 +1,13 @@
 # Components (`COMP`)
 
 The controls every app builds its screens from, merged from Simple Water's and Interval Trainer's
-`Buttons.kt`, `IconButtons.kt` and `PrimaryButtonColors.kt` (their `DS-001` to `DS-007` and
-`DS-091`). The two apps' files are the same apart from the primary button's colours, which the
-shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). Today the page covers the
-buttons; the other components of the roadmap (#14) add their sections here.
+`:designsystem` modules: the buttons (`Buttons.kt`, `IconButtons.kt` and `PrimaryButtonColors.kt`,
+their `DS-001` to `DS-007` and `DS-091`) and the inputs (`Toggle.kt`, `CountStepper.kt`,
+`ValueStepper.kt`, `ChoiceChips.kt` and `NumberField.kt` from Simple Water, `DurationScrollPicker.kt`
+from Interval Trainer: their `DS-008`, `DS-009`, `DS-014`, `DS-018`, `DS-019` and `DS-024`). The
+two apps' files are the same apart from the colour each names for "on" or "primary", which the
+shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
+roadmap (#14) add their sections here.
 
 Every component reads its colours from `ColdfrontTheme.colors`, its padding from
 `ColdfrontTheme.spacing`, its text from `ColdfrontTheme.typography` and its sizes from the control
@@ -28,7 +31,19 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 
 > **Invariant — every icon-only control is labelled.** An icon button's `contentDescription` is a
 > required `String`, with no default, no nullable type and no overload without it, and a blank one
-> fails rather than reaching a screen reader as silence.
+> fails rather than reaching a screen reader as silence. The same holds for every input whose
+> drawing says nothing a screen reader can read: the toggle, each stepper button (a `−` glyph is
+> not a label), the number field and each drum of the duration picker.
+
+> **Invariant — a value control reports what the user did, never what it found.** A toggle,
+> stepper, chip, field or picker calls its change callback only in response to the user's input
+> (a tap, typed text, a scroll that settles, an accessibility action), never on first composition
+> and never because its own layout read back a value different from the one it was given. A
+> picker shown and dismissed untouched hands back the value it was given, by construction.
+
+> **Invariant — a value control is controlled.** It draws the value it was given and nothing else:
+> a tap reports the new value and changes nothing on screen until the caller passes it back. No
+> input holds its own copy of the value in `remember` state that can drift from the caller's.
 
 > **Invariant — the touch target is laid out, not only drawn.** Every control measures at least
 > `size.touch-target` (48dp) in both directions and the whole of that area takes the click, so a
@@ -53,14 +68,26 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `border.dashed.dash` | 4 | … dash length |
 | `border.dashed.gap` | 2 | … gap length |
 | `opacity.disabled` | 0.38 | A disabled control's fill and ink (COMP-023) |
+| `size.stepper-button` | 26 | The steppers' drawn `−` and `+` circles (COMP-060) |
+| `size.toggle.width` | 44 | `Toggle`'s drawn track: width (COMP-050) |
+| `size.toggle.height` | 24 | … height |
+| `size.toggle.knob` | 18 | … the knob's diameter |
+| `size.number-field.min-width` | 96 | `NumberField`'s value area: five digits in `NumericRole.Stat` (COMP-080) |
+| `size.picker.row` | 40 | One row of a duration-picker drum (COMP-090) |
+| `size.picker.drum-width` | 48 | One drum's width (COMP-090) |
+| `radius.chip` | 8 | A choice chip's corners (COMP-070) |
+| `radius.field` | 8 | `NumberField`'s corners (COMP-080) |
+| `opacity.picker-distant` | 0.3 | A picker row one row or more from the centre (COMP-091) |
 
-  The status size is below the touch target and the others are at least as large: the point of
-  COMP-022 is that a smaller drawn control still gets the full target.
+  The status size, the stepper button and the toggle track are below the touch
+  target, the toggle's knob is inside its track, and the other sizes are at least as large: the
+  point of COMP-022 is that a smaller drawn control still gets the full target.
 
 - **COMP-002** `dist/web/tokens.css` declares a custom property per control token beside the
   spacing scale (TOK-040), a dimension in px and the opacity as a number (`--size-touch-target:
   48px`, `--opacity-disabled: 0.38`), and `dist/web/tokens.js` exports `size`, `radius`, `border`
-  and `opacity` (TOK-041).
+  and `opacity` (TOK-041). The input tokens ship to the web too, though the web has no components
+  (decision 3 in #1): one source, and a web form can match the apps' sizes if it wants to.
 - **COMP-003** `GeneratedTokens.kt` holds an `internal const val` per control token (TOK-050):
   `SIZE_TOUCH_TARGET: Int = 48` … `OPACITY_DISABLED: Float = 0.38f`.
 
@@ -74,6 +101,15 @@ text buttons are Material 3's `Button`, so they draw at least 58 by 40dp, and th
 dashed outline is new: both apps draw it 4dp wide with a 4dp dash and a 2dp gap on the outside of
 the 48dp touch box, which puts it 4dp away from the 40dp button above and below. Here it is drawn
 inside the button's own edge, so 2dp wide shows the same weight.
+
+The input sizes are the source apps' own literals: the 26dp stepper button (their `DS-008`), the
+44 by 24dp toggle track with an 18dp knob, the 96dp number field, and the picker's 40dp rows and
+48dp drums (Interval Trainer's `DS-009`). The apps rounded chips and the number field with
+`spacing.sm`, 8dp; that is now `radius.chip` and `radius.field`, since a radius is not padding.
+A chip is drawn as tall as its touch target, 48dp, rather than 40dp inside it like a button, so
+the gap between drawn chips is `spacing.sm` down as well as across whatever the labels wrap to. The picker's
+0.3 is Interval Trainer's fade; its 0.7 scale and three visible rows are behaviour, stated in
+COMP-090 and COMP-091, not tokens.
 
 ## 2. Buttons
 
@@ -120,23 +156,27 @@ no elevation of its own.
 
 ## 4. Behaviour every control shares
 
+COMP-020 and COMP-021 are the buttons'; COMP-022 to COMP-024 hold for every control on this page,
+the inputs (§6 to §10) included, each of which states its own click and accessibility behaviour.
+
 - **COMP-020** A click calls `onClick` once. A disabled control ignores clicks.
-- **COMP-021** Each control is one node to accessibility services: role `Button`, its text or
+- **COMP-021** Each button is one node to accessibility services: role `Button`, its text or
   content description, and its enabled state (a disabled control reports itself disabled).
 - **COMP-022** Each control measures at least `size.touch-target` wide and high, whatever it
-  draws, and a click anywhere in that area reaches `onClick`: a `StatusIconButton` drawn 38dp
-  across is 48dp to touch, and a click in its corner, outside the circle, counts.
+  draws (a choice chip's width is its share of the row, COMP-070), and a click anywhere in that area reaches it: a `StatusIconButton` drawn 38dp
+  across is 48dp to touch, and a click in its corner, outside the circle, counts; so does one
+  beside a 24dp-high toggle track or a 26dp stepper button.
 - **COMP-023** A disabled control draws its fill, outline and ink at `opacity.disabled` over what
   is behind it. Its shape and size do not change. (Simple Water and Interval Trainer dim a disabled
   icon button's icon to `dim` instead, and their text buttons by opacity; one rule now covers all
-  six.)
+  six, and the inputs follow it.)
 - **COMP-024** Every colour is read from `ColdfrontTheme.colors` and every padding from
   `ColdfrontTheme.spacing` when the control draws: an app's own `ColdfrontColors` and `Spacing`
   reach every control.
 
-## 5. The components sheet
+## 5. The components sheets
 
-- **COMP-040** A components sheet per brand and mode — on `bg`, the three text buttons enabled and
+- **COMP-040** A buttons sheet per brand and mode — on `bg`, the three text buttons enabled and
   then disabled, and the three icon buttons enabled and then disabled — rendered inside
   `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
 
@@ -147,6 +187,146 @@ no elevation of its own.
 | stretch | ![stretch buttons, dark](../screenshots/components/buttons/stretch-dark.png) | ![stretch buttons, light](../screenshots/components/buttons/stretch-light.png) |
 | chores | ![chores buttons, dark](../screenshots/components/buttons/chores-dark.png) | ![chores buttons, light](../screenshots/components/buttons/chores-light.png) |
 | vocabulary | ![vocabulary buttons, dark](../screenshots/components/buttons/vocabulary-dark.png) | ![vocabulary buttons, light](../screenshots/components/buttons/vocabulary-light.png) |
+
+- **COMP-041** An inputs sheet per brand and mode — on `bg`, toggles on and off, steppers, single-
+  and multi-select chips, number fields and the duration picker, each enabled and disabled — rendered
+  inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
+  request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval inputs, dark](../screenshots/components/inputs/interval-dark.png) | ![interval inputs, light](../screenshots/components/inputs/interval-light.png) |
+| water | ![water inputs, dark](../screenshots/components/inputs/water-dark.png) | ![water inputs, light](../screenshots/components/inputs/water-light.png) |
+| stretch | ![stretch inputs, dark](../screenshots/components/inputs/stretch-dark.png) | ![stretch inputs, light](../screenshots/components/inputs/stretch-light.png) |
+| chores | ![chores inputs, dark](../screenshots/components/inputs/chores-dark.png) | ![chores inputs, light](../screenshots/components/inputs/chores-light.png) |
+| vocabulary | ![vocabulary inputs, dark](../screenshots/components/inputs/vocabulary-dark.png) | ![vocabulary inputs, light](../screenshots/components/inputs/vocabulary-light.png) |
+
+## 6. Toggle
+
+- **COMP-050** `Toggle(checked, onCheckedChange, contentDescription, modifier = Modifier,
+  enabled = true)` draws a pill-shaped track `size.toggle.width` by `size.toggle.height`, centred in
+  its touch target, with a round knob `size.toggle.knob` across inset equally from the track's top,
+  bottom and nearer end: when `checked`, an `accent` track with an `onAccent` knob at the end; when
+  not, a `chip` track with an `fg` knob at the start. It is drawn with Compose Foundation, never
+  Material's `Switch`.
+- **COMP-051** A tap calls `onCheckedChange(!checked)` once. The toggle draws `checked` and nothing
+  else: a tap the caller ignores leaves it as it was.
+- **COMP-052** The toggle is one node to accessibility services: role `Switch`, toggleable state
+  on or off (which a screen reader announces as its state), its `contentDescription`, and its
+  enabled state. A blank `contentDescription` fails with an `IllegalArgumentException`.
+
+The source apps drew the knob `fg` in both states. On a light mode's `accent` that is near-black on
+a saturated fill, so the on knob is `onAccent`, the role made to sit on `accent` (decision 27 in
+#1); off, the knob stays `fg` on `chip`.
+
+## 7. Steppers
+
+- **COMP-060** `ValueStepper(label, onDecrement, onIncrement, decrementDescription,
+  incrementDescription, modifier = Modifier, decrementEnabled = true, incrementEnabled = true)` is a
+  row of a `−` button, `label` in `NumericRole.Stat` (`fg`) padded `spacing.sm` left and right, and
+  a `+` button, centred vertically. Each button is a `chip` circle `size.stepper-button` across with
+  its glyph (`−` U+2212, `+`) in `TextRole.BodyStrong` and `fg`, centred in its touch target. It is
+  for a value that is not a plain count, such as a time of day in 30-minute steps: the caller owns
+  the value, the step and the label.
+- **COMP-061** A tap on `−` calls `onDecrement` once and a tap on `+` calls `onIncrement` once. A
+  disabled button ignores taps and draws at `opacity.disabled` (COMP-023).
+- **COMP-062** Each stepper button is one `Button` node labelled by its description, not its glyph,
+  with its enabled state. A blank description fails with an `IllegalArgumentException`. The label is
+  a polite live region, so a screen reader announces the new value after a tap.
+- **COMP-063** `CountStepper(count, onCountChange, decrementDescription, incrementDescription,
+  modifier = Modifier, range = 1..99, step = 1, enabled = true)` is a `ValueStepper` whose label is
+  `count`. `−` reports `count - step` and `+` reports `count + step`, each clamped to `range`: from 9
+  in `1..10` with a step of 3, `+` reports 10.
+- **COMP-064** `−` is disabled once `count` is at or below `range.first` and `+` once it is at or
+  above `range.last`. A `count` outside `range` shows as it is, and the button towards the range
+  reports the nearer end: 150 in `1..99` reports 99 for `−`. `enabled = false` disables both
+  buttons. An empty `range` or a `step` below 1 fails with an `IllegalArgumentException`.
+
+`CountStepper` keeps the apps' 1 to 99 default, their rounds count. The apps wrote "Decrease
+rounds" and "Increase rounds" into it; a library cannot know the noun, so the descriptions are
+parameters, required like an icon button's. The apps laid the count in a fixed 24dp box; here it is
+`ValueStepper`'s padded label, so a three-digit count is not clipped.
+
+## 8. Choice chips
+
+- **COMP-070** `ChoiceChips(options, isSelected, onToggle, modifier = Modifier, multiSelect = false,
+  columns = options.size, descriptions = null, enabled = true)` lays the options out `columns` to a
+  row, every chip the same width (a short last row keeps the full rows' width and leaves the rest
+  empty). Each chip is drawn at least `size.touch-target` high, filling its touch target, with
+  `radius.chip` corners, its label centred and padded `spacing.xs` left and right and `spacing.sm`
+  above and below; chips are `spacing.sm` apart across and down. The whole chip takes the tap.
+- **COMP-071** A chip for which `isSelected(index)` is true has an `accent` fill and its label in
+  `TextRole.BodyStrong` and `onAccent`; any other chip has a `chip` fill and its label in
+  `TextRole.Body` and `fg`.
+- **COMP-072** A tap on a chip calls `onToggle(index)` once; the chips draw `isSelected` and nothing
+  else. A disabled group ignores taps and draws every chip at `opacity.disabled`.
+- **COMP-073** With `multiSelect` false the row is a selectable group and each chip a `RadioButton`
+  node with its selected state; with `multiSelect` true each chip is a `Checkbox` node with its
+  toggleable state. Each chip is one node with its enabled state.
+- **COMP-074** `descriptions`, when given, replace each chip's label for accessibility ("Monday" for
+  "M"). An empty `options`, `columns` below 1, or `descriptions` of another length than `options`
+  fails with an `IllegalArgumentException`.
+
+A chip's width is its share of the row, so whether it is 48dp wide is the caller's choice of
+`columns`: seven day chips in one row need 7 × 48 + 6 × 8 = 384dp, wider than a 360dp phone's
+content, so a week on a phone is two rows (four and three) for a full target, or one row a little
+narrower. The height is always the full target.
+
+The source apps drew a selected chip's label in `bg`; on `accent` that is `onAccent`'s job now
+(decision 27 in #1).
+
+## 9. Number field
+
+- **COMP-080** `NumberField(value, onValueChange, contentDescription, modifier = Modifier,
+  suffix = null, enabled = true, imeAction = ImeAction.Done, onImeAction = {})` draws a `chip` fill
+  with `radius.field` corners, padded `spacing.md` left and right and `spacing.sm` above and below,
+  at least `size.touch-target` high; inside it `value` in `NumericRole.Stat` and `fg` in an area at
+  least `size.number-field.min-width` wide, with an `accent` cursor, then `suffix`, if any, in
+  `TextRole.Meta` (`dim`) `spacing.sm` after it. A disabled field draws its fill and ink at
+  `opacity.disabled` and cannot be focused or edited.
+- **COMP-081** Only digits are kept, at most five: typed or pasted text is filtered to its digits
+  and cut to the first five, and `onValueChange` is called with the result only when it differs from
+  `value`. Whether the number is valid (in range, non-empty) is the caller's decision.
+- **COMP-082** The field asks for the number keyboard and `imeAction` (Done unless the caller says
+  otherwise). The keyboard's action key calls `onImeAction`, then does what the platform does for
+  that action: Done closes the keyboard, Next moves focus to the next field.
+- **COMP-083** The field is one editable text node labelled by its `contentDescription`; a blank one
+  fails with an `IllegalArgumentException`. The whole drawn field, the suffix and the padding
+  included, is the text field: a tap anywhere on it focuses it.
+
+The IME action is new: the apps' field had none, so a form of several fields could not move from
+one to the next from the keyboard. The minimum height is new too: the apps drew 44dp.
+
+## 10. Duration scroll picker
+
+- **COMP-090** `DurationScrollPicker(minutes, seconds, onDurationChange, minutesDescription,
+  secondsDescription, modifier = Modifier, minutesRange = 0..59, secondsRange = 0..59,
+  enabled = true)` is two drums, minutes and seconds, joined by a fixed `:` `spacing.lg` wide. Each
+  drum is `size.picker.drum-width` wide and shows three rows `size.picker.row` high (the centre row
+  and one either side), so the picker is 120dp tall. Each row is its value as two digits; the digits
+  and the `:` are `NumericRole.Inline` in `fg`.
+- **COMP-091** The value given is a drum's centre row, level with the `:`, at full size and opacity;
+  a row one row or more from the centre is drawn at `opacity.picker-distant` and 0.7 of its size,
+  easing linearly in between as the drum scrolls. The row is that size because of its role, never a
+  larger role scaled down.
+- **COMP-092** A drum reports only once the user has scrolled it and it has settled: it snaps a row
+  to the centre and calls `onDurationChange` with that row's value and the other unit's current
+  value (never one captured when the picker appeared), and only if the row differs from the value
+  given. Showing the picker reports nothing.
+- **COMP-093** A drum stops at the ends of its range; it does not wrap from 59 to 00. A value given
+  outside its range is shown at the nearer end and nothing is reported until the user scrolls.
+- **COMP-094** When the caller passes a different value, the drum moves to it without reporting.
+- **COMP-095** Each drum is one adjustable node: its description (`minutesDescription`,
+  `secondsDescription`), its value as its state description, its range as range information, and a
+  set-progress action that reports the value asked for, rounded and clamped to the range, as the
+  user's choice. The rows themselves are hidden from accessibility services. A disabled picker does
+  not scroll, has no set-progress action, reports itself disabled and draws at `opacity.disabled`. A
+  blank description fails with an `IllegalArgumentException`.
+
+The drums do not wrap because Interval Trainer's do not, and a duration's ends are real ends: 0 is
+the shortest, and wrapping 59 seconds to 00 without carrying a minute would surprise. The
+accessibility node, the response to a value the caller changes and `enabled` are new: Interval
+Trainer's drums were plain scrolling lists, read row by row, that ignored a new value once shown.
 
 ---
 
@@ -166,7 +346,31 @@ no elevation of its own.
 | COMP-013 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::contentDescriptionLabelsTheClickableNode`, `::aBlankContentDescriptionFailsForStatus`, `::aBlankContentDescriptionFailsForTransport`, `::aBlankContentDescriptionFailsForFab` |
 | COMP-020 | `ButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledButtonIgnoresClicks`; `IconButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledIconButtonIgnoresClicks` |
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
-| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts` |
-| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity` |
+| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide` |
+| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
+| COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |
+| COMP-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ToggleTest.kt::aCheckedToggleIsAnAccentTrackWithAnOnAccentKnobAtTheEnd`, `::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart` |
+| COMP-051 | `ToggleTest.kt::aTapReportsTheOppositeOfCheckedOnce`, `::aTapTheCallerIgnoresChangesNothing`, `::aCallerThatKeepsTheValueFlipsItAndShowingItReportsNothing` |
+| COMP-052 | `ToggleTest.kt::theToggleIsOneSwitchNodeWithItsStateLabelAndEnabledState`, `::aBlankContentDescriptionFails` |
+| COMP-060 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `::theLabelIsNumericStatPaddedBetweenTheButtons` |
+| COMP-061 | `SteppersTest.kt::eachButtonReportsItsOwnTapOnce`, `::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity` |
+| COMP-062 | `SteppersTest.kt::eachButtonIsOneButtonNodeLabelledByItsDescription`, `::theLabelIsAPoliteLiveRegion`, `::aBlankDecrementDescriptionFails`, `::aBlankIncrementDescriptionFails` |
+| COMP-063 | `SteppersTest.kt::countStepperShowsTheCountAndStepsByOne`, `::countStepperStepsByStepClampedToTheRange` |
+| COMP-064 | `SteppersTest.kt::countStepperDisablesEachButtonAtItsEndAndShowingItReportsNothing`, `::aCountAboveTheRangeStepsDownToItsEnd`, `::aCountBelowTheRangeStepsUpToItsEnd`, `::aDisabledCountStepperDisablesBothButtons`, `::anEmptyRangeFails`, `::aStepBelowOneFails` |
+| COMP-070 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ChoiceChipsTest.kt::chipsAreLaidOutInEqualColumnsSpacedBySmall`, `::aSelectedChipIsAccentWithAnOnAccentBodyStrongLabel`, `::everyChipHasTheMinimumTouchTarget` |
+| COMP-071 | `ChoiceChipsTest.kt::aSelectedChipIsAccentWithAnOnAccentBodyStrongLabel`, `::anUnselectedChipIsChipWithAnFgBodyLabel` |
+| COMP-072 | `ChoiceChipsTest.kt::aTapReportsTheIndexOnceAndChangesNothingItself`, `::aCallerThatKeepsTheSelectionMovesItAndShowingItReportsNothing`, `::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
+| COMP-073 | `ChoiceChipsTest.kt::singleChoiceChipsAreRadioButtonsInASelectableGroup`, `::multiChoiceChipsAreCheckboxes`, `::aMultiChoiceTapReportsTheIndex` |
+| COMP-074 | `ChoiceChipsTest.kt::descriptionsReplaceTheLabels`, `::noOptionsFails`, `::noColumnsFails`, `::descriptionsOfAnotherLengthFail` |
+| COMP-080 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `::theValueIsNumericStatAndTheSuffixIsMeta`, `::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; the `accent` cursor is drawn only while the field is focused and blinking, so it is checked by eye, not by a test |
+| COMP-081 | `NumberFieldTest.kt::onlyDigitsAreKept`, `::atMostFiveDigitsAreKept`, `::aChangeThatFiltersToTheSameValueReportsNothingAndNeitherDoesShowingIt` |
+| COMP-082 | `NumberFieldTest.kt::theFieldAsksForTheNumberKeyboardAndDone`, `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField` |
+| COMP-083 | `NumberFieldTest.kt::theFieldIsOneEditableNodeLabelledByItsDescription`, `::aBlankContentDescriptionFails`, `::aTapAnywhereOnTheFieldFocusesIt` |
+| COMP-090 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DurationScrollPickerTest.kt::thePickerIsSizedAsOneField`, `::theDigitsAndTheColonAreNumericInline` |
+| COMP-091 | `DurationScrollPickerTest.kt::theGivenValueIsTheCentredFullSizeRow`; the fade is in the COMP-041 screenshots |
+| COMP-092 | `DurationScrollPickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::scrollingOneDrumAndThenTheOtherKeepsTheFirstDrumsUnit` |
+| COMP-093 | `DurationScrollPickerTest.kt::aDrumStopsAtTheEndOfItsRange`, `::aValueOutsideTheRangeShowsAtTheNearerEnd` |
+| COMP-094 | `DurationScrollPickerTest.kt::aValueTheCallerChangesMovesTheDrum`, `::setProgressThatTheCallerKeepsMovesTheDrum` |
+| COMP-095 | `DurationScrollPickerTest.kt::eachDrumIsOneAdjustableNode`, `::setProgressReportsTheValueAskedForClampedToTheRange`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankMinutesDescriptionFails`, `::aBlankSecondsDescriptionFails` |

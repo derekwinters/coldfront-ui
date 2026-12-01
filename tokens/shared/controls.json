@@ -16,13 +16,34 @@
       "status": { "$value": 38, "$description": "Status role: a circle, approximately 36 to 40, inside the 48 touch target." },
       "transport": { "$value": 50, "$description": "Transport role: the running-screen controls, a circle." },
       "fab": { "$value": 56, "$description": "Floating action button role." }
+    },
+    "stepper-button": {
+      "$value": 26,
+      "$description": "The steppers' drawn minus and plus circles (COMP-060), inside the 48 touch target."
+    },
+    "toggle": {
+      "$description": "The toggle's drawn track and knob (COMP-050), inside the 48 touch target.",
+      "width": { "$value": 44 },
+      "height": { "$value": 24 },
+      "knob": { "$value": 18 }
+    },
+    "number-field": {
+      "$description": "The number field's value area: wide enough for five digits in numeric stat (COMP-080).",
+      "min-width": { "$value": 96 }
+    },
+    "picker": {
+      "$description": "The duration picker's drum (COMP-090): one row's height and one drum's width.",
+      "row": { "$value": 40 },
+      "drum-width": { "$value": 48 }
     }
   },
   "radius": {
     "$type": "dimension",
     "$description": "Corner radii (COMP-001).",
     "button": { "$value": 8, "$description": "The text buttons' corners." },
-    "fab": { "$value": 16, "$description": "The floating action button's corners." }
+    "fab": { "$value": 16, "$description": "The floating action button's corners." },
+    "chip": { "$value": 8, "$description": "A choice chip's corners." },
+    "field": { "$value": 8, "$description": "The number field's corners." }
   },
   "border": {
     "$type": "dimension",
@@ -37,6 +58,7 @@
   "opacity": {
     "$type": "number",
     "$description": "Opacities (COMP-001).",
-    "disabled": { "$value": 0.38, "$description": "A disabled control's fill and ink." }
+    "disabled": { "$value": 0.38, "$description": "A disabled control's fill and ink." },
+    "picker-distant": { "$value": 0.3, "$description": "A duration picker row one row or more from the centre (COMP-091)." }
   }
 }
