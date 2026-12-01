@@ -17,8 +17,10 @@ coverage and screenshot gates, the token source with its build (the shared
 spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
 `chores-web-design-tokens` 0.4.0), and colour: every brand's dark and light
 role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
-`ColdfrontTheme` (`docs/spec/color.md`). Typography and the components are
-still to come (#14).
+`ColdfrontTheme` (`docs/spec/color.md`); and typography: the five text roles and
+three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
+`NumericText` and the bundled JetBrains Mono with its licence
+(`docs/spec/typography.md`). The components are still to come (#14).
 
 ## Orientation
 
@@ -45,7 +47,11 @@ still to come (#14).
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
 - `docs/screenshots/` — the committed Roborazzi reference images, one folder
-  per area (`tokens/`, `color/`), shown on the spec pages.
+  per area (`tokens/`, `color/`, `typography/`), shown on the spec pages.
+- `coldfront-ui/src/main/res/` — the library's resources: the bundled
+  JetBrains Mono (`font/`) and its SIL OFL licence (`raw/`). Library
+  resources carry a `coldfront_` prefix so an app's own resource of the same
+  name cannot replace them.
 - `.github/scripts/` — repository tooling in Python, with its tests under
   `.github/scripts/tests/`. Today that is the pull-request title check.
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,

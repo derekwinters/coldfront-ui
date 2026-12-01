@@ -8,7 +8,8 @@ ESM module, and the chores palettes as JSON).
 Section 1 is the spacing scale as the Android library exposes it: each token family is a Kotlin
 type in `com.derekwinters.coldfront.ui`, read from composition through a `CompositionLocal`.
 Sections 2 to 6 are the token source and its build. The colour roles' per-app values, their outputs
-and `ColdfrontTheme` are [Colour](color.md); typography follows (#6).
+and `ColdfrontTheme` are [Colour](color.md); the typography tokens and the type roles are
+[Typography](typography.md).
 
 ---
 
@@ -60,7 +61,7 @@ tokens (TOK-031), read from the generated Kotlin (TOK-050).
 > `tokens/` and a rebuild, in the same commit (TOK-051 fails a pull request otherwise).
 
 > **Invariant — generated Kotlin is `internal`.** The library's public API stays hand-written
-> (`Spacing`, and the colour types of #5), so renaming a token never silently changes the public
+> (`Spacing`, `ColdfrontColors`, `ColdfrontTypography`), so renaming a token never silently changes the public
 > API, and explicit API mode keeps reviewing what is public.
 
 > **Invariant — a brand never changes another brand's output.** Each brand is built on its own,
@@ -92,9 +93,10 @@ subpath.
 
 - **TOK-040** `dist/web/tokens.css` declares one custom property on `:root` per shared token,
   named by its path joined with hyphens, a dimension in px: `--spacing-xs: 4px` …
-  `--spacing-xxl: 24px`.
+  `--spacing-xxl: 24px`. The typography tokens beside them are TYPE-002.
 - **TOK-041** `dist/web/tokens.js` is an ES module exporting each shared top-level group as a
-  named export of plain values (`spacing.xs === 4`), and all of them as the default export.
+  named export of plain values (`spacing.xs === 4`), and all of them as the default export: today
+  `spacing`, `font` and `typography` (TYPE-003).
 - **TOK-042** The package exports `.` (`dist/web/tokens.js`), `./tokens.css`, per brand
   `./<brand>/colors` and `./<brand>/colors.css` (COLOR-022), and for chores also `./chores` (its
   `tokens.js`), `./chores/tokens.css` and `./chores/themes.json`; it ships only `dist/`.
@@ -106,7 +108,9 @@ subpath.
   `com.derekwinters.coldfront.ui`, a do-not-edit banner, and one top-level `internal const val`
   per shared token, named by its path in upper snake case, an `Int` for a whole number and a
   `Float` otherwise (`SPACING_XS: Int = 4`). A shared token whose value is not a number fails the
-  build rather than being dropped. `Spacing`'s defaults are these constants.
+  build rather than being dropped, except a `fontFamily` token, which is left out (TYPE-004: on
+  Android a face is a bundled font resource, not a name). `Spacing`'s and `ColdfrontTypography`'s
+  defaults are these constants.
 - **TOK-051** The committed `GeneratedTokens.kt` is exactly what the build generates from the
   committed sources; CI fails a pull request whose generated Kotlin is stale.
 

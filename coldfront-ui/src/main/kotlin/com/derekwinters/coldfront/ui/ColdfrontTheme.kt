@@ -17,10 +17,11 @@ internal val LocalColdfrontColors: ProvidableCompositionLocal<ColdfrontColors> =
 }
 
 /**
- * The root theme (COLOR-050 to COLOR-060, docs/spec/color.md). Wrap an app, or a screen, in
- * `ColdfrontTheme(brand) { … }` and read [colors] and [spacing] inside it, the way
- * `MaterialTheme.colorScheme` is read. It also maps the roles onto Material 3 underneath, which
- * stays an implementation detail (decision 9 in #1).
+ * The root theme (COLOR-050 to COLOR-060, docs/spec/color.md; TYPE-030 to TYPE-032,
+ * docs/spec/typography.md). Wrap an app, or a screen, in `ColdfrontTheme(brand) { … }` and read
+ * [colors], [spacing] and [typography] inside it, the way `MaterialTheme.colorScheme` is read. It
+ * also maps the roles and the type styles onto Material 3 underneath, which stays an
+ * implementation detail (decision 9 in #1).
  */
 public object ColdfrontTheme {
 
@@ -34,6 +35,11 @@ public object ColdfrontTheme {
         @Composable @ReadOnlyComposable
         get() = LocalSpacing.current
 
+    /** The text and numeric styles provided by the nearest enclosing theme (TYPE-030, TYPE-031). */
+    public val typography: ColdfrontTypography
+        @Composable @ReadOnlyComposable
+        get() = LocalColdfrontTypography.current
+
     /**
      * A brand preset: its dark set when [darkTheme] is true, which by default follows the system's
      * dark-mode setting (COLOR-051), and its light set otherwise.
@@ -43,9 +49,10 @@ public object ColdfrontTheme {
         brand: ColdfrontBrand,
         darkTheme: Boolean = isSystemInDarkTheme(),
         spacing: Spacing = Spacing.Default,
+        typography: ColdfrontTypography = ColdfrontTypography.Default,
         content: @Composable () -> Unit,
     ) {
-        invoke(colors = brand.colors(darkTheme), spacing = spacing, content = content)
+        invoke(colors = brand.colors(darkTheme), spacing = spacing, typography = typography, content = content)
     }
 
     /** The given colours, unchanged: an app's own, or chores' runtime palette (COLOR-052). */
@@ -53,10 +60,19 @@ public object ColdfrontTheme {
     public operator fun invoke(
         colors: ColdfrontColors,
         spacing: Spacing = Spacing.Default,
+        typography: ColdfrontTypography = ColdfrontTypography.Default,
         content: @Composable () -> Unit,
     ) {
-        CompositionLocalProvider(LocalColdfrontColors provides colors, LocalSpacing provides spacing) {
-            MaterialTheme(colorScheme = coldfrontColorScheme(colors), content = content)
+        CompositionLocalProvider(
+            LocalColdfrontColors provides colors,
+            LocalSpacing provides spacing,
+            LocalColdfrontTypography provides typography,
+        ) {
+            MaterialTheme(
+                colorScheme = coldfrontColorScheme(colors),
+                typography = coldfrontMaterialTypography(typography),
+                content = content,
+            )
         }
     }
 }

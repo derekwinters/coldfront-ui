@@ -122,12 +122,12 @@ Every source app's own values pass, so no app value was changed to meet them.
 
 ## 6. `ColdfrontTheme`
 
-- **COLOR-050** `ColdfrontTheme(brand, darkTheme, spacing) { … }` provides `brand.colors(darkTheme)`
-  and `spacing` to its content, read as `ColdfrontTheme.colors` and `ColdfrontTheme.spacing`
-  (`ColdfrontTheme.spacing` is `LocalSpacing.current`, TOK-010). `spacing` defaults to
-  `Spacing.Default`.
+- **COLOR-050** `ColdfrontTheme(brand, darkTheme, spacing, typography) { … }` provides
+  `brand.colors(darkTheme)` and `spacing` to its content, read as `ColdfrontTheme.colors` and
+  `ColdfrontTheme.spacing` (`ColdfrontTheme.spacing` is `LocalSpacing.current`, TOK-010). `spacing`
+  defaults to `Spacing.Default`. `typography` is [Typography](typography.md)'s TYPE-030.
 - **COLOR-051** `darkTheme` defaults to the system's dark-mode setting (`isSystemInDarkTheme()`).
-- **COLOR-052** `ColdfrontTheme(colors, spacing) { … }` provides the given `ColdfrontColors`
+- **COLOR-052** `ColdfrontTheme(colors, spacing, typography) { … }` provides the given `ColdfrontColors`
   unchanged: an app's own colours, or a runtime palette (§8).
 - **COLOR-053** Reading `ColdfrontTheme.colors` outside any `ColdfrontTheme` fails with an error
   that says so, rather than quietly rendering some brand's colours.
