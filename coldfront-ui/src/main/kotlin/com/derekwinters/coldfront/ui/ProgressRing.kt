@@ -22,9 +22,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * A progress ring (COMP-150 to COMP-153, docs/spec/components.md): a `chip` track
- * `size.progress-ring.diameter` across with a clockwise `accent` arc from 12 o'clock, [fraction] of
- * the circle clamped to 0 to 1, and [content] centred inside.
+ * A progress ring (COMP-150 to COMP-155, docs/spec/components.md): a `chip` track
+ * `size.progress-ring.diameter` across with a clockwise arc from 12 o'clock in the colour role
+ * [arcRole] names (`accent` by default), [fraction] of the circle clamped to 0 to 1, and [content]
+ * centred inside.
  *
  * With an [outerFraction], a thinner `line` ring just outside carries a clockwise `ideal` arc of
  * that fraction, and a short `dim` tick outside it at each of [outerTicks] (fractions of the
@@ -38,6 +39,7 @@ public fun ProgressRing(
     modifier: Modifier = Modifier,
     outerFraction: Float? = null,
     outerTicks: List<Float> = emptyList(),
+    arcRole: ArcRole = ArcRole.Accent,
     content: @Composable BoxScope.() -> Unit,
 ) {
     require(!fraction.isNaN()) { "a progress ring's fraction must be a number, not NaN" }
@@ -57,7 +59,7 @@ public fun ProgressRing(
             .drawBehind {
                 val edge = SIZE_PROGRESS_RING_DIAMETER.dp.toPx() / 2
                 val stroke = BORDER_PROGRESS_RING_WIDTH.dp.toPx()
-                ring(edge - stroke / 2, stroke, colors.chip, colors.accent, inner)
+                ring(edge - stroke / 2, stroke, colors.chip, arcRole.color(colors), inner)
                 if (outer != null) {
                     val outerStroke = BORDER_PROGRESS_RING_OUTER_WIDTH.dp.toPx()
                     val outerInside = edge + SIZE_PROGRESS_RING_OUTER_GAP.dp.toPx()
@@ -99,5 +101,24 @@ private fun DrawScope.ring(radius: Float, stroke: Float, track: Color, arc: Colo
             size = Size(radius * 2, radius * 2),
             style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
+    }
+}
+
+/** The colour role a [ProgressRing]'s arc is drawn in (COMP-154). */
+public enum class ArcRole {
+    /** `accent`, the default. */
+    Accent,
+
+    /** `recovery`. */
+    Recovery,
+
+    /** `neutral`. */
+    Neutral,
+    ;
+
+    internal fun color(colors: ColdfrontColors): Color = when (this) {
+        Accent -> colors.accent
+        Recovery -> colors.recovery
+        Neutral -> colors.neutral
     }
 }

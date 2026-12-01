@@ -57,6 +57,12 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > cannot be drawn without its box because the caller forgot an argument, and no screen can ask for
 > the dialog's fill outside one.
 
+> **Invariant — a caller picks a colour role, never a colour.** Where a component lets its caller
+> choose a colour, as `ProgressRing`'s arc does (COMP-154), the parameter is a choice among the
+> theme's roles (`ArcRole`), resolved from `ColdfrontTheme.colors` as the component draws. It is
+> never a `Color`, so a brand preset, an app's own `ColdfrontColors` or a chores runtime palette
+> still reaches it, and a caller cannot paint a value the contrast rules have not seen.
+
 > **Invariant — a text field never draws a password in clear.** `TextField` draws what is typed
 > as it is, so it refuses a password keyboard (COMP-164) rather than show a password on screen and
 > in every screenshot of it; masking is a password field's job, a different component.
@@ -289,6 +295,20 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | stretch | ![stretch feedback, dark](../screenshots/components/feedback/stretch-dark.png) | ![stretch feedback, light](../screenshots/components/feedback/stretch-light.png) |
 | chores | ![chores feedback, dark](../screenshots/components/feedback/chores-dark.png) | ![chores feedback, light](../screenshots/components/feedback/chores-light.png) |
 | vocabulary | ![vocabulary feedback, dark](../screenshots/components/feedback/vocabulary-dark.png) | ![vocabulary feedback, light](../screenshots/components/feedback/vocabulary-light.png) |
+
+- **COMP-044** A progress-ring arcs sheet per brand and mode — on `bg`, three rings side by side,
+  one for each `ArcRole` (`Accent`, `Recovery`, `Neutral`, COMP-154), each with a countdown and the
+  phase it stands for in the middle, as Interval Trainer's running screen shows them — rendered
+  inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
+  request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval progress ring arcs, dark](../screenshots/components/progress-ring/interval-dark.png) | ![interval progress ring arcs, light](../screenshots/components/progress-ring/interval-light.png) |
+| water | ![water progress ring arcs, dark](../screenshots/components/progress-ring/water-dark.png) | ![water progress ring arcs, light](../screenshots/components/progress-ring/water-light.png) |
+| stretch | ![stretch progress ring arcs, dark](../screenshots/components/progress-ring/stretch-dark.png) | ![stretch progress ring arcs, light](../screenshots/components/progress-ring/stretch-light.png) |
+| chores | ![chores progress ring arcs, dark](../screenshots/components/progress-ring/chores-dark.png) | ![chores progress ring arcs, light](../screenshots/components/progress-ring/chores-light.png) |
+| vocabulary | ![vocabulary progress ring arcs, dark](../screenshots/components/progress-ring/vocabulary-dark.png) | ![vocabulary progress ring arcs, light](../screenshots/components/progress-ring/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -615,9 +635,10 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
 ## 16. Progress ring
 
 - **COMP-150** `ProgressRing(fraction, modifier = Modifier, outerFraction = null,
-  outerTicks = emptyList(), content)` draws a ring `size.progress-ring.diameter` across, outer edge
-  to outer edge, centred in the component: a `chip` track of stroke `border.progress-ring.width`
-  and over it a clockwise `accent` arc from 12 o'clock with round caps, `fraction` of the circle
+  outerTicks = emptyList(), arcRole = ArcRole.Accent, content)` draws a ring
+  `size.progress-ring.diameter` across, outer edge to outer edge, centred in the component: a
+  `chip` track of stroke `border.progress-ring.width` and over it a clockwise arc in the colour of
+  `arcRole` (COMP-154; `accent` by default) from 12 o'clock with round caps, `fraction` of the circle
   after clamping it to 0 to 1. A fraction of 0 or below draws the track only (a round cap on an
   empty arc would draw a dot); 1 or above, the whole circle. `content` (a `BoxScope` receiver) is
   centred inside. Without `outerFraction` the component is exactly the ring, 220dp square.
@@ -633,11 +654,44 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
 - **COMP-153** The component is one node with progress range information: the clamped `fraction`
   in the range 0 to 1, so a screen reader announces it as a percentage. `content` keeps its own
   nodes; the outer ring is not announced, since what it means is the caller's to say in `content`.
+- **COMP-154** `ArcRole` names the colour role the ring's arc is drawn in: `Accent` (`accent`, the
+  default), `Recovery` (`recovery`) or `Neutral` (`neutral`), read from `ColdfrontTheme.colors` as
+  the ring draws. Whatever the role, the track stays `chip`, and the outer ring keeps its `ideal`
+  arc on a `line` track (COMP-151). The ring takes no `Color` for its arc.
+- **COMP-155** Against its `chip` track, the arc reaches a contrast of 3:1 (WCAG 1.4.11, a graphic
+  that carries meaning) for every arc role in every preset and mode, except the four known gaps
+  below, which the test also holds below 3:1 so that the list is changed when one is fixed:
+
+  | Preset and mode | Arc role | Arc on `chip` | Why |
+  | --- | --- | --- | --- |
+  | water dark | `Accent` | 2.37:1 | Simple Water's own blue, `#1361A7`, as the app drew its ring |
+  | chores dark | `Neutral` | 2.18:1 | chores' own `secondary`, `#4A5568` |
+  | interval light | `Recovery` | 2.98:1 | the derived `#A88400`, chosen for 3:1 on `bg` (3.37:1) |
+  | water light | `Recovery` | 2.98:1 | the same derived `#A88400` |
 
 Simple Water ignored ticks given without an outer ring, and a NaN fraction (a goal of 0 divided
 into 0) reached the semantics, which throw on one, from inside the drawing; both now fail at once
 with a message. The ring was 220dp because that was Simple Water's home screen; a caller that needs
 another size passes its own `Modifier.size`, and the strokes keep their widths.
+
+Interval Trainer's running screen draws its own ring (`Ring` in `RunningScreen.kt`): a depleting
+arc of the time left in the current interval, in the colour of the interval's kind — its `work`
+green, which is the `interval` preset's `accent`, `recovery`, or `neutral` for a warm-up or a
+cool-down. `arcRole` is how it draws that with this ring: `IntervalKind`'s colour role maps to
+`ArcRole.Accent`, `.Recovery` and `.Neutral`, and the fraction it passes is the time remaining.
+
+The arc is chosen from three roles, not passed as a `Color`, so that the ring still reads only
+from the theme: these are the three emphasis roles of decision 7 in #1, the ones an app tells its
+phases apart by, and the only ones a call site asks for. `ideal` is the outer ring's, and
+`destructive`, `success`, `warning` and `points` say something a ring of progress does not; a
+role is added to `ArcRole` when an app needs it, as a `feat:`.
+
+The app drew its track in `line`; this ring keeps `chip` for every arc. In every preset and mode
+each of the three arcs contrasts more with `chip` than with `line` (in `interval` dark, `recovery`
+9.3:1 against 6.8:1, `neutral` 4.9:1 against 3.6:1), the arc already meets the ring's `bg` along
+both its edges, and `chip` is what Simple Water's ring, the library's first, is drawn on. The
+known gaps of COMP-155 are colour values, to be fixed in the colours (COLOR-014), not by changing
+which role the track is.
 
 ## 17. Text field
 
@@ -760,6 +814,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
 | COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |
 | COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/feedback/<brand>-<mode>.png`) |
+| COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress-ring/<brand>-<mode>.png`) |
 | COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
 | COMP-131 | `AlertDialogTest.kt::aSentenceBodyIsBodyDim`, `::contentReplacesTheSentence`, `::tallContentLeavesTheActionsInThePanel`, `::neitherTextNorContentFails`, `::bothTextAndContentFail` |
 | COMP-132 | `AlertDialogTest.kt::cancelIsBeforeTheAffirmativeAtTheEndEdge`, `::theOrderMirrorsRightToLeft`, `::theAffirmativeIsAPrimaryButton`, `::aDestructiveAffirmativeIsADestructiveButton`, `::cancelIsDimBodyStrongOnThePanel`, `::withoutCancelTextTheAffirmativeIsAlone`, `::aDisabledAffirmativeIgnoresTapsAndIsDimmed` |
@@ -775,6 +830,8 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-151 | `ProgressRingTest.kt::theOuterRingMakesTheComponentLargerAndKeepsTheRing`, `::theOuterArcIsIdealOnALineTrack`, `::anEmptyOuterFractionDrawsItsTrackOnly`, `::aTickIsADimMarkOutsideTheOuterRing` |
 | COMP-152 | `ProgressRingTest.kt::ticksWithoutAnOuterFractionFail`, `::aNaNFractionFails`, `::aNaNOuterFractionFails` |
 | COMP-153 | `ProgressRingTest.kt::theRingReportsItsClampedFractionAsProgress`, `::aFractionInsideTheRangeIsReportedAsItIs`, `::theContentKeepsItsOwnNodes` |
+| COMP-154 | `ProgressRingTest.kt::aRecoveryArcIsRecoveryOnTheChipTrack`, `::aNeutralArcIsNeutralOnTheChipTrack`, `::anAccentArcIsTheDefault`, `::theArcRoleLeavesTheOuterRingIdealOnLine`, `::eachArcRoleNamesItsColourRole`; the COMP-044 screenshots |
+| COMP-155 | `FeedbackContrastTest.kt::aRingArcReachesThreeOnItsTrackOutsideTheKnownGaps`, `::theKnownRingGapsAreStillBelowThree` |
 | COMP-160 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `::theValueIsBodyFgFromTheStartEdge`, `::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; the `accent` cursor is checked by eye, as COMP-080's is |
 | COMP-161 | `TextFieldTest.kt::thePlaceholderShowsOnlyWhileTheValueIsEmpty`, `::aDisabledPlaceholderIsDimmed`; its contrast, `dim` on `chip` and on `bg`: `FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::anInputInTheDialogKeepsItsInkContrastOnBg` |
 | COMP-162 | `TextFieldTest.kt::typedTextIsReportedAsItIs`, `::aChangeTheCallerIgnoresChangesNothingAndShowingItReportsNothing`, `::selectingOrReplacingWithTheSameTextReportsNothing` |
