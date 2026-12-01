@@ -86,6 +86,11 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `CircularProgressIndicator(Modifier.padding(end = Space.sm))` in an expanded chore row in place of its action buttons (`ChoreListScreen`) | `LoadingSpinner(Modifier.padding(end = Space.sm))`; inside the chore row's `Card` its track is `bg` (COMP-192) |
 | `CircularProgressIndicator` inside a `Button` before its label while a form saves or a login checks (`ChoreFormScreen`, `SettingsScreen`, `SettingsGeneralScreen`, `SettingsAuthScreen`, `SettingsAboutScreen`, `SettingsChoresScreen`, and at `IconSize.sm` in `LoginScreen`, `SetupScreen` and `AuthGateScreen`) | `PrimaryButton("Save", onClick, enabled = !isSaving)` with `if (isSaving) LoadingSpinner()` beside it in a `Row`: the library's buttons draw text only, so the spinner moves out of the button, at 40dp. Material drew it in `primary` on the `primary` fill, where it barely showed |
 | `LinearProgressIndicator(progress, Modifier.fillMaxWidth(), color = trendColor(trend), trackColor = Color.Transparent)` in `DashboardScreen`'s `ProgressRow` | `ProgressBar(progress, Modifier.padding(top = Space.xs))`: `accent` on a `bg` track inside the person's `Card` (COMP-192). The bar takes no colour, so the trend stays on the value above it (`AppText(…, color = …)` in `success`, `warning` or `destructive`), and the bar no longer repeats it, a visible change |
+| `DropdownMenu` and `DropdownMenuItem` in a `Box` with its trigger: the user menu under the avatar (`ChoresApp`), the state and due-within filters (`ChoreListScreen`) | `DropdownMenu(expanded, onDismissRequest = { expanded = false }) { … }` in the same `Box`, and `DropdownMenuItem(text, onClick = { …; expanded = false })`: the menu never closes itself, as before. A flat `chip` panel with a `dim` outline replaces Material's shadow ([COMP-200](../spec/components.md#21-dropdown-menu-and-select-field)); a filter's current value can be marked with `checked = value == current` |
+| The user menu's "Signed in as" `Text` in `labelMedium` and `onSurfaceVariant`, its `HorizontalDivider()`, and Log out's `leadingIcon = { Icon(Icons.Filled.Logout, null) }` | `AppText("Signed in as …", role = TextRole.Meta, modifier = Modifier.padding(horizontal = ColdfrontTheme.spacing.lg, vertical = ColdfrontTheme.spacing.sm))`, the library's `HorizontalDivider()`, and `DropdownMenuItem(…, leadingIcon = Icons.Filled.Logout)`: the item takes the `ImageVector` and tints it `fg` |
+| The assignee filter's items with `leadingIcon = if (checked) { CheckCircle } else null`, kept open across taps | `DropdownMenuItem(assignee, onClick = { … }, checked = assignee in filters.assignees)`: a check in `fg`, and the labels line up because an unchecked item keeps the slot; a screen reader hears a checkbox and its state, which the icon did not say. The menu stays open as before, since only the caller closes it |
+| The assignee filter's placeholder item with `onClick = {}` when there are no assignees | `DropdownMenuItem("…", onClick = {}, enabled = false)`, drawn and announced as disabled |
+| A read-only `OutlinedTextField` with `Modifier.clickable` over a `DropdownMenu`: Timezone (`SettingsGeneralScreen`) and Due Time Hour (`SettingsChoresScreen`); the `OutlinedButton` over one in `PollIntervalPicker` (`SettingsNotificationsScreen`) | `SelectField(options.map { it.displayLabel }, selectedIndex = options.indexOf(current), onSelect = { i -> draft = draft.copy(…) }, contentDescription = "Timezone")`, its visible name an `AppText` above as now. The field opens its own menu as wide as itself with the current value checked and closes it on a choice, so the `expanded` state, the `Box` and the swallowed-tap workaround go. `PollIntervalPicker`'s `"$minutes minutes"` fallback for a value not in the list has no place: a field shows one of its options |
 | The Even days only and Odd days only `RadioButton`s, where a tap on the selected one clears it | `RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -> … })`: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to `null`, and `selectedIndex = null` shows neither |
 
 ## The fixed values
@@ -114,10 +119,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 - **The text fields `TextField` does not cover** ([Text field](../spec/components.md#17-text-field)):
   the password fields in `LoginScreen` and `SetupScreen` (`PasswordVisualTransformation`; a password
   keyboard fails in `TextField`), the theme editor's `isError` on an invalid hex colour, and the
-  read-only fields with a trailing icon that open a date picker or a menu (`ChoreFormScreen`,
-  `ActivityLogScreen`, the settings screens), which are pickers and menus rather than text.
-- **Menus and date pickers**: `DropdownMenu`, `DatePicker` and
-  `DatePickerDialog`, and the app's own `DateFilterField` and `PollIntervalPicker`.
+  read-only fields with a date-picker icon (`ChoreFormScreen`, `ActivityLogScreen`), which are
+  date pickers rather than text. The read-only fields that open a menu are `SelectField`s.
+- **Date pickers**: `DatePicker` and `DatePickerDialog`, and the app's own `DateFilterField`.
 - **Navigation and badges**: the `NavigationBar` with `BadgedBox`/`Badge` counts in
   `ui/ChoresApp.kt`, and `FilterGroupIconButton` in `ChoreListScreen.kt`, an icon button with a
   badge dot (`StatusIconButton` has no badge).
@@ -140,8 +144,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
    buttons (the filters and completer dialogs, the chore form's types and constraints), icon
    buttons, dialogs whose body is text or library inputs, dividers, cards (the log rows, the
-   chore rows, the dashboard and user cards), and progress (the loading spinners, the saving
-   buttons and the dashboard's points bars).
+   chore rows, the dashboard and user cards), progress (the loading spinners, the saving
+   buttons and the dashboard's points bars), and menus (the user menu, the chore-list filter
+   menus, and the timezone, due-hour and poll-interval fields as `SelectField`s).
 4. **The fixed values and design-tokens.** Point `Tokens.kt`, `ChoresApp.kt` and their tests at
    `ChoresTokens` instead of `DesignTokens` (an import and a name, nothing else), move any
    remaining `DesignTokens.Color*` reads to the theme, then remove the design-tokens dependency

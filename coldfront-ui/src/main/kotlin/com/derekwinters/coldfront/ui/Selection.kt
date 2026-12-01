@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -213,25 +214,32 @@ private fun CheckboxBox(checked: Boolean, enabled: Boolean, interactions: Mutabl
         enabled = enabled,
         interactions = interactions,
     ) {
-        if (checked) {
-            val w = size.width
-            val h = size.height
-            val check = Path().apply {
-                moveTo(w * 0.22f, h * 0.52f)
-                lineTo(w * 0.42f, h * 0.72f)
-                lineTo(w * 0.78f, h * 0.32f)
-            }
-            drawPath(
-                check,
-                colors.onAccent.forState(enabled),
-                style = Stroke(
-                    width = BORDER_SELECTION_WIDTH.dp.toPx(),
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-        }
+        if (checked) drawCheck(colors.onAccent.forState(enabled))
     }
+}
+
+/**
+ * The check (COMP-170), in [color], across the whole of this draw scope: from 22% across and 52%
+ * down to 42% across and 72% down, and on to 78% across and 32% down, a `border.selection.width`
+ * stroke with round ends and join. A checked menu item draws the same check (COMP-205).
+ */
+internal fun DrawScope.drawCheck(color: Color) {
+    val w = size.width
+    val h = size.height
+    val check = Path().apply {
+        moveTo(w * 0.22f, h * 0.52f)
+        lineTo(w * 0.42f, h * 0.72f)
+        lineTo(w * 0.78f, h * 0.32f)
+    }
+    drawPath(
+        check,
+        color,
+        style = Stroke(
+            width = BORDER_SELECTION_WIDTH.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        ),
+    )
 }
 
 /**

@@ -11,8 +11,8 @@ What every component shares: it reads colours, spacing and type only from
 48dp to touch whatever it draws; it is drawn at 0.38 opacity when disabled, with its size
 unchanged; and wherever what it draws is not a label a screen reader can read — an icon, a glyph, a
 toggle — it requires a non-blank description. An input is controlled: it draws the value it is
-given and reports only what the user did. A dialog never closes itself: it reports, and the caller
-stops showing it ([Components](spec/components.md#invariants)).
+given and reports only what the user did. A dialog or a menu never closes itself: it reports, and
+the caller stops showing it ([Components](spec/components.md#invariants)).
 
 ## Buttons
 
@@ -235,6 +235,61 @@ A `chip` surface with 12dp corners that pads what it holds by `spacing.md` — a
 a reminder time. With `onClick` the whole card is one button, read by its text; a button inside it
 keeps its own tap. It has no elevation and no colour to choose. [Spec](spec/components.md#19-divider-and-card)
 
+## Menus
+
+A menu of actions or filters opened from a trigger, and a field that chooses one value from a
+list. The menu is the library's one anchored overlay: a flat `chip` panel with a `dim` outline
+that opens under what opened it. Like the dialog it never closes itself: it reports a tap outside
+or the back gesture, and the caller stops showing it. Each sheet shows chores' user menu, its
+filter menus (a checklist, an empty one and a single choice) and its settings fields, one with its
+menu open and one in a card, where it rests on `bg`. The panels are drawn in the sheet under their
+triggers rather than in popup windows of their own.
+
+=== "interval"
+
+    ![interval menus, dark](screenshots/components/menus/interval-dark.png)
+    ![interval menus, light](screenshots/components/menus/interval-light.png)
+
+=== "water"
+
+    ![water menus, dark](screenshots/components/menus/water-dark.png)
+    ![water menus, light](screenshots/components/menus/water-light.png)
+
+=== "stretch"
+
+    ![stretch menus, dark](screenshots/components/menus/stretch-dark.png)
+    ![stretch menus, light](screenshots/components/menus/stretch-light.png)
+
+=== "chores"
+
+    ![chores menus, dark](screenshots/components/menus/chores-dark.png)
+    ![chores menus, light](screenshots/components/menus/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary menus, dark](screenshots/components/menus/vocabulary-dark.png)
+    ![vocabulary menus, light](screenshots/components/menus/vocabulary-light.png)
+
+### `DropdownMenu`
+
+A popup anchored to the layout it is placed in: put the trigger and the menu in one `Box`. It
+opens below the trigger, or wherever the window has room, 112 to 280dp wide, and scrolls when it
+is taller than the window allows. It is shown while `expanded` is true.
+[Spec](spec/components.md#21-dropdown-menu-and-select-field)
+
+### `DropdownMenuItem`
+
+A 48dp row of text with an optional leading icon, or a check for a checklist (`checked`), which a
+screen reader reads as a checkbox. A tap calls `onClick` and leaves the menu open: close it in the
+callback when the choice is made. [Spec](spec/components.md#21-dropdown-menu-and-select-field)
+
+### `SelectField`
+
+A field showing the chosen option with a drop-down arrow; a tap opens a menu as wide as the field
+with the chosen option checked, and a choice reports its index and closes it. Use it for one value
+from a list too long for chips or radio buttons, such as a timezone or an hour.
+[Spec](spec/components.md#21-dropdown-menu-and-select-field)
+
 ## Screen structure
 
 A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the
@@ -293,7 +348,7 @@ the user to read or confirm something and take one next step. [Spec](spec/compon
 
 ## Feedback
 
-The dialog (the library's only overlay), the undo bar and the progress ring. The dialog panels are
+The dialog (the library's one modal overlay), the undo bar and the progress ring. The dialog panels are
 drawn in the sheet rather than in windows of their own, without the platform's dimming behind
 them.
 

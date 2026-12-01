@@ -14,7 +14,9 @@ and chores-web-android use Material's) and the checkbox and radio buttons (§18,
 and chores-web-android use Material's `Checkbox` and `RadioButton`) and the divider and the card
 (§19, new: Simple Stretch and chores-web-android use Material's `HorizontalDivider` and `Card`) and
 the progress bar and the loading spinner (§20, new: Simple Stretch and chores-web-android use
-Material's `LinearProgressIndicator` and `CircularProgressIndicator`). The
+Material's `LinearProgressIndicator` and `CircularProgressIndicator`) and the menu and the select
+field (§21, new: chores-web-android uses Material's `DropdownMenu`, anchored to an icon button, its
+avatar, a button or a read-only text field). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -32,13 +34,16 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > labelled action `TextButton`, an icon-only action one of the three icon buttons, a checkbox
 > `Checkbox` or `CheckboxRow`, a choice of one among labelled options `RadioGroup`, and a dialog
 > `AlertDialog`, a rule between rows `HorizontalDivider`, a surface that groups content `Card`,
-> progress towards a goal on a line `ProgressBar`, and waiting of unknown length `LoadingSpinner`.
+> progress towards a goal on a line `ProgressBar`, waiting of unknown length `LoadingSpinner`,
+> a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s, and
+> a choice of one value from a list in a form `SelectField`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
-> `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator` and
-> `CircularProgressIndicator` are not on an app's compile classpath at all; the
-> components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
-> Material only for the ripple.
+> `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
+> `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem` and `ExposedDropdownMenuBox` are
+> not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
+> only for the ripple.
 
 > **Invariant — a component names no colour and no size.** Fill, ink and outline are colour roles;
 > padding is the spacing scale; text is a `TextRole`; every other dimension and the disabled
@@ -102,7 +107,15 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > it and gone when the caller stops. A tap on an action, the back gesture and a tap outside it each
 > report what the user did (COMP-133); none of them hides the dialog, so a caller that keeps it
 > (a confirm the caller rejects, a dismissal it ignores) keeps it on screen, and the caller's state
-> is always what the screen shows.
+> is always what the screen shows. A `DropdownMenu` is the same: it is shown while `expanded` is
+> true, and a tap on an item, the back gesture and a tap outside it only report (COMP-203).
+
+> **Invariant — there are two overlays, and only the menu is anchored.** `AlertDialog` is the one
+> modal overlay, centred in a window of its own; `DropdownMenu` is the one anchored overlay, a
+> popup placed against the layout that opens it (COMP-201), and `SelectField` opens that same menu
+> rather than one of its own. Nothing else in the library draws in a window over the screen: no
+> bottom sheet, no tooltip, no snackbar host, no second kind of popup. A new overlay is a decision
+> in #1, not a component that happens to call `Popup`.
 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
 > `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
@@ -177,6 +190,11 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.progress-bar.height` | 4 | `ProgressBar`'s height (COMP-190) |
 | `size.loading-spinner.diameter` | 40 | `LoadingSpinner`'s ring, outer edge to outer edge (COMP-194) |
 | `border.loading-spinner.width` | 4 | … its stroke |
+| `size.menu.min-width` | 112 | `DropdownMenu`'s panel: its minimum width (COMP-200) |
+| `size.menu.max-width` | 280 | … its maximum width |
+| `size.menu.margin` | 48 | … the room it leaves between itself and the window's top and bottom (COMP-201, COMP-202) |
+| `radius.menu` | 4 | … its corners (COMP-200) |
+| `border.menu.width` | 1 | … its `dim` outline (COMP-200) |
 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
@@ -220,6 +238,11 @@ colour; here the selected circle is filled `accent` and the dot is `onAccent` (C
 The surface sizes are what Simple Stretch and chores-web-android render through Material 3's `Card`
 and `HorizontalDivider`: the card's medium shape, 12dp corners (chores' own `Corner.md`, which it
 uses for the shadow it draws around a selected theme card), and the divider's 1dp thickness.
+
+The menu sizes are what chores-web-android renders through Material 3's `DropdownMenu`: a panel 112
+to 280dp wide with 4dp corners (its extra-small shape), kept 48dp from the window's top and bottom.
+Material separates the panel from the screen with a shadow; the library is flat, so the panel has
+a 1dp outline instead (COMP-200).
 
 The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
 `LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
@@ -466,6 +489,25 @@ the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, 
 | chores | ![chores progress, dark](../screenshots/components/progress/chores-dark.png) | ![chores progress, light](../screenshots/components/progress/chores-light.png) |
 | vocabulary | ![vocabulary progress, dark](../screenshots/components/progress/vocabulary-dark.png) | ![vocabulary progress, light](../screenshots/components/progress/vocabulary-light.png) |
 
+- **COMP-048** A menus sheet per brand and mode — on `bg`, chores-web-android's menus open under
+  their triggers: the user menu under an avatar-sized icon button (a "Signed in as" line, a
+  `HorizontalDivider` and Log out with a leading icon), the assignee checklist under a
+  `StatusIconButton` (two of three checked), the same menu with no assignees (its one item
+  disabled) and the due-within filter (its current choice checked); beside
+  them `SelectField`s closed, enabled and disabled, one with its menu open under it, the chosen
+  value checked, and one inside a `Card`, resting on `bg` (COMP-208) — rendered inside
+  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  The panels are drawn in the sheet, not in popup windows of their own, as the dialog's are
+  (COMP-043), so one image holds them all with what they open from.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval menus, dark](../screenshots/components/menus/interval-dark.png) | ![interval menus, light](../screenshots/components/menus/interval-light.png) |
+| water | ![water menus, dark](../screenshots/components/menus/water-dark.png) | ![water menus, light](../screenshots/components/menus/water-light.png) |
+| stretch | ![stretch menus, dark](../screenshots/components/menus/stretch-dark.png) | ![stretch menus, light](../screenshots/components/menus/stretch-light.png) |
+| chores | ![chores menus, dark](../screenshots/components/menus/chores-dark.png) | ![chores menus, light](../screenshots/components/menus/chores-light.png) |
+| vocabulary | ![vocabulary menus, dark](../screenshots/components/menus/vocabulary-dark.png) | ![vocabulary menus, light](../screenshots/components/menus/vocabulary-light.png) |
+
 ## 6. Toggle
 
 - **COMP-050** `Toggle(checked, onCheckedChange, contentDescription, modifier = Modifier,
@@ -698,8 +740,9 @@ one of these three.
   panel with a `chip` fill and `radius.dialog` corners, padded `spacing.xxl`, at least
   `size.dialog.min-width` and at most `size.dialog.max-width` wide. In it, top to bottom and from
   the start edge: `title` in `TextRole.Title` (`fg`); `spacing.lg` below it the body; and
-  `spacing.xxl` below that the actions (COMP-132), at the end edge. It is the only overlay
-  component: there is no bottom sheet and no menu (the apps' `DS-010`).
+  `spacing.xxl` below that the actions (COMP-132), at the end edge. It is the only modal overlay:
+  there is no bottom sheet (the apps' `DS-010`); the one other overlay is the anchored menu
+  (§21).
 - **COMP-131** The body is exactly one of `text`, a sentence in `TextRole.Body` and `dim`, or
   `content`, the caller's composable — an editor, a field and its hint. The body takes the height
   the title and actions leave, so the actions stay on screen under content taller than the window
@@ -721,7 +764,7 @@ one of these three.
   each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
   `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
 - **COMP-136** Inside the panel's body, an input rests on `bg` instead of `chip`: a
-  `NumberField`'s or `TextField`'s fill (COMP-080, COMP-160), an unselected chip (COMP-071), a stepper button (COMP-060),
+  `NumberField`'s, `TextField`'s or `SelectField`'s fill (COMP-080, COMP-160, COMP-208), an unselected chip (COMP-071), a stepper button (COMP-060),
   an unchecked toggle's track (COMP-050), an unchecked checkbox's box (COMP-170) and an unselected
   radio button's circle (COMP-175). Everything else about them is unchanged: a selected chip,
   a checked toggle or checkbox and a selected radio button stay `accent`, an outline stays `dim`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
@@ -1221,6 +1264,135 @@ What those call sites use that these deliberately do not take:
 - **Reduced motion**: the spinner turns at the speed the system's animator scale gives it, as every
   Compose animation does; it has no still state of its own.
 
+## 21. Dropdown menu and select field
+
+- **COMP-200** `DropdownMenu(expanded, onDismissRequest, modifier = Modifier, content)` shows,
+  while `expanded` is true, a popup window over the screen holding a panel; while it is false it
+  shows nothing and adds no node. The panel is filled `chip`, with `radius.menu` corners that clip
+  what it holds and an outline in `dim` `border.menu.width` wide just inside its edge; no shadow
+  and no elevation. `content` is a column, padded `spacing.sm` above its first child and below its
+  last, as wide as its widest child but at least `size.menu.min-width` and at most
+  `size.menu.max-width` wide (`modifier` applies to the panel). It appears and disappears with no
+  animation. It is drawn with Compose Foundation in Compose UI's `Popup`, never Material's
+  `DropdownMenu`.
+- **COMP-201** The menu is anchored to the layout it is placed in, as Material's is: a caller puts
+  the trigger and the menu in one `Box`. Its top is the anchor's bottom and its start edge the
+  anchor's start edge (the right edge in a right-to-left layout). If that would take it past the
+  window's end, its end edge is the anchor's end edge instead; if neither fits, it is moved just
+  far enough to lie inside the window. If its bottom would come within `size.menu.margin` of the
+  window's bottom, its bottom is the anchor's top instead, when that leaves `size.menu.margin`
+  above it; if neither fits, its top is `size.menu.margin` from the window's top.
+- **COMP-202** The panel is never taller than the window less `size.menu.margin` above and below
+  it, so a tap outside it can always land on the screen; content taller than that scrolls inside
+  the panel.
+- **COMP-203** A tap on an item calls that item's `onClick` and nothing else. The back gesture and
+  a tap outside the panel call `onDismissRequest` once. None of them closes the menu: it is shown
+  until the caller sets `expanded` to false (the invariant on overlays). A menu whose items the
+  caller closes it from (a single choice, an action) and one it leaves open (chores' assignee
+  checklist) are the same component.
+- **COMP-204** The popup is focusable, so it takes key focus while it is shown (the back gesture
+  reaches it and the keyboard closes), and it is a popup to accessibility services, its items
+  read in order.
+- **COMP-205** `DropdownMenuItem(text, onClick, modifier = Modifier, leadingIcon = null,
+  checked = null, enabled = true)` is a row as wide as the menu and at least `size.touch-target`
+  high, padded `spacing.md` at the start and the end: an optional leading slot `size.icon`
+  square, then, `spacing.md` after it, `text` in `TextRole.Body` and `fg`, wrapping onto more
+  lines if it needs them, all centred vertically. With `leadingIcon` the slot holds that icon
+  tinted `fg`; with `checked` it holds a check when `checked` is true, drawn as `Checkbox`'s is
+  (COMP-170) in `fg`, and is left empty when it is false, so the labels of a checklist line up;
+  with neither, there is no slot and the text starts at the padding. Both together fail with an
+  `IllegalArgumentException`, as does a blank `text`.
+- **COMP-206** A tap anywhere on the item calls `onClick` once and shows the ripple, in `fg`,
+  across the whole row. A disabled item ignores taps and draws its text, icon and check at
+  `opacity.disabled` (COMP-023).
+- **COMP-207** The item is one node to accessibility services, with its `text` and enabled state:
+  role `Button` when `checked` is null; role `Checkbox` with toggleable state on or off when it is
+  not. The leading icon is decoration and adds nothing: the text names the item.
+- **COMP-208** `SelectField(options, selectedIndex, onSelect, contentDescription, modifier =
+  Modifier, enabled = true)` is drawn as `TextField` is (COMP-160): the resting fill (`chip`, `bg`
+  inside a dialog or a card, COMP-136, COMP-184) with `radius.field` corners, as wide as it is
+  allowed and at least `size.touch-target` high, padded `spacing.md` across and `spacing.sm` down.
+  In it, the option at `selectedIndex` in `TextRole.Body` and `fg`, wrapping onto more lines if it
+  needs them, and at the end edge, `spacing.sm` after it, an arrow pointing down in `dim`, a
+  triangle in a `size.icon` square from 29% to 71% across and 42% to 63% down (Material's
+  drop-down arrow).
+- **COMP-209** A tap on the field opens its menu: a `DropdownMenu` (COMP-200 to COMP-204) exactly
+  as wide as the field, below it, listing `options` in order, each an item (COMP-205) with the
+  check on the one at `selectedIndex` and an empty slot on the others. A tap on an option calls
+  `onSelect(index)` once, the selected option included, and closes the menu; the back gesture and
+  a tap outside close it and report nothing. The field draws `selectedIndex` and nothing else, and
+  showing it reports nothing. Whether its menu is open is the field's own state, as focus is a text
+  field's; the value is the caller's. A disabled field ignores taps and draws its fill, text and
+  arrow at `opacity.disabled` (COMP-023).
+- **COMP-210** The field is one node to accessibility services: role `DropdownList`, its
+  `contentDescription`, the selected option as its text, a click action and its enabled state. Its
+  open menu is a selectable group, each option one node in it with role `RadioButton`, its selected
+  state and its label. A blank `contentDescription`, an empty `options`, a blank option or a
+  `selectedIndex` outside `options`' indices fails with an `IllegalArgumentException`.
+- **COMP-211** In every preset the item's text, icon and check (`fg` on `chip`) and the field's
+  text (`fg` on `chip` and on `bg`) reach 4.5:1; the panel's outline (`dim`) reaches 3:1 on the
+  panel's `chip` and on `bg` and `chip`, what a menu opens over; and the field's arrow (`dim`)
+  reaches 3:1 on `chip` and `bg`.
+
+The call sites are chores-web-android's; Simple Water, Interval Trainer and Simple Stretch draw no
+menu, and no app uses `ExposedDropdownMenuBox`. chores draws Material's `DropdownMenu` in six
+places, all anchored by putting it in a `Box` with its trigger:
+
+- **An overflow menu of actions**: the user menu, opened from the avatar in the top bar
+  (`ChoresApp`), holds a "Signed in as …" line in `labelMedium`, a `HorizontalDivider` and one
+  item, Log out, with a leading icon.
+- **Filter menus** opened from the chore list's icon buttons (`ChoreListScreen`): the state and
+  due-within filters choose one value and close; the assignee filter is a checklist, each assignee
+  with a check icon when chosen, that stays open across taps, and shows one item that does nothing
+  when there are no assignees.
+- **Fields that choose a value**: the settings' timezone (several hundred zones) and due hour (24
+  hours) are a read-only `OutlinedTextField` with a `clickable` and a `DropdownMenu` under it
+  (`SettingsGeneralScreen`, `SettingsChoresScreen`); the notification poll interval (seven
+  choices) is an `OutlinedButton` with one (`SettingsNotificationsScreen`), because, its comment
+  says, a read-only text field swallows the tap before the outer `clickable` sees it.
+
+So the menu has two forms. `DropdownMenu` with `DropdownMenuItem`s is the first two, as Material's
+is, with `checked` for the checklist (it was a leading icon, which a screen reader could not tell
+from decoration); the "Signed in as" line is an `AppText` in the content, and the divider the
+library's `HorizontalDivider`. `SelectField` is the third: one component for the field, its arrow,
+its menu and the choice, so the tap is the field's own and cannot be swallowed, the menu is as
+wide as the field, and the chosen value is marked in the list, which none of chores' three fields
+did.
+
+A menu is an overlay, so it is the second one, beside `AlertDialog` (the invariant on overlays).
+The other answer weighed was to keep the dialog the only overlay and meet these needs with it: a
+select field that opens an `AlertDialog` holding a `RadioGroup`, and the overflow and filter menus
+as dialogs too. That needs no popup, but it serves the call sites worse: logging out would take a
+modal dialog where a menu took one tap; a filter would cover the list it filters; the timezone's
+several hundred options would be a `RadioGroup` of several hundred rows in a dialog; and a dialog
+has an affirmative (COMP-132), which a menu that applies its choice on the tap has no use for.
+The popup is Compose UI's own, as the dialog's window is, so the new mechanism is the placement
+rule (COMP-201) and the height limit (COMP-202), which Material's menu has too.
+
+The panel is `chip`, the role for a raised fill, and flat, as every surface is; where Material
+lifts its menu off the screen with a shadow, the panel has a `dim` outline. A menu opens over
+anything, a `bg` screen or a `chip` card or field, and the panel's fill alone would vanish over a
+card; `dim` reaches 3:1 on both (COMP-178), so the edge is always there, as the edge of an
+unchecked checkbox is. Its 1dp is the divider's weight, a boundary rather than a control's outline.
+
+What those call sites use that these deliberately do not take:
+
+- **A destructive item.** No call site has one (Log out is an ordinary action), and `destructive`
+  text on the `chip` panel is 3.65:1 in three presets (decision 100 in #1). A destructive action
+  in a menu opens an `AlertDialog` with a destructive affirmative.
+- **A trailing icon, a keyboard shortcut and supporting text** on an item: no call site has one.
+- **An offset, a scroll state, custom properties, a shape, colours or elevation** for the menu:
+  no call site sets one, and the panel's look is the library's (the invariant on surfaces).
+- **An editable or filterable select field** (Material's editable exposed menu, a combo box): no
+  call site types into one. A timezone list that needs searching is a later issue.
+- **A placeholder or no selection** in `SelectField`: every field shows a current value.
+- **A heading item.** The "Signed in as" line is an `AppText` in the menu's content, `Meta` and
+  `dim` with `spacing.lg` across and `spacing.sm` down, not a component.
+- **An enter and exit animation.** Material scales and fades its menu in; this one appears and
+  disappears, which a screenshot and a test can hold still.
+- **Material's `MenuAnchorType`, `menuAnchor` and the box scope** of `ExposedDropdownMenuBox`:
+  `SelectField` is the box, the anchor and the menu in one.
+
 ---
 
 ## Traceability
@@ -1325,6 +1497,7 @@ What those call sites use that these deliberately do not take:
 | COMP-185 | `CardTest.kt::aTapAnywhereOnAClickableCardCallsOnClickOnce`, `::aClickableCardIsOneButtonNodeReadingItsContent`, `::aClickableCardHasTheMinimumTouchTarget`, `::aControlInAClickableCardKeepsItsOwnNodeAndTap`; the ripple is drawn only while pressed, so it is checked by eye |
 | COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |
 | COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress/<brand>-<mode>.png`) |
+| COMP-048 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenusScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/menus/<brand>-<mode>.png`) |
 | COMP-190 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressBarTest.kt::theBarIsAsWideAsAllowedAndItsHeightHigh`, `::theIndicatorFillsTheFractionFromTheStart`, `::anEmptyFractionDrawsTheTrackOnly`, `::aFractionAboveOneFillsTheBar`, `::aFractionBelowZeroIsTheTrackOnly`, `::theEndsAreRounded`, `::inARightToLeftLayoutTheIndicatorStartsAtTheRight` |
 | COMP-191 | `ProgressBarTest.kt::aNaNFractionFails` |
 | COMP-192 | `ProgressBarTest.kt::inACardTheTrackIsBg`, `::inADialogTheTrackIsBg`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LoadingSpinnerTest.kt::inACardTheTrackIsBg`; the COMP-047 screenshots |
@@ -1332,3 +1505,15 @@ What those call sites use that these deliberately do not take:
 | COMP-194 | `LoadingSpinnerTest.kt::theSpinnerIsTheDiameterSquare`, `::whenItFirstDrawsTheArcRunsFromTwelveToThree`, `::theArcTurnsAQuarterEvery250ms`, `::theArcTurnsOnceASecondAndRepeats`, `::theRingIsItsStrokeWideAndTheCentreIsClear`, `::aSmallerSizeDrawsTheRingInsideIt`, `::aWideSizeFitsTheRingToItsHeight` |
 | COMP-195 | `LoadingSpinnerTest.kt::theSpinnerReportsIndeterminateProgress`, `::theSpinnerHasNoClickActionAndNoText` |
 | COMP-196 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressContrastTest.kt::theIndicatorReachesThreeOnChipAndBgOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree` |
+| COMP-200 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DropdownMenuTest.kt::aCollapsedMenuShowsNothing`, `::anExpandedMenuIsAPopupHoldingItsItems`, `::thePanelIsAChipFillWithMenuCornersAndADimOutline`, `::thePanelIsPaddedSmallAboveTheFirstItemAndBelowTheLast`, `::aNarrowMenuIsTheMinimumWidth`, `::thePanelIsAsWideAsItsWidestItem`, `::aWideMenuIsTheMaximumWidth`; the COMP-048 screenshots |
+| COMP-201 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenuPositionTest.kt` (every test); `DropdownMenuTest.kt::theMenuOpensBelowItsAnchor` |
+| COMP-202 | `DropdownMenuTest.kt::aTallMenuStopsAtTheWindowMarginAndScrolls` |
+| COMP-203 | `DropdownMenuTest.kt::aTapOnAnItemCallsItsOnClickAndNothingElse`, `::theBackGestureCallsOnDismissRequestOnce`, `::aTapOutsideCallsOnDismissRequestOnce`, `::nothingClosesTheMenuButTheCaller` |
+| COMP-204 | `DropdownMenuTest.kt::theMenuIsAFocusablePopup`, `::anExpandedMenuIsAPopupHoldingItsItems` |
+| COMP-205 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DropdownMenuItemTest.kt::anItemIsAsWideAsTheMenuATouchTargetHighWithItsTextAtThePadding`, `::theTextIsBodyFg`, `::aLeadingIconIsFgInTheSlotBeforeTheText`, `::aCheckedItemDrawsAnFgCheckInTheSlot`, `::anUncheckedItemKeepsTheSlotEmpty`, `::anIconAndACheckTogetherFail`, `::aBlankTextFails` |
+| COMP-206 | `DropdownMenuItemTest.kt::aTapCallsOnClickOnce`, `::aTapOnACheckableItemCallsOnClickOnce`, `::aDisabledItemIgnoresTapsAndDrawsAtTheDisabledOpacity` |
+| COMP-207 | `DropdownMenuItemTest.kt::anActionItemIsOneButtonNode`, `::aCheckableItemIsACheckboxNodeWithItsState`, `::anUncheckedItemIsOff` |
+| COMP-208 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `::theSelectedLabelIsBodyFgAndTheArrowDimAtTheEnd`, `::aLongLabelWrapsAndTheFieldGrows`, `::inACardTheFieldIsBg`, `::inADialogTheFieldIsBg` |
+| COMP-209 | `SelectFieldTest.kt::aTapOpensTheMenuAsWideAsTheFieldWithTheSelectedOptionChecked`, `::choosingAnOptionReportsItsIndexOnceAndClosesTheMenu`, `::choosingTheSelectedOptionReportsItToo`, `::theBackGestureClosesTheMenuWithoutReporting`, `::theFieldDrawsSelectedIndexAndNothingElse`, `::aDisabledFieldIgnoresTapsAndIsDimmed` |
+| COMP-210 | `SelectFieldTest.kt::theFieldIsOneDropdownListNodeWithItsDescriptionAndValue`, `::theOptionsAreASelectableGroupOfRadioButtons`, `::aBlankDescriptionFails`, `::noOptionsFail`, `::aBlankOptionFails`, `::aSelectedIndexOutsideTheOptionsFails` |
+| COMP-211 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenuContrastTest.kt::anItemsInkReachesFourAndAHalfOnThePanel`, `::theFieldsTextReachesFourAndAHalfOnBothRestingFills`, `::theOutlineAndTheArrowReachThreeOnChipAndBg` |
