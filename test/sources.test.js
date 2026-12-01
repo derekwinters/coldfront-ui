@@ -1,6 +1,6 @@
 // The token source (docs/spec/tokens.md §2): TOK-030 … TOK-033.
 import { describe, it, expect } from "vitest";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, jsonFiles, leaves, node, readJson, tokenTree } from "./helpers.js";
 
@@ -11,11 +11,21 @@ const CHORES = join(TOKENS, "brand/chores/design-tokens");
 describe("TOK-030: DTCG sources under tokens/shared and tokens/brand/<brand>", () => {
   it("has exactly the shared tier and the brand folders", () => {
     expect(readdirSync(TOKENS).sort()).toEqual(["brand", "shared"]);
-    expect(readdirSync(join(TOKENS, "brand"))).toEqual(["chores"]);
+    expect(readdirSync(join(TOKENS, "brand")).sort()).toEqual([
+      "chores",
+      "interval",
+      "stretch",
+      "vocabulary",
+      "water",
+    ]);
   });
 
   it("every token is DTCG: an object carrying $value, never a bare value", () => {
-    for (const file of jsonFiles(join(TOKENS, "shared")).concat(jsonFiles(CHORES))) {
+    const brandSets = jsonFiles(join(TOKENS, "brand")).filter(
+      (f) => /\/brand\/[^/]+\/(dark|light)\.json$/.test(f),
+    );
+    expect(brandSets.length).toBe(10);
+    for (const file of jsonFiles(join(TOKENS, "shared")).concat(jsonFiles(CHORES), brandSets)) {
       const walk = (n, path) => {
         for (const [k, v] of Object.entries(n)) {
           if (k.startsWith("$")) continue;
@@ -54,6 +64,7 @@ describe("TOK-032: the shared colour-role vocabulary", () => {
     "line",
     "chip",
     "accent",
+    "on-accent",
     "recovery",
     "neutral",
     "destructive",
@@ -64,7 +75,7 @@ describe("TOK-032: the shared colour-role vocabulary", () => {
   ];
   const vocabulary = readJson(join(SHARED, "color-roles.json"));
 
-  it("names exactly the roles of decision 7, each described", () => {
+  it("names exactly the roles of decision 7 plus on-accent, each described", () => {
     const roles = Object.keys(vocabulary.color).filter((k) => !k.startsWith("$"));
     expect(roles).toEqual(ROLES);
     for (const role of ROLES) {
@@ -93,8 +104,25 @@ describe("TOK-033: every alias resolves within its own set", () => {
     ["chores", CHORES],
   ])("%s", (_name, dir) => {
     const tree = tokenTree(dir);
+    checkAliases(tree);
+  });
+
+  // A brand's colour set for one mode, with its brand's design-tokens tree (TOK-033).
+  it.each(
+    ["chores", "interval", "stretch", "vocabulary", "water"].flatMap((b) => [
+      [b, "dark"],
+      [b, "light"],
+    ]),
+  )("%s %s colour set", (brand, mode) => {
+    const legacy = join(TOKENS, "brand", brand, "design-tokens");
+    const tree = existsSync(legacy) ? tokenTree(legacy) : {};
+    const set = readJson(join(TOKENS, "brand", brand, `${mode}.json`));
+    checkAliases({ ...tree, color: { ...(tree.color ?? {}), ...set.color } });
+  });
+
+  function checkAliases(tree) {
     const all = leaves(tree);
     expect(all.length).toBeGreaterThan(0);
     for (const [, value] of all) resolve(tree, value);
-  });
+  }
 });

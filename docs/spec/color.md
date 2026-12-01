@@ -326,8 +326,8 @@ function.
 | COLOR-040 | `test/brands.test.js` › *COLOR-040*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::bodyTextReachesFourAndAHalf` |
 | COLOR-041 | `test/brands.test.js` › *COLOR-041*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::primaryButtonTextReachesFourAndAHalf` |
 | COLOR-042 | `test/brands.test.js` › *COLOR-042*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::secondaryTextReachesThree` |
-| COLOR-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheBrandsColorsAndSpacing` |
-| COLOR-051 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::followsTheSystemLightSetting`; `ColdfrontThemeNightTest.kt::followsTheSystemDarkSetting` |
+| COLOR-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheBrandsColorsAndSpacing`, `::spacingDefaultsToTheDefaultScale` |
+| COLOR-051 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::followsTheSystemLightSetting`, `::followsTheSystemDarkSetting` |
 | COLOR-052 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesAppColorsUnchanged` |
 | COLOR-053 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::colorsOutsideTheThemeFail` |
 | COLOR-054 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::aNestedThemeWins` |

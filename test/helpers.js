@@ -1,6 +1,6 @@
 // Shared helpers for the token tests: build the tokens into a temporary directory, and read the
 // DTCG source trees the way the build merges them.
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,8 +15,9 @@ export async function buildIntoTemp({ root = ROOT } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "coldfront-tokens-"));
   const outDir = join(dir, "dist");
   const kotlinFile = join(dir, "GeneratedTokens.kt");
-  await build({ root, outDir, kotlinFile });
-  return { dir, outDir, kotlinFile };
+  const brandKotlinFile = join(dir, "GeneratedBrandColors.kt");
+  await build({ root, outDir, kotlinFile, brandKotlinFile });
+  return { dir, outDir, kotlinFile, brandKotlinFile };
 }
 
 export const readText = (path) => readFileSync(path, "utf8");
@@ -65,3 +66,16 @@ export function leaves(tree, path = [], acc = []) {
 // Parses `--name: value;` declarations, in order.
 export const cssDeclarations = (css) =>
   [...css.matchAll(/^\s*--([\w-]+):\s*(.+);$/gm)].map(([, name, value]) => [name, value]);
+
+// Resolves a value through `{alias}` references within `tree`, to the raw value at the end.
+export function resolveAlias(tree, raw) {
+  const m = typeof raw === "string" && raw.match(/^\{([^}]+)\}$/);
+  return m ? resolveAlias(tree, node(tree, m[1]).$value) : raw;
+}
+
+// A copy of the committed token sources in a temporary root, for building variants of them.
+export function copyOfSources() {
+  const root = mkdtempSync(join(tmpdir(), "coldfront-src-"));
+  cpSync(join(ROOT, "tokens"), join(root, "tokens"), { recursive: true });
+  return root;
+}
