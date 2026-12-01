@@ -7,7 +7,7 @@ same pull request.
 | --- | --- | --- |
 | [repository.md](repository.md) | REPO-001 … REPO-004 | Pull request titles and the checks that guard `main` |
 | [build.md](build.md) | BUILD-001 … BUILD-014 | The Android library build, its compatibility floor and the pull request gates |
-| [tokens.md](tokens.md) | TOK-001 … TOK-073 | Design tokens: the spacing scale, the shared token source and its web and Kotlin outputs, the `chores` brand |
+| [tokens.md](tokens.md) | TOK-001 … TOK-084 | Design tokens: the spacing scale, the shared token source and its web and Kotlin outputs, the `chores` brand and its Kotlin constants |
 | [color.md](color.md) | COLOR-001 … COLOR-080 | Colour roles, the brand presets and their values, contrast, `ColdfrontTheme` and its Material mapping, chores' runtime palette |
 | [typography.md](typography.md) | TYPE-001 … TYPE-050 | The text and numeric roles, their tokens, the bundled JetBrains Mono and its licence, `AppText`, `NumericText` and the Material type mapping |
 | [components.md](components.md) | COMP-001 … COMP-123 | The control tokens, the buttons and icon buttons, the inputs (toggle, steppers, choice chips, number field, duration picker), the screen structure (screen header, stock list item, the three screen layouts and their system-bar insets), their touch targets, labels, accessibility and disabled state |
