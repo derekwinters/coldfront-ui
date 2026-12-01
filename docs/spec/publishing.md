@@ -66,6 +66,13 @@ The `:coldfront-ui` module applies `maven-publish` and publishes its `release` v
 - **PUB-012** The package is not published to any npm registry. The tarball attached to the
   release is the only distribution, because GitHub Packages npm needs a token for every install,
   including a Docker build and Dependabot, and nothing consumes a registry today.
+- **PUB-013** The packed `package.json` constrains no consumer: it declares no `engines` and no
+  install lifecycle script (`preinstall`, `install`, `postinstall`). Its files are plain data, an
+  ES module of `export const` object literals with no import, CSS custom properties and JSON, which
+  any ES-module bundler or runtime reads, so nothing about the installing app's Node needs
+  checking. npm reads `engines` from an installed package, so the token build's Node floor
+  declared there warned (`EBADENGINE`) on every install by an app on an older Node; that floor is
+  `devEngines`, which npm applies only to this repository's own commands (TOK-074).
 
 ## 3. On a release
 
@@ -81,7 +88,7 @@ release-please's own `release_created` output instead.
 - **PUB-022** The Maven publication (PUB-001 … PUB-007) is published to GitHub Packages,
   `https://maven.pkg.github.com/derekwinters/coldfront-ui`, authenticated by the job's
   `GITHUB_TOKEN`.
-- **PUB-023** The npm tarball (PUB-010, PUB-011) is uploaded to the release as an asset, replacing
+- **PUB-023** The npm tarball (PUB-010 … PUB-013) is uploaded to the release as an asset, replacing
   an asset of the same name on a re-run. It installs from
   `https://github.com/derekwinters/coldfront-ui/releases/download/vX.Y.Z/derekwinters-coldfront-ui-X.Y.Z.tgz`
   with no credentials.
@@ -129,6 +136,7 @@ release-please's own `release_created` output instead.
 | PUB-010 | `.github/scripts/tests/test_check_publication.py::TestTheTarball`; run by `.github/workflows/publish.yml` step *Check the npm tarball* |
 | PUB-011 | `.github/scripts/tests/test_check_publication.py::TestTheTarball` |
 | PUB-012 | `.github/scripts/tests/test_publish_workflows.py::TestTheNpmJob` |
+| PUB-013 | `.github/scripts/tests/test_check_publication.py::TestTheTarball` (consumer constraints); `test/package.test.js` › *TOK-074* |
 | PUB-020 | `.github/scripts/tests/test_publish_workflows.py::TestTheReleaseRun` |
 | PUB-021 | `.github/scripts/tests/test_publish_workflows.py::TestTheMavenJob`, `TestTheNpmJob` (version check before publishing) |
 | PUB-022 | `.github/scripts/tests/test_publish_workflows.py::TestTheMavenJob` |

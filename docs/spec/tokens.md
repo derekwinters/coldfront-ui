@@ -185,6 +185,11 @@ entry to `ColdfrontBrand`, and list its values on the colour page. A set may ali
   generated Kotlin unchanged.
 - **TOK-073** Line, statement, function and branch coverage of the token build code (`src/`) is
   100%; Vitest fails below it (decision 13 in #1).
+- **TOK-074** The token build needs Node 22 or newer (Style Dictionary and Vitest require it).
+  `package.json` declares that as `devEngines.runtime` (`node`, `>=22`, `onFail: error`), so npm
+  refuses to install or run this repository's scripts on an older Node, and not as `engines`,
+  which npm would check in every app that installs the package (PUB-013). The workflows that build
+  the tokens, `tokens.yml` and `publish.yml`, set up Node 22.
 
 ---
 
@@ -217,3 +222,4 @@ entry to `ColdfrontBrand`, and list its values on the colour page. A set may ali
 | TOK-071 | `test/package.test.js` › *TOK-071* |
 | TOK-072 | `test/package.test.js` › *TOK-072* |
 | TOK-073 | `vitest.config.js` (`coverage.thresholds`), run by `.github/workflows/tokens.yml` |
+| TOK-074 | `test/package.test.js` › *TOK-074* |

@@ -1,4 +1,4 @@
-// The npm package, its release and its CI (docs/spec/tokens.md §3, §7): TOK-042, TOK-070 … TOK-072.
+// The npm package, its release and its CI (docs/spec/tokens.md §3, §7): TOK-042, TOK-070 … TOK-074.
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";
 import { ROOT, readJson, readText } from "./helpers.js";
@@ -74,5 +74,24 @@ describe("TOK-072: the tokens workflow", () => {
     const uses = yml.match(/uses:\s*\S+/g) ?? [];
     expect(uses.length).toBeGreaterThan(0);
     for (const u of uses) expect(u).toMatch(/@[0-9a-f]{40}$/);
+  });
+});
+
+describe("TOK-074: the build's Node floor binds this repository, not its consumers", () => {
+  it("declares Node 22 as devEngines, failing on an older Node", () => {
+    expect(pkg.devEngines).toEqual({
+      runtime: { name: "node", version: ">=22", onFail: "error" },
+    });
+  });
+
+  it("declares no engines, which npm would check in every app that installs the package (PUB-013)", () => {
+    expect(pkg).not.toHaveProperty("engines");
+  });
+
+  it("builds the tokens on Node 22 in every workflow that builds them", () => {
+    for (const workflow of ["tokens.yml", "publish.yml"]) {
+      const yml = readText(join(ROOT, ".github/workflows", workflow));
+      expect(yml, workflow).toMatch(/uses: actions\/setup-node@[0-9a-f]{40}.*\n\s+with:\n\s+node-version: '22'\n/);
+    }
   });
 });
