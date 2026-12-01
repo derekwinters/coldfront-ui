@@ -11,7 +11,8 @@ screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, 
 `DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`) and the free-text field (§17, new: the
 apps drew their own or Material's) and the borderless `TextButton` (COMP-007, new: Simple Stretch
 and chores-web-android use Material's) and the checkbox and radio buttons (§18, new: Simple Stretch
-and chores-web-android use Material's `Checkbox` and `RadioButton`). The
+and chores-web-android use Material's `Checkbox` and `RadioButton`) and the divider and the card
+(§19, new: Simple Stretch and chores-web-android use Material's `HorizontalDivider` and `Card`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -28,9 +29,10 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, any other
 > labelled action `TextButton`, an icon-only action one of the three icon buttons, a checkbox
 > `Checkbox` or `CheckboxRow`, a choice of one among labelled options `RadioGroup`, and a dialog
-> `AlertDialog`. Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
-> `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton` and
-> `AlertDialog` are not on an app's compile classpath at all; the
+> `AlertDialog`, a rule between rows `HorizontalDivider`, and a surface that groups content `Card`.
+> Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
+> `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
+> `AlertDialog`, `HorizontalDivider` and `Card` are not on an app's compile classpath at all; the
 > components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
 > Material only for the ripple.
 
@@ -65,8 +67,8 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > input holds its own copy of the value in `remember` state that can drift from the caller's.
 
 > **Invariant — an input learns what it sits on from the dialog, never from its caller.** An
-> input's resting fill is `chip` on a screen and `bg` inside `AlertDialog` (COMP-136), and the
-> dialog panel is what tells it so. No input takes a parameter for it, so a field put in a dialog
+> input's resting fill is `chip` on a screen and `bg` inside `AlertDialog` (COMP-136) or a `Card`
+> (COMP-184), and the dialog panel or the card is what tells it so. No input takes a parameter for it, so a field put in a dialog
 > cannot be drawn without its box because the caller forgot an argument, and no screen can ask for
 > the dialog's fill outside one.
 
@@ -101,6 +103,13 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
 > `FormLayout` take the header's parameters (title, back, action) and call `ScreenHeader`
 > themselves, so a screen cannot put a different bar, or a second action, in its place.
+
+> **Invariant — a surface is flat and has no colour of its own to pick.** `Card` is a `chip` fill
+> and nothing else: no shadow, no elevation, no outline, and no colour, container or shape
+> parameter. Depth would be a second way of telling surfaces apart that the roles do not carry
+> (the FAB is flat for the same reason, decision 44 in #1), and a fill picked per call site is a
+> colour the contrast rules have not seen. A card that must look different — a warning, an unread
+> row, a selected option — is a different component, or stays the app's own.
 
 > **Invariant — the touch target is laid out, not only drawn.** Every control measures at least
 > `size.touch-target` (48dp) in both directions and the whole of that area takes the click, so a
@@ -153,6 +162,8 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `size.radio-button.dot` | 8 | … the selected option's dot |
 | `radius.checkbox` | 2 | The checkbox's corners (COMP-170) |
 | `border.selection.width` | 2 | The unchecked checkbox's and unselected radio button's outline, and the check's stroke (COMP-170, COMP-175) |
+| `radius.card` | 12 | `Card`'s corners (COMP-182) |
+| `border.divider.width` | 1 | `HorizontalDivider`'s thickness (COMP-180) |
 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
@@ -192,6 +203,10 @@ The selection sizes are what Simple Stretch and chores-web-android render throug
 2dp stroke. Material's selected radio button is a 2dp ring around a 12dp dot, both in its primary
 colour; here the selected circle is filled `accent` and the dot is `onAccent` (COMP-175), so it is
 8dp, leaving a 6dp `accent` ring around it as wide as the toggle's 3dp inset is at its size.
+
+The surface sizes are what Simple Stretch and chores-web-android render through Material 3's `Card`
+and `HorizontalDivider`: the card's medium shape, 12dp corners (chores' own `Corner.md`, which it
+uses for the shadow it draws around a selected theme card), and the divider's 1dp thickness.
 
 The structure sizes are what the apps render through Material 3: its 24dp icon grid (their back
 arrow was Material's `ArrowBack`) and its `ListItem`'s 56dp one-line and 72dp two-line rows.
@@ -292,7 +307,7 @@ no elevation of its own.
 ## 4. Behaviour every control shares
 
 COMP-020 and COMP-021 are the buttons'; COMP-022 to COMP-024 hold for every control on this page,
-the inputs (§6 to §10, §17 and §18) included, each of which states its own click and accessibility behaviour.
+the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, each of which states its own click and accessibility behaviour.
 
 - **COMP-020** A click calls `onClick` once. A disabled control ignores clicks.
 - **COMP-021** Each button is one node to accessibility services: role `Button`, its text or
@@ -400,6 +415,22 @@ the inputs (§6 to §10, §17 and §18) included, each of which states its own c
 | stretch | ![stretch selection, dark](../screenshots/components/selection/stretch-dark.png) | ![stretch selection, light](../screenshots/components/selection/stretch-light.png) |
 | chores | ![chores selection, dark](../screenshots/components/selection/chores-dark.png) | ![chores selection, light](../screenshots/components/selection/chores-light.png) |
 | vocabulary | ![vocabulary selection, dark](../screenshots/components/selection/vocabulary-dark.png) | ![vocabulary selection, light](../screenshots/components/selection/vocabulary-light.png) |
+
+- **COMP-046** A surfaces sheet per brand and mode — on `bg`, a list of `StockListItem`s with a
+  `HorizontalDivider` between them, as Simple Stretch's settings and goals lists draw them; and
+  beside it two cards side by side holding a stat each, as Stretch's trends screen does, a
+  clickable card, as chores' dashboard draws a person, a card holding a `HorizontalDivider` between
+  two lines of text, as chores' expanded chore row does, and a card holding a `StockListItem` with
+  a `Toggle` and a `CountStepper`, resting on `bg` (COMP-184) — rendered inside
+  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval surfaces, dark](../screenshots/components/surfaces/interval-dark.png) | ![interval surfaces, light](../screenshots/components/surfaces/interval-light.png) |
+| water | ![water surfaces, dark](../screenshots/components/surfaces/water-dark.png) | ![water surfaces, light](../screenshots/components/surfaces/water-light.png) |
+| stretch | ![stretch surfaces, dark](../screenshots/components/surfaces/stretch-dark.png) | ![stretch surfaces, light](../screenshots/components/surfaces/stretch-light.png) |
+| chores | ![chores surfaces, dark](../screenshots/components/surfaces/chores-dark.png) | ![chores surfaces, light](../screenshots/components/surfaces/chores-light.png) |
+| vocabulary | ![vocabulary surfaces, dark](../screenshots/components/surfaces/vocabulary-dark.png) | ![vocabulary surfaces, light](../screenshots/components/surfaces/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -661,7 +692,8 @@ one of these three.
   radio button's circle (COMP-175). Everything else about them is unchanged: a selected chip,
   a checked toggle or checkbox and a selected radio button stay `accent`, an outline stays `dim`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
   draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
-  keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected.
+  keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected (a `Card` makes the same
+  change for what it holds, COMP-184).
 - **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
   (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill:
   `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
@@ -963,6 +995,100 @@ What those call sites use that these deliberately do not take:
 - **A separate accessibility description.** The label is drawn, so it is what a screen reader says;
   `ChoiceChips`' `descriptions` exist for one-letter labels, which no call site here has.
 
+## 19. Divider and card
+
+- **COMP-180** `HorizontalDivider(modifier = Modifier)` is a rule as wide as it is allowed and
+  exactly `border.divider.width` high, filled `line`, with no space of its own above, below or at
+  either end: the space around it is the caller's, given through `modifier` (chores pads its
+  dividers `Space.lg` above and below). It is drawn with Compose Foundation, never Material's
+  `HorizontalDivider`.
+- **COMP-181** The divider is nothing to accessibility services: it adds no node, so a screen
+  reader moves from the row above it to the row below.
+- **COMP-182** `Card(modifier = Modifier, onClick = null, content)` is a surface filled `chip` with
+  `radius.card` corners that clip what it holds, with no shadow, elevation or outline (the
+  invariant on surfaces). `content` is a column, padded `spacing.md` on every side, starting at the
+  top start; the card is as large as its content and padding unless `modifier` sizes it
+  (`fillMaxWidth()`, a `weight` in a row). It is drawn with Compose Foundation, never Material's
+  `Card`.
+- **COMP-183** Without `onClick` the card adds nothing to accessibility services: no click action,
+  no role and no node of its own, so what it holds keeps its own nodes.
+- **COMP-184** Inside a card an input rests on `bg` instead of `chip`, exactly as inside a
+  dialog's panel (COMP-136): a field's fill, an unselected chip, a stepper button, an unchecked
+  toggle's track, an unchecked checkbox's box and an unselected radio button's circle. Everything
+  else about them, and every input outside a card, is unchanged.
+- **COMP-185** With `onClick`, the card is a control (COMP-022 to COMP-024): a tap anywhere on it
+  calls `onClick` once and shows the ripple, in `fg`, clipped to the card's corners; it measures at
+  least `size.touch-target` in both directions; and it is one node to accessibility services, role
+  `Button`, whose text is everything its content says, read together. A control inside it — a
+  `TextButton`, an icon button, a toggle — keeps its own node, and a tap on that control calls that
+  control only, never `onClick`.
+- **COMP-186** In every preset `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
+  `chip`, and `chip` and `line` each differ from `bg`. Neither the card's edge nor the divider is
+  held to 3:1 (see below).
+
+The call sites are Simple Stretch's and chores-web-android's. Stretch draws a `HorizontalDivider()`
+under every list row (goals, stretches, schedules, skip days, settings, the session), and one
+between today's upcoming and past reminders; chores-web-android draws `Divider(modifier =
+Modifier.padding(…))` between the sections of its settings screens and a `HorizontalDivider()`
+above an expanded chore's details and in the user menu. None sets a colour or a thickness, and the
+only spacing is the caller's padding, so the divider takes `modifier` and nothing else. Material
+draws it in `outlineVariant`: for Stretch that is its `line` already (COLOR-013's stretch row), and
+chores, which never set `outlineVariant`, drew Material's baseline grey-violet, `#49454F` dark and
+`#CAC4D0` light, which is no chores colour; here it is `line`, chores' `surface2`, the subtle line
+chores' web app draws.
+
+Every card call site is Material's default `Card`, a filled container sized by its modifier, with
+the content padded by the caller: 12dp in all of Stretch's (its trends stats and score, the
+schedule editor's reminder times, the home screen's warning) and `Space.md` (12dp) in most of
+chores' (its chore rows, logs, user rows, theme options), `Space.lg` (16dp) in its dashboard and
+user detail, and `Space.xl` in the login and setup panels. The padding is the card's own here,
+`spacing.md`, so cards agree with each other: chores' dashboard and user detail cards draw 4dp
+tighter, and its login and setup panels 12dp tighter. The fill is `chip`, the role for raised
+fills on `bg` (COLOR-001), which is chores' `surface`, the surface its web app gives cards; chores'
+dashboard and stats cards asked Material for `surfaceVariant` (its `surface2`) because Material's
+default card colour was not a chores colour at all.
+
+Chores' clickable cards (the chore row that expands, the activity log entry, the dashboard's
+person, the points log entry, the theme options) put `Modifier.clickable` on Material's card: a
+ripple not clipped to its corners, and no role. `onClick` is that, done once: the ripple follows
+the corners and the card is a `Button` whose label is its text (COMP-185). The content is the
+caller's text, so a screen reader reads that and no `contentDescription` is required (the
+invariant on labels asks for one only where the drawing is not a label). Chores' user row and theme
+admin row hold an icon button beside the clickable area; a control inside a clickable card keeps
+its own node and its own tap, as Material's clickable card does.
+
+Inside a card an input rests on `bg` (COMP-184) for the same reason as in a dialog: the card is
+`chip`, which is every input's resting fill, so a toggle's track, a field or a stepper button
+would vanish on it. Stretch's schedule editor puts an icon button in a card and chores' user detail
+a filled button, neither of which rests on `chip`; the rule is there so the next card with a
+`Toggle` in it does not lose the track.
+
+Neither boundary reaches 3:1, and neither is asked to. `chip` on `bg` is 1.10:1 (chores light) to
+1.29:1 (stretch dark), and `line` on `bg` 1.03:1 (chores light) to 1.99:1 (stretch dark). WCAG's
+non-text contrast (1.4.11) covers what is needed to identify a control or understand a graphic: a
+divider repeats the separation its rows' spacing already makes, and a card groups content that
+says what it is, so neither edge carries anything that is lost without it, as the edge of a list
+row with no fill carries nothing (COMP-110). A clickable card is identified by its text, like a
+list row that opens a screen, not by its outline. What does carry meaning, the text inside, is
+held to 4.5:1 (COMP-186). Raising `chip` to 3:1 on `bg` would make it a mid-tone that `fg` and
+`dim` text could no longer both reach 4.5:1 on, in every preset.
+
+What those call sites use that these deliberately do not take:
+
+- **Elevation and a shadow**: chores' login and setup panels (`Elevations.level2`) and the shadow
+  around a selected theme option. The library is flat (the invariant on surfaces); a selected
+  theme option is a `ThemeOptionCard`, which stays the app's own.
+- **A fill or container colour**: Stretch's `WarningCard` (`errorContainer`, which no role
+  carries), chores' unread notification row (`accent` at an opacity), and chores' `surfaceVariant`
+  cards, which become `chip`.
+- **A shape**: chores' notification log row's own shape.
+- **`OutlinedCard` and `ElevatedCard`**: no call site in Stretch or chores uses either.
+- **`enabled` and an `onClickLabel`** on a clickable card: no call site disables a card or names
+  its click.
+- **A padding parameter**: every card pads `spacing.md` (above).
+- **A divider's colour, thickness or inset, and a `VerticalDivider`**: no call site sets any of
+  them or draws a vertical rule; an inset divider is `Modifier.padding(start = …)`.
+
 ---
 
 ## Traceability
@@ -1058,3 +1184,11 @@ What those call sites use that these deliberately do not take:
 | COMP-176 | `RadioGroupTest.kt::aTapOnAnOptionsLabelReportsItsIndexOnce`, `::aTapOnTheSelectedOptionIsReported`, `::aCallerThatKeepsTheSelectionMovesItAndShowingItReportsNothing`, `::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
 | COMP-177 | `RadioGroupTest.kt::theOptionsAreRadioButtonsInASelectableGroup`, `::noOptionsFails`, `::aBlankOptionFails`, `::noColumnsFails`, `::aSelectedIndexOutsideTheOptionsFails` |
 | COMP-178 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionContrastTest.kt::theOutlineReachesThreeOnBgAndOnChip`, `::theMarkReachesThreeOnAccent`, `::theLabelReachesFourAndAHalfOnBgAndOnChip` |
+| COMP-046 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/surfaces/<brand>-<mode>.png`) |
+| COMP-180 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DividerTest.kt::theDividerIsALineRuleOneThickAsWideAsAllowed`, `::theDividerAddsNoSpaceOfItsOwn`, `::theCallersPaddingIsTheSpaceAroundIt` |
+| COMP-181 | `DividerTest.kt::theDividerAddsNoAccessibilityNode` |
+| COMP-182 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/CardTest.kt::theCardIsAChipFillWithCardCornersAndNoOutline`, `::theContentIsAColumnPaddedMediumFromTheTopStart`, `::theCardWrapsItsContentUnlessTheModifierSizesIt` |
+| COMP-183 | `CardTest.kt::aCardWithoutOnClickHasNoClickActionAndKeepsItsContentsNodes` |
+| COMP-184 | `CardTest.kt::anUncheckedToggleInACardRestsOnBgAndACheckedOneOnAccent`, `::aFieldAndAStepperButtonInACardRestOnBg`; the COMP-046 screenshots |
+| COMP-185 | `CardTest.kt::aTapAnywhereOnAClickableCardCallsOnClickOnce`, `::aClickableCardIsOneButtonNodeReadingItsContent`, `::aClickableCardHasTheMinimumTouchTarget`, `::aControlInAClickableCardKeepsItsOwnNodeAndTap`; the ripple is drawn only while pressed, so it is checked by eye |
+| COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |

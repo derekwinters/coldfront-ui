@@ -69,6 +69,9 @@ screenshots on every device.
 | `OutlinedTextField` for digits (the duration in `StretchEditDialog`, the minute past the hour in `ScheduleEditScreen`) | `NumberField`, which keeps digits itself; the minute's range check stays the app's, and its `isError` outline has no counterpart |
 | `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, with `TextField` and `NumberField` in its `content` |
 | `Checkbox` before a stretch's name in a clickable `Row` (`ScheduleEditScreen`'s stretch picker dialog) | `CheckboxRow(checked = s.id in selected, onCheckedChange = …, label = s.name)`: the whole row takes the tap, so the row's own `clickable` goes. Inside `AlertDialog` the box rests on `bg` (COMP-136) |
+| `HorizontalDivider()` under each list row (`GoalsScreen`, `StretchesScreen`, `SchedulesScreen`, `SkipDaysScreen`, `SettingsScreen`, `SessionScreen`'s `SessionRow`) and between today's upcoming and past reminders (`HomeScreen`) | `HorizontalDivider()`, in `line` (Stretch's `outlineVariant` already) |
+| `Card(Modifier.fillMaxWidth())` with a `Column` or `Row` padded 12dp: the daily score and `StatCard` (`TrendsScreens`), each reminder time (`ScheduleEditScreen`) | `Card(Modifier.fillMaxWidth()) { … }` (`Modifier.weight(1f)` for the stat cards), without the 12dp padding, which the card now applies (`spacing.md`); a `Row` inside keeps its own layout. The reminder card's `IconButton` becomes a `StatusIconButton` |
+| `WarningCard` (`HomeScreen`): a `Card` filled `errorContainer` | not a `Card`: the card takes no colour, and `errorContainer` is not a role (a gap, below) |
 | `Checkbox` as a `ListItem`'s `leadingContent` (`SessionScreen`'s `SessionRow`, with the progress as supporting text) | `StockListItem(entry.name, supportingText = progressLabel(entry), trailingContent = { Checkbox(checked, { onToggle() }, contentDescription = entry.name) })`. `StockListItem` has no leading slot, so the box moves to the end of the row; the `secondaryContainer` highlight has no role (a gap, below) |
 
 ## Gaps
@@ -83,8 +86,9 @@ What Stretch uses that the library has no component for. Each stays a Material w
 - **A bottom navigation bar**: `StretchBottomBar` in `ui/TopTab.kt` (`NavigationBar`).
 - **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
   `SkipDaysScreen` (`FabIconButton` is icon only).
-- **Cards, dividers and a progress bar**: `Card` (`HomeScreen`, `TrendsScreens`,
-  `ScheduleEditScreen`), `HorizontalDivider`, `LinearProgressIndicator` (`TrendsScreens`).
+- **The warning card**: `HomeScreen`'s `WarningCard` is filled `errorContainer`, which no role
+  carries, and `Card` takes no colour; it stays a Material `Card` until there is a warning surface.
+- **A progress bar**: `LinearProgressIndicator` (`TrendsScreens`).
 - **The goal ring.** `GoalRingImage` in `ui/home/HomeRing.kt` draws several arcs, one per goal;
   `ProgressRing` draws one arc and an optional outer ring.
 - **The charts** in `ui/trends/TrendCharts.kt` and the widget's renderer
@@ -102,10 +106,11 @@ What Stretch uses that the library has no component for. Each stays a Material w
 2. **Reads of the theme.** Replace `MaterialTheme.colorScheme.*` with `ColdfrontTheme.colors.*` and
    `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is
    where the unmapped slots above get a role chosen for them.
-3. **The screens the library covers**: `SettingsScreen` (list rows), `GoalsScreen` (list rows
-   and the stepper), `StretchesScreen` (list rows and FAB), `SchedulesScreen` (list rows and
-   toggles; its extended FAB stays), each onto `ListLayout`.
+3. **The screens the library covers**: `SettingsScreen` (list rows and dividers), `GoalsScreen`
+   (list rows, dividers and the stepper), `StretchesScreen` (list rows, dividers and FAB),
+   `SchedulesScreen` (list rows, dividers and toggles; its extended FAB stays), each onto
+   `ListLayout`.
 4. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s now; its time picker
-   is still a gap), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`,
-   `TrendsScreens` and the dialogs — as the gaps above are filled. Remove the app's `material3`
+   is still a gap; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen`, `HomeScreen`
+   (its warning card stays), `TrendsScreens` (its cards are `Card`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.
