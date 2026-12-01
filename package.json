@@ -15,7 +15,17 @@
     "./tokens.css": "./dist/web/tokens.css",
     "./chores": "./dist/web/chores/tokens.js",
     "./chores/tokens.css": "./dist/web/chores/tokens.css",
-    "./chores/themes.json": "./dist/web/chores/themes.json"
+    "./chores/themes.json": "./dist/web/chores/themes.json",
+    "./chores/colors": "./dist/web/chores/colors.js",
+    "./chores/colors.css": "./dist/web/chores/colors.css",
+    "./interval/colors": "./dist/web/interval/colors.js",
+    "./interval/colors.css": "./dist/web/interval/colors.css",
+    "./stretch/colors": "./dist/web/stretch/colors.js",
+    "./stretch/colors.css": "./dist/web/stretch/colors.css",
+    "./vocabulary/colors": "./dist/web/vocabulary/colors.js",
+    "./vocabulary/colors.css": "./dist/web/vocabulary/colors.css",
+    "./water/colors": "./dist/web/water/colors.js",
+    "./water/colors.css": "./dist/web/water/colors.css"
   },
   "files": [
     "dist"

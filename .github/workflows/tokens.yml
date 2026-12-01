@@ -36,8 +36,8 @@ jobs:
       - name: Build the tokens
         run: npm run build
 
-      # TOK-051: the build rewrites GeneratedTokens.kt in place. A change here means the committed
-      # file is stale: run `npm run build` and commit the result.
+      # TOK-051, COLOR-023: the build rewrites GeneratedTokens.kt and GeneratedBrandColors.kt in
+      # place. A change here means a committed file is stale: run `npm run build` and commit it.
       - name: Require the generated Kotlin to be current
         run: |
           git status --porcelain -- coldfront-ui/
