@@ -2,6 +2,18 @@
 // Rebuild with `npm run build` (docs/spec/tokens.md, TOK-050).
 package com.derekwinters.coldfront.ui
 
+internal const val SIZE_TOUCH_TARGET: Int = 48
+internal const val SIZE_BUTTON_MIN_WIDTH: Int = 58
+internal const val SIZE_BUTTON_MIN_HEIGHT: Int = 40
+internal const val SIZE_ICON_BUTTON_STATUS: Int = 38
+internal const val SIZE_ICON_BUTTON_TRANSPORT: Int = 50
+internal const val SIZE_ICON_BUTTON_FAB: Int = 56
+internal const val RADIUS_BUTTON: Int = 8
+internal const val RADIUS_FAB: Int = 16
+internal const val BORDER_DASHED_WIDTH: Int = 2
+internal const val BORDER_DASHED_DASH: Int = 4
+internal const val BORDER_DASHED_GAP: Int = 2
+internal const val OPACITY_DISABLED: Float = 0.38f
 internal const val SPACING_XS: Int = 4
 internal const val SPACING_SM: Int = 8
 internal const val SPACING_MD: Int = 12

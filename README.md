@@ -21,14 +21,16 @@ Both outputs share one version, cut by release-please from Conventional Commits.
 
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
-Dictionary into the web package and into the Kotlin the library reads), colour and typography
-exist so far: every brand's dark and light colour roles, `ColdfrontTheme`, and the text and
-numeric roles:
+Dictionary into the web package and into the Kotlin the library reads), colour, typography and
+the buttons exist so far: every brand's dark and light colour roles, `ColdfrontTheme`, the text
+and numeric roles, and the six buttons:
 
 ```kotlin
 ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
     AppText("Today", role = TextRole.Title)
     NumericText("1,470", NumericRole.Large)     // JetBrains Mono, tabular figures
+    PrimaryButton("Log 250 ml", onClick = { /* … */ })
+    StatusIconButton(icon, contentDescription = "Settings", onClick = { /* … */ })
 }
 ```
 
@@ -36,7 +38,10 @@ On the web, `@derekwinters/coldfront-ui/<brand>/colors.css` declares `--color-<r
 `:root`, light under `[data-theme="light"]`) and `/<brand>/colors` exports the same as JavaScript.
 The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
 type roles (also on the web as `--typography-<role>-<property>`) in
-[`docs/spec/typography.md`](docs/spec/typography.md). JetBrains Mono is bundled in the library under
+[`docs/spec/typography.md`](docs/spec/typography.md). `PrimaryButton`, `SecondaryButton`,
+`DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, with their
+48dp touch targets and the control tokens (`--size-*`, `--radius-*`, `--border-*`, `--opacity-*`),
+are in [`docs/spec/components.md`](docs/spec/components.md). JetBrains Mono is bundled in the library under
 the [SIL Open Font License 1.1](coldfront-ui/src/main/res/raw/coldfront_jetbrains_mono_ofl.txt). The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
 

@@ -52,3 +52,4 @@ nav:
       - Tokens: spec/tokens.md
       - Colour: spec/color.md
       - Typography: spec/typography.md
+      - Components: spec/components.md

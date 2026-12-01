@@ -29,8 +29,8 @@ internal fun coldfrontColorScheme(colors: ColdfrontColors): ColorScheme {
     )
 }
 
-/** Whichever of [a] and [b] has the higher WCAG contrast ratio with [against]. */
-private fun moreContrasting(a: Color, b: Color, against: Color): Color =
+/** Whichever of [a] and [b] has the higher WCAG contrast ratio with [against] (COLOR-060, COMP-006). */
+internal fun moreContrasting(a: Color, b: Color, against: Color): Color =
     if (contrast(a, against) > contrast(b, against)) a else b
 
 private fun contrast(a: Color, b: Color): Float {
