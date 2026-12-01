@@ -246,10 +246,12 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | chores | ![chores inputs, dark](../screenshots/components/inputs/chores-dark.png) | ![chores inputs, light](../screenshots/components/inputs/chores-light.png) |
 | vocabulary | ![vocabulary inputs, dark](../screenshots/components/inputs/vocabulary-dark.png) | ![vocabulary inputs, light](../screenshots/components/inputs/vocabulary-light.png) |
 
-- **COMP-042** A structure sheet per brand and mode — a `ListLayout` (a header with a back button
-  and an icon action, `StockListItem` rows with and without supporting text and trailing content,
-  and a FAB in the bottom slot) beside a `FormLayout` (a header with a text action, centred
-  content and the primary action) — rendered inside `ColdfrontTheme(brand, darkTheme)`, is a
+- **COMP-042** A structure sheet per brand and mode — side by side, a `ListLayout` (a header with
+  a back button and an icon action, `StockListItem` rows with and without supporting text and
+  trailing content, and a FAB in the bottom slot), a `FullBleedLayout` (a running countdown: a
+  caption at the top, a `ProgressRing` in the centre and a `TransportIconButton` at the bottom)
+  and a `FormLayout` (a header with a text action, centred content and the primary action) —
+  rendered inside `ColdfrontTheme(brand, darkTheme)`, is a
   committed screenshot, verified on every pull request.
 
 | | Dark | Light |

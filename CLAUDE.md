@@ -46,8 +46,13 @@ are its scopes; Material 3 stays `implementation`.
 
 ## Orientation
 
-- `docs/` — the MkDocs site (`mkdocs.yml`, Material theme). `docs/spec/` holds
-  the specification: every behaviour has a requirement ID, and
+- `docs/` — the MkDocs site (`mkdocs.yml`, Material theme): the overview,
+  getting started (its install snippets carry the released version, which
+  release-please rewrites), theming, the component gallery (every public
+  composable and every image under `docs/screenshots/components/`, checked by
+  `test_docs_site.py`) and the decisions page, which points to #1
+  (`docs/spec/site.md`). A new component needs a gallery section. `docs/spec/`
+  holds the specification: every behaviour has a requirement ID, and
   `docs/spec/README.md` explains the conventions.
 - `coldfront-ui/` — the Android library module (namespace
   `com.derekwinters.coldfront.ui`, Kotlin explicit API mode). Sources under
@@ -69,7 +74,7 @@ are its scopes; Material 3 stays `implementation`.
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
 - `docs/screenshots/` — the committed Roborazzi reference images, one folder
-  per area (`tokens/`, `color/`, `typography/`, `components/<component>/`), shown on the spec pages.
+  per area (`tokens/`, `color/`, `typography/`, `components/<component>/`), shown on the spec pages and the site's gallery.
 - `coldfront-ui/src/main/res/` — the library's resources: the bundled
   JetBrains Mono (`font/`) and its SIL OFL licence (`raw/`). Library
   resources carry a `coldfront_` prefix so an app's own resource of the same
@@ -77,8 +82,9 @@ are its scopes; Material 3 stays `implementation`.
 - `.github/scripts/` — repository tooling in Python, with its tests under
   `.github/scripts/tests/`. Today that is the pull-request title check, the
   checks on the artifacts a release publishes (`check_publication.py`), and
-  tests that hold the release-please config to the 0.x policy (REPO-005) and
-  the publishing workflows to their shape (`docs/spec/publishing.md`).
+  tests that hold the release-please config to the 0.x policy (REPO-005), the
+  publishing workflows to their shape (`docs/spec/publishing.md`) and the
+  documentation site to its pages (`docs/spec/site.md`).
 - `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
   `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
   assemble. `tokens.yml` runs the token tests with coverage, builds, and fails

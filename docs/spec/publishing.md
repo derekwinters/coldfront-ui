@@ -101,8 +101,8 @@ release-please's own `release_created` output instead.
 
 ## 5. Consuming a release
 
-The [README](https://github.com/derekwinters/coldfront-ui#getting-started) has the snippets an app
-copies.
+[Getting started](../getting-started.md) has the snippets an app copies, at the released version
+(SITE-020).
 
 - Android: GitHub Packages Maven needs credentials for every download, even of a public package.
   An app's build declares the repository with a GitHub username and a token that has

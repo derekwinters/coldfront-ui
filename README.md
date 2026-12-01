@@ -137,8 +137,10 @@ npm run build    # dist/ (the web package) and the library's GeneratedTokens.kt
 
 ## Documentation
 
-The site is built with MkDocs from `docs/` and published to GitHub Pages. The specification, with
-a requirement ID for every behaviour, is in [`docs/spec/`](docs/spec/README.md).
+The site — getting started, theming, the component gallery in every brand and mode, the
+specification and the decisions — is built with MkDocs from `docs/` and published to
+[GitHub Pages](https://derekwinters.github.io/coldfront-ui/). The specification, with a
+requirement ID for every behaviour, is in [`docs/spec/`](docs/spec/README.md).
 
 ```sh
 python3 -m pip install -r requirements-docs.txt
