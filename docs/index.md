@@ -9,16 +9,26 @@ The shared UI design system for Derek's apps: one token source, two outputs.
 - **A web token package** — `@derekwinters/coldfront-ui`: CSS custom properties and an ESM token
   module, attached to each GitHub Release as a tarball.
 
-Both outputs share one version, cut by release-please from Conventional Commits.
+Both outputs share one version, cut by release-please from Conventional Commits, and each release
+publishes both ([Publishing](spec/publishing.md)).
 
-!!! note "Status"
-    The repository foundation, the Android library build and the token source are in place: the
-    shared spacing scale, the colour-role vocabulary and the `chores` brand, built into the web
-    package and the library's Kotlin constants ([Tokens](spec/tokens.md)), and every brand's
-    colours with `ColdfrontTheme` ([Colour](spec/color.md)), and the text and numeric roles
-    with `AppText` and `NumericText` ([Typography](spec/typography.md)), and the buttons, icon
-    buttons, inputs, screen header, list row and screen layouts ([Components](spec/components.md)), and each release publishes both outputs ([Publishing](spec/publishing.md)). The other components are still to come; the
-    roadmap is [issue #14](https://github.com/derekwinters/coldfront-ui/issues/14) and the
-    decisions of record are [issue #1](https://github.com/derekwinters/coldfront-ui/issues/1).
+## Where to start
 
-Behaviour is set out in the [specification](spec/README.md).
+- **[Getting started](getting-started.md)** — add the library to a Gradle build, or the token
+  package to a web project.
+- **[Theming](theming.md)** — `ColdfrontTheme`, picking a brand, dark and light, and reading the
+  colours, type and spacing.
+- **[Components](components.md)** — every component, what it is for, and how it looks in every
+  brand, dark and light.
+- **[Specification](spec/README.md)** — the exact behaviour, one page per area, every requirement
+  with an ID and the test that holds it.
+- **[Decisions](decisions.md)** — where the design decisions of record are kept, and why.
+
+## What exists
+
+The token source and its web package; every brand's colours, dark and light, with
+`ColdfrontTheme`; the text and numeric roles with `AppText`, `NumericText` and the bundled
+JetBrains Mono; and the first components — the buttons and icon buttons, the inputs, the screen
+header, list row and screen layouts, and the dialog, undo bar and progress ring. The other
+components are still to come; the roadmap is
+[issue #14](https://github.com/derekwinters/coldfront-ui/issues/14).

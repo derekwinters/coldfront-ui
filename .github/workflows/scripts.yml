@@ -4,8 +4,9 @@ name: scripts
 # coverage (.coveragerc). Today that is the pull-request title check that
 # pr-title-lint.yml runs, the publication checks that publish.yml runs
 # (check_publication.py), and the tests that hold the release-please config to
-# the pre-1.0 policy (REPO-005) and the publishing workflows to their shape
-# (docs/spec/publishing.md).
+# the pre-1.0 policy (REPO-005), the publishing workflows to their shape
+# (docs/spec/publishing.md) and the documentation site to its pages
+# (docs/spec/site.md).
 
 on:
   pull_request:

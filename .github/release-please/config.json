@@ -11,7 +11,8 @@
       "prerelease": false,
       "include-component-in-tag": false,
       "extra-files": [
-        { "type": "json", "path": "package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "package.json", "jsonpath": "$.version" },
+        { "type": "generic", "path": "docs/getting-started.md" }
       ],
       "changelog-sections": [
         { "type": "feat", "section": "Features" },

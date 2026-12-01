@@ -33,6 +33,10 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  # The component gallery's brand tabs (docs/components.md).
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
 
 # A broken internal link, a link to a missing anchor, or a page left out of the nav fails the
 # build (strict turns these warnings into errors).
@@ -45,6 +49,9 @@ validation:
 
 nav:
   - Home: index.md
+  - Getting started: getting-started.md
+  - Theming: theming.md
+  - Components: components.md
   - Specification:
       - Overview: spec/README.md
       - Repository: spec/repository.md
@@ -54,3 +61,5 @@ nav:
       - Typography: spec/typography.md
       - Components: spec/components.md
       - Publishing: spec/publishing.md
+      - Documentation site: spec/site.md
+  - Decisions: decisions.md

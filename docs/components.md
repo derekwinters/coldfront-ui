@@ -1,0 +1,253 @@
+# Components
+
+Every component the library has, with what it is for and how it looks in every brand, dark and
+light. The images are the committed Roborazzi reference images that every pull request is verified
+against ([Android build](spec/build.md#2-pull-request-gates)), so the gallery shows what the
+code draws today, not a mock-up. Each component links to its specification, which has its full
+signature and behaviour.
+
+What every component shares: it reads colours, spacing and type only from
+[`ColdfrontTheme`](theming.md), so it takes the app's brand without being told; it is at least
+48dp to touch whatever it draws; it is drawn at 0.38 opacity when disabled, with its size
+unchanged; and wherever what it draws is not a label a screen reader can read — an icon, a glyph, a
+toggle — it requires a non-blank description. An input is controlled: it draws the value it is
+given and reports only what the user did. A dialog never closes itself: it reports, and the caller
+stops showing it ([Components](spec/components.md#invariants)).
+
+## Buttons
+
+Three text buttons for the actions of a screen, and three icon buttons. Each sheet shows them
+enabled, then disabled.
+
+=== "interval"
+
+    ![interval buttons, dark](screenshots/components/buttons/interval-dark.png)
+    ![interval buttons, light](screenshots/components/buttons/interval-light.png)
+
+=== "water"
+
+    ![water buttons, dark](screenshots/components/buttons/water-dark.png)
+    ![water buttons, light](screenshots/components/buttons/water-light.png)
+
+=== "stretch"
+
+    ![stretch buttons, dark](screenshots/components/buttons/stretch-dark.png)
+    ![stretch buttons, light](screenshots/components/buttons/stretch-light.png)
+
+=== "chores"
+
+    ![chores buttons, dark](screenshots/components/buttons/chores-dark.png)
+    ![chores buttons, light](screenshots/components/buttons/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary buttons, dark](screenshots/components/buttons/vocabulary-dark.png)
+    ![vocabulary buttons, light](screenshots/components/buttons/vocabulary-light.png)
+
+### `PrimaryButton`
+
+The single primary action of a screen — Start, Save: `onAccent` text on an `accent` fill.
+[Spec](spec/components.md#2-buttons)
+
+### `SecondaryButton`
+
+An optional or additive action — `+ Interval`, Skip, Custom…: `dim` text on `chip` with a dashed
+outline. [Spec](spec/components.md#2-buttons)
+
+### `DestructiveButton`
+
+A confirmed or saved-state deletion, on a `destructive` fill. Deleting something undo restores is
+not destructive and uses a plain button. [Spec](spec/components.md#2-buttons)
+
+### `StatusIconButton`
+
+A small round icon action on `chip`, such as a screen's settings. [Spec](spec/components.md#3-icon-buttons)
+
+### `TransportIconButton`
+
+The running screen's larger round control — play, pause, skip. [Spec](spec/components.md#3-icon-buttons)
+
+### `FabIconButton`
+
+The screen's floating action, an `accent` square with rounded corners, flat; it goes in
+`ListLayout`'s bottom slot. [Spec](spec/components.md#3-icon-buttons)
+
+## Inputs
+
+Controls that change a value the caller holds. Each sheet shows them enabled and disabled.
+
+=== "interval"
+
+    ![interval inputs, dark](screenshots/components/inputs/interval-dark.png)
+    ![interval inputs, light](screenshots/components/inputs/interval-light.png)
+
+=== "water"
+
+    ![water inputs, dark](screenshots/components/inputs/water-dark.png)
+    ![water inputs, light](screenshots/components/inputs/water-light.png)
+
+=== "stretch"
+
+    ![stretch inputs, dark](screenshots/components/inputs/stretch-dark.png)
+    ![stretch inputs, light](screenshots/components/inputs/stretch-light.png)
+
+=== "chores"
+
+    ![chores inputs, dark](screenshots/components/inputs/chores-dark.png)
+    ![chores inputs, light](screenshots/components/inputs/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary inputs, dark](screenshots/components/inputs/vocabulary-dark.png)
+    ![vocabulary inputs, light](screenshots/components/inputs/vocabulary-light.png)
+
+### `Toggle`
+
+An on/off switch, drawn by the library rather than Material's `Switch`; announced as a switch with
+its state. [Spec](spec/components.md#6-toggle)
+
+### `ValueStepper`
+
+`−` and `+` around a label the caller formats, for a value that is not a plain count, such as a
+time of day in 30-minute steps. [Spec](spec/components.md#7-steppers)
+
+### `CountStepper`
+
+A `ValueStepper` for a whole number in a range, with a step; each button disables itself at its end
+of the range. [Spec](spec/components.md#7-steppers)
+
+### `ChoiceChips`
+
+A row, or rows, of equal-width chips, single- or multi-select — a day of the week, a unit.
+[Spec](spec/components.md#8-choice-chips)
+
+### `NumberField`
+
+A numeric text field with an optional suffix (`kg`, `ml`) and the keyboard's action.
+[Spec](spec/components.md#9-number-field)
+
+### `DurationScrollPicker`
+
+Minutes and seconds on two scrolling drums that clamp at their ends; each drum is one adjustable
+control to a screen reader. [Spec](spec/components.md#10-duration-scroll-picker)
+
+## Screen structure
+
+A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the
+content inside them; nothing else in an app handles the system-bar insets. Each sheet shows a list
+screen, a full-bleed screen and a form screen.
+
+=== "interval"
+
+    ![interval structure, dark](screenshots/components/structure/interval-dark.png)
+    ![interval structure, light](screenshots/components/structure/interval-light.png)
+
+=== "water"
+
+    ![water structure, dark](screenshots/components/structure/water-dark.png)
+    ![water structure, light](screenshots/components/structure/water-light.png)
+
+=== "stretch"
+
+    ![stretch structure, dark](screenshots/components/structure/stretch-dark.png)
+    ![stretch structure, light](screenshots/components/structure/stretch-light.png)
+
+=== "chores"
+
+    ![chores structure, dark](screenshots/components/structure/chores-dark.png)
+    ![chores structure, light](screenshots/components/structure/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary structure, dark](screenshots/components/structure/vocabulary-dark.png)
+    ![vocabulary structure, light](screenshots/components/structure/vocabulary-light.png)
+
+### `ScreenHeader`
+
+The 72dp row at the top of a list or form screen: an optional back button, the title, and an
+optional icon or text action. [Spec](spec/components.md#11-screen-header)
+
+### `StockListItem`
+
+A list row: a headline, optional supporting text and optional trailing content such as a `Toggle`
+or a value. [Spec](spec/components.md#12-stock-list-item)
+
+### `ListLayout`
+
+A header over a scrolling list, with an optional bottom slot for a FAB — for a collection of like
+items. [Spec](spec/components.md#13-screen-layouts)
+
+### `FullBleedLayout`
+
+A free composition with no header and no list — for a screen that is one focal element, such as a
+running countdown. [Spec](spec/components.md#13-screen-layouts)
+
+### `FormLayout`
+
+An optional header, content centred, and one primary action at the bottom — for a screen that asks
+the user to read or confirm something and take one next step. [Spec](spec/components.md#13-screen-layouts)
+
+## Feedback
+
+The dialog (the library's only overlay), the undo bar and the progress ring. The dialog panels are
+drawn in the sheet rather than in windows of their own, without the platform's dimming behind
+them.
+
+=== "interval"
+
+    ![interval feedback, dark](screenshots/components/feedback/interval-dark.png)
+    ![interval feedback, light](screenshots/components/feedback/interval-light.png)
+
+=== "water"
+
+    ![water feedback, dark](screenshots/components/feedback/water-dark.png)
+    ![water feedback, light](screenshots/components/feedback/water-light.png)
+
+=== "stretch"
+
+    ![stretch feedback, dark](screenshots/components/feedback/stretch-dark.png)
+    ![stretch feedback, light](screenshots/components/feedback/stretch-light.png)
+
+=== "chores"
+
+    ![chores feedback, dark](screenshots/components/feedback/chores-dark.png)
+    ![chores feedback, light](screenshots/components/feedback/chores-light.png)
+
+=== "vocabulary"
+
+    ![vocabulary feedback, dark](screenshots/components/feedback/vocabulary-dark.png)
+    ![vocabulary feedback, light](screenshots/components/feedback/vocabulary-light.png)
+
+### `AlertDialog`
+
+A confirmation: a title, a sentence or content, Cancel and a filled affirmative, destructive when
+it deletes. It never closes itself. [Spec](spec/components.md#14-alert-dialog)
+
+### `UndoBar`
+
+A message with one action, after something undo can restore; it goes in `ListLayout`'s bottom slot.
+[Spec](spec/components.md#15-undo-bar)
+
+### `ProgressRing`
+
+Progress as a ring with content in the middle, and optionally an outer ring for an ideal pace, with
+ticks. Announced as a percentage. [Spec](spec/components.md#16-progress-ring)
+
+## Text
+
+Text is drawn in a role, never at a size ([Theming](theming.md#typography)). Typography is the same
+for every brand, so one brand's specimen shows it; each brand's `fg` and `dim` are on its swatch
+sheet.
+
+![The type specimen, dark](screenshots/typography/specimen-dark.png)
+![The type specimen, light](screenshots/typography/specimen-light.png)
+
+### `AppText`
+
+Words, in one of the five text roles — `Title`, `Body`, `BodyStrong`, `Meta`, `Section` — and the
+role's colour. [Spec](spec/typography.md#5-apptext-and-numerictext)
+
+### `NumericText`
+
+A value — a volume, a weight, a count, a time — in one of the three numeric roles, `Large`, `Stat`
+and `Inline`: JetBrains Mono, tabular figures. [Spec](spec/typography.md#5-apptext-and-numerictext)
