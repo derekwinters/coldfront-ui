@@ -11,19 +11,32 @@ The plan is issue #14 (roadmap) and the decisions of record are issue #1. Read
 #1 before making a design decision; a new decision is recorded there, not only
 in a pull request.
 
-**What exists today is the repository foundation only**: ai-sdlc, the release
-flow, the docs site and the pull-request checks. There is no Gradle build and
-no token build yet; the sections below say so where it matters, and the pull
-requests that add them extend this file.
+**What exists today**: ai-sdlc, the release flow, the docs site, the
+pull-request checks, and the Android library build (`:coldfront-ui`) with its
+coverage and screenshot gates and the first token, the spacing scale. There is
+no token build (web output) yet; the pull request that adds it extends this
+file.
 
 ## Orientation
 
 - `docs/` — the MkDocs site (`mkdocs.yml`, Material theme). `docs/spec/` holds
   the specification: every behaviour has a requirement ID, and
   `docs/spec/README.md` explains the conventions.
+- `coldfront-ui/` — the Android library module (namespace
+  `com.derekwinters.coldfront.ui`, Kotlin explicit API mode). Sources under
+  `src/main/kotlin/`, tests (JVM and Robolectric, including the Roborazzi
+  screenshot tests) under `src/test/kotlin/`. Every version is in
+  `gradle/libs.versions.toml`; repositories are declared only in
+  `settings.gradle.kts`. The versions are held at the consuming apps'
+  generation (Kotlin 2.0.21, Compose BOM 2024.12.01, minSdk 26, compileSdk 35):
+  `docs/spec/build.md` has the compatibility floor, and raising it breaks apps.
+- `docs/screenshots/` — the committed Roborazzi reference images, one folder
+  per area (`tokens/`), shown on the spec pages.
 - `.github/scripts/` — repository tooling in Python, with its tests under
   `.github/scripts/tests/`. Today that is the pull-request title check.
-- `.github/workflows/` — CI. `docs.yml` builds the site with
+- `.github/workflows/` — CI. `pr.yml` is the Android gate: unit tests,
+  `koverVerify` (100% line coverage), `verifyRoborazziDebug` and the library
+  assemble. `docs.yml` builds the site with
   `mkdocs build --strict` on every pull request and publishes it to GitHub
   Pages from `main`; `pr-title-lint.yml` checks the title; `scripts.yml` runs
   the tooling tests at 100% line coverage (`.coveragerc`); `release-please.yml`
@@ -36,8 +49,12 @@ Run the whole test suite with the command in `.ai-sdlc/repo-config.yml`
 (`commands.test`). Today:
 
 ```sh
-python3 -m unittest discover -s .github/scripts/tests
+python3 -m unittest discover -s .github/scripts/tests && ./gradlew test koverVerify verifyRoborazziDebug
 ```
+
+The Gradle half needs the Android SDK (JDK 17, `platforms;android-35`). Where
+Google's servers cannot be reached there is no local Android build at all, and
+`pr.yml` is where the build is verified.
 
 Build the docs locally with:
 
@@ -117,7 +134,15 @@ squash-merge title right per the rule above.
 
 Every visual component gets Roborazzi screenshot tests in every brand preset
 that matters, in both light and dark (decisions 8 and 12 in #1). Reference
-images are committed and verified in CI. Look at every image you commit.
+images are committed under `docs/screenshots/` and verified in CI
+(`verifyRoborazziDebug`). Look at every image you commit.
+
+To record or update images: with an Android SDK, run
+`./gradlew recordRoborazziDebug`. Without one, push the change: when `pr.yml`
+fails it records the screenshots afresh and uploads them as the `screenshots`
+artifact (BUILD-013). Download it, look at every image, and commit the ones
+under `docs/screenshots/`; the next run verifies them. CI never commits images
+itself.
 
 ## Never publish private links
 

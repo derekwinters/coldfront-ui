@@ -21,13 +21,13 @@ owners:
 # Milestones are named after versions, so they sort as semver.
 milestone_ordering: semver
 
-# The command that runs the whole test suite. Today the only code in the
-# repository is the pull-request title check under .github/scripts/, so this
-# runs its tests. It is replaced when the Gradle build and the token build land
-# (`./gradlew test` and `npm test`), and stays the single command that runs
-# everything.
+# The command that runs the whole test suite: the repository tooling's tests,
+# then the Android library's unit tests, its 100% line-coverage gate and its
+# screenshot verification (the Gradle half needs the Android SDK). The token
+# build adds `npm test` when it lands, and this stays the single command that
+# runs everything.
 commands:
-  test: python3 -m unittest discover -s .github/scripts/tests
+  test: python3 -m unittest discover -s .github/scripts/tests && ./gradlew test koverVerify verifyRoborazziDebug
 
 # Which ai-sdlc skills this repository installs. `skills-update` opens a
 # pull request when one of them changes upstream, and a name removed here

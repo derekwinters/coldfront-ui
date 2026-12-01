@@ -18,8 +18,8 @@ Both outputs share one version, cut by release-please from Conventional Commits.
 
 ## Status
 
-Only the repository foundation exists so far: ai-sdlc, the release flow, the documentation site
-and the pull-request checks. The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
+The repository foundation and the Android library build exist so far: the `:coldfront-ui` module
+with its 100% coverage and screenshot gates, and the first token, the spacing scale. The roadmap is [#14](https://github.com/derekwinters/coldfront-ui/issues/14)
 and the design decisions of record are [#1](https://github.com/derekwinters/coldfront-ui/issues/1).
 
 ## Documentation
