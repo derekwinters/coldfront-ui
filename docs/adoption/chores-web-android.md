@@ -65,11 +65,16 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `IconButton`, and the app's `ChoreActionIconButton` (`ui/chores/ChoreListScreen.kt`) | `StatusIconButton` |
 | `Button`, `OutlinedButton` | `PrimaryButton`, `SecondaryButton` |
 | `FloatingActionButton` | `FabIconButton` |
+| `OutlinedTextField` for text: names, the server address (`KeyboardType.Uri` and a placeholder), the user and theme dialogs | `TextField`, with the `label` as its `contentDescription` and, where the screen needs a visible name, an `AppText` above it; `keyboardType` and `placeholder` carry over |
+| `OutlinedTextField` for digits (every N days, day of month, month, the offline-alert days) | `NumberField` |
 
 ## Gaps
 
-- **Free-text fields.** `OutlinedTextField` is the app's most-used input (45 uses across 16 files: login, setup,
-  the chore form, settings, and the user and theme dialogs); the library's `NumberField` keeps digits only.
+- **The text fields `TextField` does not cover** ([Text field](../spec/components.md#17-text-field)):
+  the password fields in `LoginScreen` and `SetupScreen` (`PasswordVisualTransformation`; a password
+  keyboard fails in `TextField`), the theme editor's `isError` on an invalid hex colour, and the
+  read-only fields with a trailing icon that open a date picker or a menu (`ChoreFormScreen`,
+  `ActivityLogScreen`, the settings screens), which are pickers and menus rather than text.
 - **Radio buttons, menus and date pickers**: `RadioButton`, `DropdownMenu`, `DatePicker` and
   `DatePickerDialog`, and the app's own `DateFilterField` and `PollIntervalPicker`.
 - **Progress**: `CircularProgressIndicator` (29 uses, mostly loading states) and

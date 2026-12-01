@@ -109,6 +109,7 @@ private fun FeedbackSheet(title: String, modifier: Modifier = Modifier) {
                     // on bg, not on the panel's chip (COMP-136).
                     content = {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            TextField("Evening glass", onValueChange = {}, contentDescription = "Label")
                             NumberField("9999", onValueChange = {}, contentDescription = "Amount", suffix = "ml")
                             ChoiceChips(listOf("ml", "oz"), isSelected = { it == 0 }, onToggle = {})
                             CountStepper(

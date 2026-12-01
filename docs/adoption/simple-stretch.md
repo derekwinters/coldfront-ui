@@ -61,15 +61,15 @@ screenshots on every device.
 | `FloatingActionButton` (`StretchesScreen`) | `FabIconButton`, in `ListLayout`'s `bottomSlot` |
 | `Button` ("Stretch now" in `HomeScreen`) | `PrimaryButton`, which is text only: the play icon goes |
 | `OutlinedButton` | `SecondaryButton` (a dashed outline, not Material's solid one) |
-| `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, once its body has a library field (see the gaps) |
+| `OutlinedTextField` for text (the stretch's name and instructions in `StretchEditDialog`, the schedule's name in `ScheduleEditScreen`) | `TextField(value, onValueChange, contentDescription)`; the instructions take `singleLine = false, minLines = 2`. There is no floating `label`: it becomes the `contentDescription`, and the visible hint a `placeholder` ("Instructions (optional)") or an `AppText` above the field. Inside `AlertDialog` the field rests on `bg` (COMP-136) |
+| `OutlinedTextField` for digits (the duration in `StretchEditDialog`, the minute past the hour in `ScheduleEditScreen`) | `NumberField`, which keeps digits itself; the minute's range check stays the app's, and its `isError` outline has no counterpart |
+| `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, with `TextField` and `NumberField` in its `content` |
 
 ## Gaps
 
 What Stretch uses that the library has no component for. Each stays a Material widget, inside
 `ColdfrontTheme`, until the library has one.
 
-- **Free-text fields**: `OutlinedTextField` in `StretchEditDialog` and `ScheduleEditScreen`
-  (`NumberField` keeps digits only).
 - **Checkboxes**: `SessionScreen`, `ScheduleEditScreen`.
 - **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
   `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).

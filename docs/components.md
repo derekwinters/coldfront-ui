@@ -126,6 +126,12 @@ A row, or rows, of equal-width chips, single- or multi-select — a day of the w
 A numeric text field with an optional suffix (`kg`, `ml`) and the keyboard's action.
 [Spec](spec/components.md#9-number-field)
 
+### `TextField`
+
+A free-text field — a name, an address, a few lines of instructions — on one line or several, with
+an optional placeholder, the keyboard it asks for and the keyboard's action. It never takes a
+password. [Spec](spec/components.md#17-text-field)
+
 ### `DurationScrollPicker`
 
 Minutes and seconds on two scrolling drums that clamp at their ends; each drum is one adjustable

@@ -68,6 +68,7 @@ Change the import from `com.derekwinters.intervaltrainer.designsystem` to
 | `ScreenHeaderAction.Icon`, `.TextAction` | `HomeScreen` (Settings), `PresetEditorScreen` (Save) | nothing; the text action is drawn `fg` on `chip` (decision 54) |
 | `FullBleedLayout` | `RunningScreen` | nothing |
 | `FormLayout` | `FirstRunScreen` | nothing |
+| `TextField(value, onValueChange, contentDescription)` | `PresetEditorScreen`, in place of the screen's own `NameField` | delete `NameField` and pass a `contentDescription` ("Preset name"); the name is drawn in `Body` rather than 15sp bold, and the cursor is `accent` rather than `work` (COMP-160) |
 | `StockListItem` | `SummaryScreen`, `SettingsScreen` | nothing |
 | `AlertDialog` | `RunningScreen` (stop), `PresetEditorScreen`, `RoundGeneratorDialog`, `CrashReportDialog` | nothing; the affirmative is a filled button, `DestructiveButton` when `isConfirmDestructive` (decision 59), and the round generator's stepper buttons and toggle rest on `bg` inside it, so they no longer vanish into the panel (COMP-136) |
 
@@ -81,8 +82,6 @@ component in every brand.
   `neutral`), with a 51sp countdown inside. The library's `ProgressRing` draws a `chip` track and
   an `accent` arc only ([Progress ring](../spec/components.md#16-progress-ring)), so the ring stays
   the app's until `ProgressRing` can take an arc colour.
-- **The preset name field.** `NameField` in `PresetEditorScreen.kt` is a `BasicTextField` for free
-  text; the library's only field, `NumberField`, keeps digits.
 - **The drag handle.** `screens/common/DragHandle.kt`, for reordering intervals, is the app's own.
 
 ## Migration order

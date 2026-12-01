@@ -475,6 +475,21 @@ class AlertDialogTest {
         assertColorNear("outside the rounded corner, the panel", colors.chip, image.pixelAt(0.dp, 0.dp, density))
     }
 
+    // COMP-136: a text field in the panel draws its box in bg, its placeholder still dim on it.
+    @Test
+    fun aTextFieldInThePanelRestsOnBg() {
+        showPanel {
+            Panel(
+                text = null,
+                content = { TextField("", onValueChange = {}, contentDescription = "Name", placeholder = "e.g. Workday") },
+            )
+        }
+        val image = input("Name").captureNode()
+        assertColorNear("fill", colors.bg, image.pixelAt(2.dp, 24.dp, density))
+        assertColorNear("outside the rounded corner, the panel", colors.chip, image.pixelAt(0.dp, 0.dp, density))
+        assertEquals(colors.dim, composeRule.textStyleOf("e.g. Workday").color)
+    }
+
     // COMP-136: an unselected chip rests on bg; a selected one keeps accent.
     @Test
     fun anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent() {

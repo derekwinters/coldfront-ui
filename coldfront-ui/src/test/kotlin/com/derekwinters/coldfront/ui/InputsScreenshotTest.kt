@@ -116,6 +116,16 @@ private fun InputsSheet(title: String, modifier: Modifier = Modifier) {
                 }
                 DurationScrollPicker(1, 30, { _, _ -> }, "Minutes", "Seconds", enabled = enabled)
             }
+            TextField(value = "Morning stretch", onValueChange = {}, contentDescription = "Name", enabled = enabled)
+            TextField(
+                value = "",
+                onValueChange = {},
+                contentDescription = "Instructions",
+                placeholder = "Instructions (optional)",
+                enabled = enabled,
+                singleLine = false,
+                minLines = 2,
+            )
         }
     }
 }
