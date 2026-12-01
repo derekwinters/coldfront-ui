@@ -29,10 +29,12 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `DurationScrollPicker`) and the selection controls (`Checkbox`, `CheckboxRow`,
 `RadioGroup`) and the screen structure (`ScreenHeader`,
 `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
-screen layouts) and the feedback components (`AlertDialog`, the only overlay,
+screen layouts) and the feedback components (`AlertDialog`, the only modal overlay,
 `UndoBar` and `ProgressRing`) and the surfaces (`HorizontalDivider` and a flat
 `Card`, inside which inputs rest on `bg` as in a dialog) and the progress
-indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fill), built on the shared control tokens
+indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fill) and the
+menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
+`chip` popup with a `dim` outline, and `SelectField`, which opens it), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
 the dashed outline and the opacities) (`docs/spec/components.md`). The other
 components are still to come (#14). A component reads colours, spacing and
@@ -41,8 +43,8 @@ is drawn with Compose Foundation (Material only for the ripple) on the shared
 `ControlFrame` (`Control.kt`), lays out a 48dp touch target, and requires a
 non-blank description wherever its drawing is not a label a screen reader can
 read. An input is controlled: it draws the value it is given and reports only
-what the user did, never on first composition; likewise a dialog never closes
-itself, it reports and the caller stops showing it. A screen's root is one of the
+what the user did, never on first composition; likewise a dialog or a menu never
+closes itself, it reports and the caller stops showing it. A screen's root is one of the
 three layouts, which paint `bg` behind the system bars and inset (and consume)
 the system-bar insets for their content; nothing else applies those insets.
 Compose Foundation is an `api` dependency, since the layouts' content slots
