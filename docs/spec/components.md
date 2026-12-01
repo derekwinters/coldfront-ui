@@ -10,7 +10,8 @@ screen structure (`ScreenHeader.kt`, `StockListItem.kt` and `ScreenLayouts.kt`, 
 (`AlertDialog.kt` from both apps, `UndoBar.kt` and `ProgressRing.kt` from Simple Water: their
 `DS-010` to `DS-012`, `DS-017`, `DS-025` and `DS-026`) and the free-text field (§17, new: the
 apps drew their own or Material's) and the borderless `TextButton` (COMP-007, new: Simple Stretch
-and chores-web-android use Material's). The
+and chores-web-android use Material's) and the checkbox and radio buttons (§18, new: Simple Stretch
+and chores-web-android use Material's `Checkbox` and `RadioButton`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -25,10 +26,11 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 
 > **Invariant — an app builds from these, never from Material's controls.** A primary, secondary
 > or destructive action is `PrimaryButton`, `SecondaryButton` or `DestructiveButton`, any other
-> labelled action `TextButton`, an icon-only action one of the three icon buttons, and a dialog
+> labelled action `TextButton`, an icon-only action one of the three icon buttons, a checkbox
+> `Checkbox` or `CheckboxRow`, a choice of one among labelled options `RadioGroup`, and a dialog
 > `AlertDialog`. Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
-> `Button`, `TextButton`, `IconButton`, `FloatingActionButton` and `AlertDialog` are not on an
-> app's compile classpath at all; the
+> `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton` and
+> `AlertDialog` are not on an app's compile classpath at all; the
 > components draw with Compose Foundation (a dialog's window is Compose UI's own `Dialog`) and use
 > Material only for the ripple.
 
@@ -40,14 +42,23 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > **Invariant — every icon-only control is labelled.** An icon button's `contentDescription` is a
 > required `String`, with no default, no nullable type and no overload without it, and a blank one
 > fails rather than reaching a screen reader as silence. The same holds for every input whose
-> drawing says nothing a screen reader can read: the toggle, each stepper button (a `−` glyph is
-> not a label), the number field, the text field and each drum of the duration picker.
+> drawing says nothing a screen reader can read: the toggle, the bare `Checkbox`, each stepper
+> button (a `−` glyph is not a label), the number field, the text field and each drum of the
+> duration picker. A control that draws its own label (`CheckboxRow`, `RadioGroup`'s options)
+> requires that label non-blank instead, and it is what a screen reader says.
 
 > **Invariant — a value control reports what the user did, never what it found.** A toggle,
 > stepper, chip, field or picker calls its change callback only in response to the user's input
 > (a tap, typed text, a scroll that settles, an accessibility action), never on first composition
 > and never because its own layout read back a value different from the one it was given. A
 > picker shown and dismissed untouched hands back the value it was given, by construction.
+
+> **Invariant — a checkbox's or radio button's state is a mark, not only a colour.** Checked or
+> selected draws a mark, a check or a dot, in `onAccent` on `accent`; unchecked or unselected draws
+> an outline in `dim` around the resting fill. Each state differs from the other in shape, so it
+> reads in a preset whose `accent` is close to its surroundings (Water dark's is 2.4:1 on `chip`)
+> and to someone who cannot tell the colours apart; the mark and the outline are what must reach
+> 3:1 (COMP-178).
 
 > **Invariant — a value control is controlled.** It draws the value it was given and nothing else:
 > a tap reports the new value and changes nothing on screen until the caller passes it back. No
@@ -137,9 +148,15 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 | `border.progress-ring.width` | 12 | `ProgressRing`'s ring: stroke (COMP-150) |
 | `border.progress-ring.outer-width` | 4 | … the outer ring's stroke (COMP-151) |
 | `border.progress-ring.tick-width` | 2 | … an outer-ring tick's width |
+| `size.checkbox` | 18 | `Checkbox`'s and `CheckboxRow`'s drawn box (COMP-170) |
+| `size.radio-button.diameter` | 20 | A `RadioGroup` option's drawn circle (COMP-175) |
+| `size.radio-button.dot` | 8 | … the selected option's dot |
+| `radius.checkbox` | 2 | The checkbox's corners (COMP-170) |
+| `border.selection.width` | 2 | The unchecked checkbox's and unselected radio button's outline, and the check's stroke (COMP-170, COMP-175) |
 
-  The status size, the stepper button and the toggle track are below the touch
-  target, the toggle's knob is inside its track, and the other sizes are at least as large: the
+  The status size, the stepper button, the toggle track, the checkbox and the radio button are
+  below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
+  its circle, and the other sizes are at least as large: the
   point of COMP-022 is that a smaller drawn control still gets the full target.
 
 - **COMP-002** `dist/web/tokens.css` declares a custom property per control token beside the
@@ -169,6 +186,12 @@ A chip is drawn as tall as its touch target, 48dp, rather than 40dp inside it li
 the gap between drawn chips is `spacing.sm` down as well as across whatever the labels wrap to. The picker's
 0.3 is Interval Trainer's fade; its 0.7 scale and three visible rows are behaviour, stated in
 COMP-090 and COMP-091, not tokens.
+
+The selection sizes are what Simple Stretch and chores-web-android render through Material 3's
+`Checkbox` and `RadioButton`: an 18dp box with 2dp corners and a 2dp stroke, and a 20dp circle with a
+2dp stroke. Material's selected radio button is a 2dp ring around a 12dp dot, both in its primary
+colour; here the selected circle is filled `accent` and the dot is `onAccent` (COMP-175), so it is
+8dp, leaving a 6dp `accent` ring around it as wide as the toggle's 3dp inset is at its size.
 
 The structure sizes are what the apps render through Material 3: its 24dp icon grid (their back
 arrow was Material's `ArrowBack`) and its `ListItem`'s 56dp one-line and 72dp two-line rows.
@@ -269,7 +292,7 @@ no elevation of its own.
 ## 4. Behaviour every control shares
 
 COMP-020 and COMP-021 are the buttons'; COMP-022 to COMP-024 hold for every control on this page,
-the inputs (§6 to §10) included, each of which states its own click and accessibility behaviour.
+the inputs (§6 to §10, §17 and §18) included, each of which states its own click and accessibility behaviour.
 
 - **COMP-020** A click calls `onClick` once. A disabled control ignores clicks.
 - **COMP-021** Each button is one node to accessibility services: role `Button`, its text or
@@ -363,6 +386,20 @@ the inputs (§6 to §10) included, each of which states its own click and access
 | chores | ![chores progress ring arcs, dark](../screenshots/components/progress-ring/chores-dark.png) | ![chores progress ring arcs, light](../screenshots/components/progress-ring/chores-light.png) |
 | vocabulary | ![vocabulary progress ring arcs, dark](../screenshots/components/progress-ring/vocabulary-dark.png) | ![vocabulary progress ring arcs, light](../screenshots/components/progress-ring/vocabulary-light.png) |
 | interval at 176dp | ![interval progress ring arcs at 176dp, dark](../screenshots/components/progress-ring/interval-176-dark.png) | ![interval progress ring arcs at 176dp, light](../screenshots/components/progress-ring/interval-176-light.png) |
+
+- **COMP-045** A selection sheet per brand and mode — on `bg`, checkboxes (a bare `Checkbox`
+  checked and unchecked, and `CheckboxRow`s) and `RadioGroup`s in one column and in three, each
+  enabled and then disabled, and beside them a dialog panel holding `CheckboxRow`s and a
+  `RadioGroup` resting on `bg` (COMP-136), as chores' filters dialog would — rendered inside
+  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| interval | ![interval selection, dark](../screenshots/components/selection/interval-dark.png) | ![interval selection, light](../screenshots/components/selection/interval-light.png) |
+| water | ![water selection, dark](../screenshots/components/selection/water-dark.png) | ![water selection, light](../screenshots/components/selection/water-light.png) |
+| stretch | ![stretch selection, dark](../screenshots/components/selection/stretch-dark.png) | ![stretch selection, light](../screenshots/components/selection/stretch-light.png) |
+| chores | ![chores selection, dark](../screenshots/components/selection/chores-dark.png) | ![chores selection, light](../screenshots/components/selection/chores-light.png) |
+| vocabulary | ![vocabulary selection, dark](../screenshots/components/selection/vocabulary-dark.png) | ![vocabulary selection, light](../screenshots/components/selection/vocabulary-light.png) |
 
 ## 6. Toggle
 
@@ -619,9 +656,10 @@ one of these three.
   each action is one `Button` node with its text and enabled state (COMP-021). A blank `title`,
   `confirmText` or `cancelText` fails with an `IllegalArgumentException`.
 - **COMP-136** Inside the panel's body, an input rests on `bg` instead of `chip`: a
-  `NumberField`'s or `TextField`'s fill (COMP-080, COMP-160), an unselected chip (COMP-071), a stepper button (COMP-060) and
-  an unchecked toggle's track (COMP-050). Everything else about them is unchanged: a selected chip
-  and a checked toggle stay `accent`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
+  `NumberField`'s or `TextField`'s fill (COMP-080, COMP-160), an unselected chip (COMP-071), a stepper button (COMP-060),
+  an unchecked toggle's track (COMP-050), an unchecked checkbox's box (COMP-170) and an unselected
+  radio button's circle (COMP-175). Everything else about them is unchanged: a selected chip,
+  a checked toggle or checkbox and a selected radio button stay `accent`, an outline stays `dim`, ink stays `fg`, `dim` and `onAccent`, and a disabled input
   draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
   keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected.
 - **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
@@ -839,6 +877,92 @@ classpath through this library (decision 9 in #1), so the name does not clash in
 has Material 3 of its own imports one `TextField` or the other by name, as it does `AlertDialog`
 (COMP-130), and a migrated screen changes only its import and the arguments the field does not take.
 
+## 18. Checkbox and radio buttons
+
+- **COMP-170** `Checkbox(checked, onCheckedChange, contentDescription, modifier = Modifier,
+  enabled = true)` draws a square box `size.checkbox` across with `radius.checkbox` corners,
+  centred in its touch target. Checked, the box is filled `accent` and carries a check in
+  `onAccent`: a stroke `border.selection.width` wide with round ends and join, from 22% across and
+  52% down the box to 42% across and 72% down, and on to 78% across and 32% down. Unchecked, the
+  box has the resting fill, `chip` (`bg` inside a dialog, COMP-136), and an outline in `dim`
+  `border.selection.width` wide just inside its edge, and no check. It is drawn with Compose
+  Foundation, never Material's `Checkbox`.
+- **COMP-171** A tap calls `onCheckedChange(!checked)` once. The checkbox draws `checked` and
+  nothing else: a tap the caller ignores leaves it as it was, and showing it reports nothing.
+- **COMP-172** The checkbox is one node to accessibility services: role `Checkbox`, toggleable
+  state on or off, its `contentDescription`, and its enabled state. A blank `contentDescription`
+  fails with an `IllegalArgumentException`.
+- **COMP-173** `CheckboxRow(checked, onCheckedChange, label, modifier = Modifier, enabled = true)`
+  is a row as wide as it is allowed and at least `size.touch-target` high: the box of COMP-170
+  centred in a `size.touch-target` square at the start edge, then `label` in `TextRole.Body` and
+  `fg`, taking the rest of the width less `spacing.sm` at the end and wrapping onto more lines if
+  it needs them, both centred vertically. A tap anywhere on the row, the label included, calls
+  `onCheckedChange(!checked)` once; the row draws `checked` and nothing else. Disabled, it ignores
+  taps and draws the box and the label at `opacity.disabled` (COMP-023).
+- **COMP-174** The row is one node to accessibility services: role `Checkbox`, toggleable state,
+  `label` as its text, and its enabled state. A blank `label` fails with an
+  `IllegalArgumentException`.
+- **COMP-175** `RadioGroup(options, selectedIndex, onSelect, modifier = Modifier, columns = 1,
+  enabled = true)` is as wide as it is allowed and lays `options` out `columns` to a row, every
+  option the same width (a short last row keeps the full rows' width and leaves the rest empty),
+  one under another with no gap. Each option is laid out as a `CheckboxRow` is (COMP-173), at least
+  `size.touch-target` high, with a circle `size.radio-button.diameter` across in place of the box.
+  The option at `selectedIndex` is filled `accent` with a dot `size.radio-button.dot` across in
+  `onAccent` at its centre; every other option has the resting fill, `chip` (`bg` inside a dialog,
+  COMP-136), with a `dim` outline `border.selection.width` wide just inside its edge. A
+  `selectedIndex` of `null` selects none.
+- **COMP-176** A tap anywhere on an option calls `onSelect(index)` once, the selected option
+  included, so a caller may treat it as clearing the choice; the group draws `selectedIndex` and
+  nothing else, and showing it reports nothing. A disabled group ignores taps and draws every
+  option at `opacity.disabled` (COMP-023).
+- **COMP-177** The group is a selectable group, and each option one node in it: role
+  `RadioButton`, its selected state, its label as its text, and its enabled state. An empty
+  `options`, a blank option, `columns` below 1, or a `selectedIndex` outside `options`' indices
+  fails with an `IllegalArgumentException`.
+- **COMP-178** In every preset the outline (`dim`) reaches 3:1 on `bg` and on `chip`, the two
+  resting fills and the two surfaces a control sits on; the mark (`onAccent`) reaches 3:1 on
+  `accent`; and a label (`fg`) reaches 4.5:1 on `bg` and on `chip`.
+
+The call sites are Simple Stretch's and chores-web-android's, and they are nearly all labelled rows:
+a `Checkbox` or `RadioButton` followed by its `Text` in a `Row` that the whole of takes the tap
+(chores' `CheckboxRow`, `RadioRow` and `RadioGridCell`, Stretch's stretch picker), or, without the
+row's tap, a checkbox before a sentence (chores' Every other week and Require authentication). They
+are `CheckboxRow` and `RadioGroup`. The one bare checkbox is Stretch's `SessionRow`, a list row with
+a headline, supporting text and the checkbox; that is a `StockListItem` with a `Checkbox`, labelled
+by its `contentDescription`, as its trailing content, as a `Toggle` is (COMP-111).
+
+Every radio call site is a group: chores' filters dialog stacks its options one per row (state,
+due within, enabled status, schedule and assignment type), its form lays the assignment and
+schedule types three to a row and Skip and Delay or Even and Odd two to a row, and its completer
+picker lists people. So there is no single `RadioButton`: a radio button alone means nothing, and a
+group knows how to be a selectable group (COMP-177). `columns` is chores' `RadioGrid`, as
+`ChoiceChips`' is (COMP-070). chores' even and odd constraint clears itself when the selected option
+is tapped again, which is why a tap on the selected option is reported (COMP-176) rather than
+swallowed: whether that clears it is the caller's choice, and every other call site sets the same
+value again, which changes nothing.
+
+`ChoiceChips` (single-select) and `RadioGroup` both choose one of several: chips suit a few short
+options in one row (a unit, a day), radio buttons options read as phrases (Due within the next 7
+days), options in a list, and a choice that may be none.
+
+The states are drawn the way `Toggle`'s are (COMP-050): `accent` with an `onAccent` mark when on,
+the resting fill when off. Material draws the box and the circle in its primary colour on the
+surface, which here would be `accent` on `bg` or `chip`, 2.9:1 and 2.4:1 in Water dark; the mark on
+`accent` and the `dim` outline reach 3:1 in every preset (COMP-178), and the state is told by a
+shape as well as a colour.
+
+What those call sites use that these deliberately do not take:
+
+- **A third, indeterminate state** (Material's `TriStateCheckbox`). No call site has a parent
+  checkbox over children.
+- **One option disabled on its own.** chores disables a whole group while saving; `enabled` is the
+  group's.
+- **Content beside the label**, such as an avatar before a name, or supporting text under it. A row
+  with more than a label is a `StockListItem` with a `Checkbox` as its trailing content.
+- **A colour.** No call site sets one (COMP-024 and the invariant on roles).
+- **A separate accessibility description.** The label is drawn, so it is what a screen reader says;
+  `ChoiceChips`' `descriptions` exist for one-letter labels, which no call site here has.
+
 ---
 
 ## Traceability
@@ -859,8 +983,8 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-013 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::contentDescriptionLabelsTheClickableNode`, `::aBlankContentDescriptionFailsForStatus`, `::aBlankContentDescriptionFailsForTransport`, `::aBlankContentDescriptionFailsForFab` |
 | COMP-020 | `ButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledButtonIgnoresClicks`; `IconButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledIconButtonIgnoresClicks` |
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
-| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed` |
-| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`, `::aDisabledTextButtonStillHasNoFill`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed` |
+| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`; `CheckboxTest.kt::theCheckboxHasTheMinimumTouchTargetAndATapBesideTheBoxCounts`, `::aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed`; `RadioGroupTest.kt::everyOptionHasTheMinimumTouchTarget` |
+| COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`, `::aDisabledTextButtonStillHasNoFill`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed`; `CheckboxTest.kt::aDisabledCheckboxIgnoresTapsAndDrawsAtTheDisabledOpacity`, `::aDisabledCheckboxRowIgnoresTapsAndDimsBoxAndLabel`; `RadioGroupTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
 | COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |
@@ -906,7 +1030,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-133 | `AlertDialogTest.kt::theAffirmativeCallsOnConfirmOnce`, `::cancelCallsOnCancelOnce`, `::cancelWithoutOnCancelCallsOnDismissRequest`, `::backCallsOnDismissRequest`, `::aTapOutsideCallsOnDismissRequest`, `::nothingClosesTheDialogButTheCaller` |
 | COMP-134 | `AlertDialogTest.kt::theDialogIsShownInAWindowOfItsOwn`, `::theTitleIsAHeadingAndEachActionAButton`, `::aBlankTitleFails`, `::aBlankConfirmTextFails`, `::aBlankCancelTextFails` |
 | COMP-135 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackContrastTest.kt::dialogTextReachesFourAndAHalf`, `::theDestructiveAffirmativeReachesFourAndAHalf` |
-| COMP-136 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::aNumberFieldInThePanelRestsOnBg`, `::anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent`, `::aStepperButtonInThePanelRestsOnBg`, `::anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent`, `::aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip`, `::aTextFieldInThePanelRestsOnBg`; `::cancelIsDimBodyStrongOnThePanel` (cancel stays `chip`); outside a dialog, `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `ChoiceChipsTest.kt::anUnselectedChipIsChipWithAnFgBodyLabel`, `SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `ToggleTest.kt::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart`; the COMP-043 screenshots |
+| COMP-136 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::aNumberFieldInThePanelRestsOnBg`, `::anUnselectedChipInThePanelRestsOnBgAndASelectedOneOnAccent`, `::aStepperButtonInThePanelRestsOnBg`, `::anUncheckedToggleInThePanelRestsOnBgAndACheckedOneOnAccent`, `::aDisabledInputInThePanelIsBgAtTheDisabledOpacityOverChip`, `::aTextFieldInThePanelRestsOnBg`, `::anUncheckedCheckboxInThePanelRestsOnBgAndACheckedOneOnAccent`, `::anUnselectedRadioButtonInThePanelRestsOnBgAndTheSelectedOneOnAccent`; `::cancelIsDimBodyStrongOnThePanel` (cancel stays `chip`); outside a dialog, `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`, `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`, `ChoiceChipsTest.kt::anUnselectedChipIsChipWithAnFgBodyLabel`, `SteppersTest.kt::eachButtonIsAChipCircleOfTheStepperSizeWithAnFgGlyph`, `ToggleTest.kt::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart`, `CheckboxTest.kt::anUncheckedCheckboxIsAChipBoxWithADimOutlineAndNoCheck`, `RadioGroupTest.kt::anUnselectedOptionIsAChipCircleWithADimOutline`; the COMP-043 and COMP-045 screenshots |
 | COMP-137 | `FeedbackContrastTest.kt::anInputInTheDialogKeepsItsInkContrastOnBg` |
 | COMP-140 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/UndoBarTest.kt::theBarIsAChipFillWithItsCornersAndPadding`, `::theMessageIsBodyFgAndTheActionBodyStrongFgAtTheEnd`, `::theBarIsAtLeastTheTouchTargetHigh`, `::theBarFillsTheListLayoutsBottomSlot`; `FeedbackContrastTest.kt::undoBarTextReachesFourAndAHalf` |
 | COMP-141 | `UndoBarTest.kt::aTapOnTheActionCallsOnActionOnce`, `::theBarStaysUntilTheCallerRemovesIt` |
@@ -924,3 +1048,13 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
 | COMP-163 | `TextFieldTest.kt::aSingleLineFieldStaysOneLine`, `::aMultiLineFieldWrapsAndGrowsFromMinLines`, `::minLinesBelowOneFails`, `::minLinesAboveOneOnASingleLineFails` |
 | COMP-164 | `TextFieldTest.kt::theFieldAsksForTheTextKeyboardAndDone`, `::theFieldAsksForTheCallersKeyboard`, `::aMultiLineFieldWrapsAndGrowsFromMinLines` (a line break), `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField`, `::aPasswordKeyboardFails`, `::aNumberPasswordKeyboardFails` |
 | COMP-165 | `TextFieldTest.kt::theFieldIsOneEditableNodeLabelledByItsDescription`, `::aBlankContentDescriptionFails`, `::aTapAnywhereOnTheFieldFocusesIt` |
+| COMP-045 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/selection/<brand>-<mode>.png`) |
+| COMP-170 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/CheckboxTest.kt::aCheckedCheckboxIsAnAccentBoxWithAnOnAccentCheck`, `::anUncheckedCheckboxIsAChipBoxWithADimOutlineAndNoCheck` |
+| COMP-171 | `CheckboxTest.kt::aTapReportsTheOppositeOfCheckedOnce`, `::aTapTheCallerIgnoresChangesNothing`, `::aCallerThatKeepsTheValueFlipsItAndShowingItReportsNothing` |
+| COMP-172 | `CheckboxTest.kt::theCheckboxIsOneCheckboxNodeWithItsStateLabelAndEnabledState`, `::aBlankContentDescriptionFails` |
+| COMP-173 | `CheckboxTest.kt::aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed`, `::aTapOnACheckboxRowsLabelReportsTheOppositeOfChecked`, `::aCheckboxRowTheCallerIgnoresChangesNothing`, `::aDisabledCheckboxRowIgnoresTapsAndDimsBoxAndLabel` |
+| COMP-174 | `CheckboxTest.kt::aCheckboxRowIsOneCheckboxNodeWithItsLabelAsText`, `::aBlankLabelFails` |
+| COMP-175 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/RadioGroupTest.kt::theSelectedOptionIsAnAccentCircleWithAnOnAccentDot`, `::anUnselectedOptionIsAChipCircleWithADimOutline`, `::optionsAreLaidOutInEqualColumnsWithNoGap`, `::noSelectedIndexSelectsNone` |
+| COMP-176 | `RadioGroupTest.kt::aTapOnAnOptionsLabelReportsItsIndexOnce`, `::aTapOnTheSelectedOptionIsReported`, `::aCallerThatKeepsTheSelectionMovesItAndShowingItReportsNothing`, `::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
+| COMP-177 | `RadioGroupTest.kt::theOptionsAreRadioButtonsInASelectableGroup`, `::noOptionsFails`, `::aBlankOptionFails`, `::noColumnsFails`, `::aSelectedIndexOutsideTheOptionsFails` |
+| COMP-178 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionContrastTest.kt::theOutlineReachesThreeOnBgAndOnChip`, `::theMarkReachesThreeOnAccent`, `::theLabelReachesFourAndAHalfOnBgAndOnChip` |
