@@ -1,0 +1,117 @@
+package com.derekwinters.coldfront.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+
+/*
+ * The three screen layouts (COMP-120 to COMP-123, docs/spec/components.md §13). Each fills the
+ * space it is given with `bg`, behind the system bars too, and pads its content by the system-bar
+ * insets inside that background; `systemBarsPadding` also consumes them, so content that pads for
+ * the bars again adds nothing. Nothing else in an app applies the system-bar insets.
+ */
+
+/**
+ * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back] and [action], and below it a
+ * lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that sizes itself — is drawn
+ * over the list in the bottom end corner, `spacing.lg` from both edges. For a collection of like
+ * items browsed top to bottom and acted on one at a time.
+ */
+@Composable
+public fun ListLayout(
+    title: String,
+    modifier: Modifier = Modifier,
+    back: ScreenHeaderBack? = null,
+    action: ScreenHeaderAction? = null,
+    bottomSlot: (@Composable () -> Unit)? = null,
+    content: LazyListScope.() -> Unit,
+) {
+    ScreenBackground(modifier) {
+        Column(Modifier.fillMaxSize()) {
+            ScreenHeader(title = title, back = back, action = action)
+            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+        }
+        if (bottomSlot != null) {
+            Box(Modifier.align(Alignment.BottomEnd).padding(ColdfrontTheme.spacing.lg)) { bottomSlot() }
+        }
+    }
+}
+
+/**
+ * The **full-bleed** layout (COMP-122): a free composition with no header and no list. [content]
+ * fills the area inside the system bars and places its parts with `align`. For a screen that is
+ * one focal element, such as a running countdown.
+ */
+@Composable
+public fun FullBleedLayout(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    ScreenBackground(modifier, content)
+}
+
+/**
+ * The **form** layout (COMP-123): a [ScreenHeader] when [headerTitle] is given, [content] centred
+ * both ways below it, and one [PrimaryButton] of [primaryActionText] at the bottom. For a screen
+ * that asks the user to read or confirm something and take exactly one next step. A [headerBack]
+ * or [headerAction] without a [headerTitle] fails: there is no header to put it in.
+ */
+@Composable
+public fun FormLayout(
+    primaryActionText: String,
+    onPrimaryAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    headerTitle: String? = null,
+    headerBack: ScreenHeaderBack? = null,
+    headerAction: ScreenHeaderAction? = null,
+    primaryActionEnabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    require(headerTitle != null || (headerBack == null && headerAction == null)) {
+        "a FormLayout's headerBack and headerAction need a headerTitle: without one there is no header"
+    }
+    val spacing = ColdfrontTheme.spacing
+    ScreenBackground(modifier) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (headerTitle != null) {
+                ScreenHeader(title = headerTitle, back = headerBack, action = headerAction)
+            }
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                content = content,
+            )
+            PrimaryButton(
+                text = primaryActionText,
+                onClick = onPrimaryAction,
+                modifier = Modifier.padding(spacing.lg),
+                enabled = primaryActionEnabled,
+            )
+        }
+    }
+}
+
+/** COMP-120: `bg` over the whole space, and [content] inside the system bars, which it consumes. */
+@Composable
+private fun ScreenBackground(modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ColdfrontTheme.colors.bg)
+            .systemBarsPadding(),
+        content = content,
+    )
+}
