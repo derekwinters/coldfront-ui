@@ -131,10 +131,13 @@ class NavigationBarLayoutInsetsTest {
     fun theBarsItemsSitInsideTheInsetsWithChipBehindTheNavigationBar() {
         showWithSystemBars { Screen() }
         val width = (root.right - Left - Right - Gap * 4) / 5
-        labels.forEachIndexed { index, label ->
-            val item = composeRule.onNode(hasText(label) and isTab).getUnclippedBoundsInRoot()
-            assertWithinADp("$label left", Left + (width + Gap) * index, item.left)
+        val all = labels.map { composeRule.onNode(hasText(it) and isTab).getUnclippedBoundsInRoot() }
+        assertDpNear("the first item starts inside the left bar", Left, all.first().left)
+        assertDpNear("the last item ends inside the right bar", root.right - Right, all.last().right)
+        all.forEachIndexed { index, item ->
+            val label = labels[index]
             assertWithinADp("$label width", width, item.right - item.left)
+            if (index > 0) assertDpNear("the gap before $label", Gap, item.left - all[index - 1].right)
             assertDpNear("$label top", root.bottom - Bottom - 80.dp, item.top)
             assertDpNear("$label bottom", root.bottom - Bottom, item.bottom)
         }

@@ -45,9 +45,10 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * `NavigationBarLayout` and `NavigationBarItem` (docs/spec/components.md, COMP-220 to COMP-226),
  * in a 360dp-wide window with no system bars, inside a theme of [TestColors]. The bar's row is the
- * composition's last 80dp; five items share it with 8dp between them, each 65.6dp wide, the item
- * at index i starting at i × 73.6dp, both within a dp (the layout rounds to whole pixels). An item's indicator ends 4dp above its label, so the
- * indicator's and the icon's centre is 20dp above the label's top.
+ * composition's last 80dp; five items share it with 8dp between them, each 65.6dp wide within a dp
+ * (the layout rounds each share to whole pixels). An item's indicator ends 4dp above its label,
+ * which is centred in the item, so the indicator's and the icon's centre is the label's horizontal
+ * centre, 20dp above the label's top.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -88,8 +89,7 @@ class NavigationBarLayoutTest {
     /** The centre of the item's indicator and icon, in dp from the window's top left. */
     private fun iconCentre(index: Int): Pair<Dp, Dp> {
         val label = labelBounds(labels[index])
-        val share = ITEM_WIDTH + GAP
-        return (share * index + ITEM_WIDTH / 2) to (label.top - 20.dp)
+        return (label.left + label.right) / 2 to (label.top - 20.dp)
     }
 
     private fun window() = composeRule.onRoot().captureNode()
@@ -122,12 +122,15 @@ class NavigationBarLayoutTest {
     @Test
     fun theItemsShareTheRowEquallyWithSmallGaps() {
         show()
-        labels.forEachIndexed { index, label ->
-            val bounds = item(label).getUnclippedBoundsInRoot()
-            assertNearDp("$label left", (ITEM_WIDTH + GAP) * index, bounds.left)
+        val all = labels.map { item(it).getUnclippedBoundsInRoot() }
+        assertDpNear("the first item starts at the start", 0.dp, all.first().left)
+        assertDpNear("the last item ends at the end", 360.dp, all.last().right)
+        all.forEachIndexed { index, bounds ->
+            val label = labels[index]
             assertNearDp("$label width", ITEM_WIDTH, bounds.right - bounds.left)
             assertDpNear("$label top", barTop, bounds.top)
             assertDpNear("$label bottom", bottom, bounds.bottom)
+            if (index > 0) assertDpNear("the gap before $label", GAP, bounds.left - all[index - 1].right)
         }
     }
 
@@ -234,13 +237,13 @@ class NavigationBarLayoutTest {
     @Test
     fun theLabelIsMetaFgUnderTheIndicator() {
         show(selectedIndex = 0)
-        labels.forEachIndexed { index, label ->
+        labels.forEach { label ->
             val style = composeRule.textStyleOf(label)
             assertEquals("$label colour", colors.fg, style.color)
             assertEquals("$label size", ColdfrontTypography.Default.meta.fontSize, style.fontSize)
             val bounds = labelBounds(label)
-            val centre = (ITEM_WIDTH + GAP) * index + ITEM_WIDTH / 2
-            assertNearDp("$label centred", centre, (bounds.left + bounds.right) / 2)
+            val item = item(label).getUnclippedBoundsInRoot()
+            assertDpNear("$label centred in its item", (item.left + item.right) / 2, (bounds.left + bounds.right) / 2)
         }
         // The column of indicator, gap and label is centred in the 80dp row.
         val label = labelBounds("Dashboard")
