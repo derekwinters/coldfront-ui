@@ -28,6 +28,12 @@ BRAND_ENTRY = re.compile(r"^\s+([A-Z]\w*)\(\w+Dark, \w+Light\),", re.MULTILINE)
 BRAND_LINE = re.compile(r"^\*\*Brand:\*\* `([a-z]+)`", re.MULTILINE)
 BRAND_MENTION = re.compile(r"ColdfrontBrand\.([A-Z]\w*)")
 START, END = "x-release-please-start-version", "x-release-please-end"
+# release-please's generic updater (src/updaters/generic.ts, release-please
+# 17.3.0 as bundled by release-please-action v4.4.1) matches a version with
+# this pattern, without the global flag: on each line it rewrites the first
+# match only.
+RELEASE_PLEASE_VERSION = re.compile(r"\d+\.\d+\.\d+(-[\w.]+)?(\+[-\w.]+)?")
+SHELL_ASSIGNMENT = re.compile(r"^(\w+)=(\S+)$", re.MULTILINE)
 
 
 def read(path):
@@ -152,8 +158,27 @@ class TestTheDecisionsPage(unittest.TestCase):
         )
 
 
+def resolve_shell_variables(text):
+    """The text with each `$name` or `${name}` assigned on a line of its own (`name=value`) expanded."""
+    for name, value in SHELL_ASSIGNMENT.findall(text):
+        text = re.sub(r"\$(\{" + name + r"\}|" + name + r"\b)", value, text)
+    return text
+
+
+def marked_lines(text):
+    """Each line between an x-release-please-start-version and an x-release-please-end marker, with its number."""
+    inside = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if START in line:
+            inside = True
+        elif END in line:
+            inside = False
+        elif inside:
+            yield number, line
+
+
 class TestGettingStarted(unittest.TestCase):
-    """SITE-020, SITE-021"""
+    """SITE-020, SITE-021, SITE-022"""
 
     MAVEN = re.compile(r"com\.derekwinters\.coldfront:coldfront-ui:(\d+\.\d+\.\d+)")
     TARBALL = re.compile(
@@ -163,6 +188,7 @@ class TestGettingStarted(unittest.TestCase):
 
     def setUp(self):
         self.page = read(GETTING_STARTED)
+        self.resolved = resolve_shell_variables(self.page)
         self.version = read(ROOT / "version.txt").strip()
 
     def test_it_shows_the_github_packages_repository_and_its_token(self):
@@ -175,9 +201,13 @@ class TestGettingStarted(unittest.TestCase):
         self.assertEqual(set(versions), {self.version})
 
     def test_the_tarball_url_is_the_released_version(self):
-        versions = self.TARBALL.findall(self.page)
+        versions = self.TARBALL.findall(self.resolved)
         self.assertTrue(versions, "no npm tarball URL on the page")
         self.assertEqual({v for pair in versions for v in pair}, {self.version})
+
+    def test_the_tag_and_the_tarball_name_the_same_version(self):
+        for tag, file_name in self.TARBALL.findall(self.resolved):
+            self.assertEqual(tag, file_name, f"the tag v{tag} downloads the tarball of {file_name}")
 
     def test_release_please_rewrites_the_page(self):
         package = json.loads(read(ROOT / ".github" / "release-please" / "config.json"))["packages"]["."]
@@ -194,6 +224,13 @@ class TestGettingStarted(unittest.TestCase):
                 self.assertTrue(inside, f"line {number} holds the version outside a marked block")
         self.assertFalse(inside, "a marked block is not closed")
         self.assertGreater(blocks, 0)
+
+    def test_no_marked_line_holds_more_than_one_version(self):
+        for number, line in marked_lines(self.page):
+            versions = [match.group(0) for match in RELEASE_PLEASE_VERSION.finditer(line)]
+            self.assertLessEqual(
+                len(versions), 1, f"line {number} holds {versions}: release-please rewrites only the first"
+            )
 
 
 class TestTheGallery(unittest.TestCase):

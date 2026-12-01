@@ -56,10 +56,20 @@ part of it; the other pages explain and link to them rather than restating them.
   `read:packages` token), the Maven dependency `com.derekwinters.coldfront:coldfront-ui:<version>`
   and the npm tarball URL
   `https://github.com/derekwinters/coldfront-ui/releases/download/v<version>/derekwinters-coldfront-ui-<version>.tgz`,
-  and every `<version>` on it is the version in `version.txt`.
+  and every `<version>` on it is the version in `version.txt`. The npm snippet is a shell command
+  that sets `version=<version>` on a line of its own and names it twice in the URL, as `${version}`;
+  read with that variable expanded, the tag and the file name name the same version.
 - **SITE-021** release-please lists `docs/getting-started.md` as a `generic` extra file, and every
   line of the page that holds the version lies between an `x-release-please-start-version` and an
   `x-release-please-end` marker, so a release rewrites it.
+- **SITE-022** No line between an `x-release-please-start-version` and an `x-release-please-end`
+  marker holds more than one version. release-please's `generic` updater rewrites only the first
+  version on a line (release-please 17.3.0, which release-please-action v4.4.1 bundles), so a
+  second version on the same line would keep the old release's number — a tarball URL naming the
+  new tag and the old file, which does not exist.
+
+  > Invariant: every version a release must rewrite stands alone on its line; never put two on one
+  > line, even when they are always equal.
 
 ## 4. The component gallery
 
@@ -100,6 +110,7 @@ not provide yet, and an order to migrate in.
 | SITE-012 | `.github/scripts/tests/test_docs_site.py::TestTheDecisionsPage` |
 | SITE-020 | `.github/scripts/tests/test_docs_site.py::TestGettingStarted` |
 | SITE-021 | `.github/scripts/tests/test_docs_site.py::TestGettingStarted` |
+| SITE-022 | `.github/scripts/tests/test_docs_site.py::TestGettingStarted` |
 | SITE-030 | `.github/scripts/tests/test_docs_site.py::TestTheGallery` |
 | SITE-031 | `.github/scripts/tests/test_docs_site.py::TestTheGallery` |
 | SITE-032 | `.github/scripts/tests/test_docs_site.py::TestEveryScreenshotIsShown` |
