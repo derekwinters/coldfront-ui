@@ -1,0 +1,104 @@
+# Simple Stretch
+
+**Brand:** `stretch`
+
+Simple Stretch has no design system of its own: its screens are Material 3 widgets read straight
+from `MaterialTheme`, themed by `StretchTheme` in `ui/theme/Theme.kt`. Of the Compose apps it has
+the most to move and the most the library does not provide yet, so its migration is in two
+phases: first the theme, which changes little on screen, then the screens, one at a time, as the
+library's components cover them. It supports light and dark already.
+
+## Add the dependency
+
+Follow [Getting started](../getting-started.md#android-gradle). The app is at the library's floor
+(Kotlin 2.0.21, Compose BOM 2024.12.01, `minSdk` 26). Keep the app's own
+`androidx.compose.material3` dependency while any screen still uses a Material widget: the library
+uses Material 3 internally and does not expose it.
+
+## The theme
+
+| Simple Stretch today | coldfront-ui |
+| --- | --- |
+| `StretchTheme(darkTheme, dynamicColor) { … }` (`ui/theme/Theme.kt`), called in `MainActivity` | `ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme) { … }` |
+| `LightColors`, `DarkColors` (`lightColorScheme`/`darkColorScheme` setting `primary`, `secondary`, `tertiary`) | the `stretch` preset, made from those two schemes and the Material baseline they leave in place ([Colour](../spec/color.md#stretch-simple-stretch)) |
+| `MaterialTheme.colorScheme.primary`, `.onSurfaceVariant`, `.error`, … | `ColdfrontTheme.colors.accent`, `.dim`, `.destructive`, … |
+| `MaterialTheme.typography.titleMedium`, `.bodyMedium`, … | `AppText(text, role = …)` in a [text role](../theming.md#typography) |
+
+`ColdfrontTheme` sets up `MaterialTheme` underneath from the same roles, so the Material widgets
+keep working after the first step. It maps only some of Material's slots, though: `primary`,
+`onPrimary`, `background`, `onBackground`, `surface`, `onSurface`, `surfaceVariant`,
+`onSurfaceVariant`, `outline`, `error` and `onError`. The rest — `secondary`, `tertiary`, the
+`…Container` slots, `outlineVariant` — are Material's baseline values. Stretch reads several of
+them, so these change colour when the theme is swapped:
+
+- `colorScheme.tertiary` for today's bar and `outline`/`outlineVariant` for the gaps and the grid in
+  `ui/trends/TrendCharts.kt`;
+- `colorScheme.secondaryContainer` behind a highlighted row (`SessionRow`) in
+  `ui/session/SessionScreen.kt`;
+- `colorScheme.errorContainer` on `WarningCard` and `outline` on greyed text in
+  `ui/home/HomeScreen.kt`;
+- `primaryContainer` and `surfaceContainerHighest` in `GoalStepperControl` in
+  `ui/goals/GoalsScreen.kt`.
+
+The Material type scale is replaced too: `MaterialTheme.typography.bodyMedium` becomes the `Body`
+role (16sp, from Material's 14) and `labelSmall` the `Meta` role (13sp, from 11), so text grows.
+
+**Dynamic colour goes.** `StretchTheme` takes the wallpaper's colours on Android 12 and newer
+unless `dynamicColor = false`, which only the tests and store screenshots pass. The library has
+no dynamic colour: every app shows its own brand. After the switch the app looks like its store
+screenshots on every device.
+
+## The components
+
+| Simple Stretch today | coldfront-ui |
+| --- | --- |
+| `Scaffold` with `TopAppBar` (every screen under `ui/`) | `ListLayout(title, back, action)`; the layouts apply the system-bar insets the `Scaffold` did. `ScheduleEditScreen` saves from a top-bar action, which `ScreenHeaderAction.TextAction("Save", …)` keeps in the header; `FormLayout` would move it to a `PrimaryButton` at the bottom, which is the app's choice |
+| `ListItem` | `StockListItem(headline, supportingText, trailingContent)` |
+| `Switch` (`SchedulesScreen`, `ScheduleEditScreen`) | `Toggle` |
+| `FilterChip` (the days in `ScheduleEditScreen`, Week and Month in `TrendsScreens`) | `ChoiceChips`; seven day chips go in two rows (`columns = 4`) on a phone (decision 50 in #1) |
+| `GoalStepperControl` in `ui/goals/GoalsScreen.kt` (`−` count `+` on a `Surface`) | `CountStepper(count, onCountChange, decrementDescription = "Fewer …", incrementDescription = "More …", range = 0..GoalStepper.MAX)`; the app maps the new count back to its `StepperTap` for `GoalStepper.plan` |
+| `IconButton` | `StatusIconButton` |
+| `FloatingActionButton` (`StretchesScreen`) | `FabIconButton`, in `ListLayout`'s `bottomSlot` |
+| `Button` ("Stretch now" in `HomeScreen`) | `PrimaryButton`, which is text only: the play icon goes |
+| `OutlinedButton` | `SecondaryButton` (a dashed outline, not Material's solid one) |
+| `AlertDialog` (`StretchEditDialog`, `ScheduleEditScreen`) | `AlertDialog`, once its body has a library field (see the gaps) |
+
+## Gaps
+
+What Stretch uses that the library has no component for. Each stays a Material widget, inside
+`ColdfrontTheme`, until the library has one.
+
+- **Free-text fields**: `OutlinedTextField` in `StretchEditDialog` and `ScheduleEditScreen`
+  (`NumberField` keeps digits only).
+- **Checkboxes**: `SessionScreen`, `ScheduleEditScreen`.
+- **A time picker and a date picker**: `TimePicker` in `ScheduleEditScreen`, `DatePicker` and
+  `DatePickerDialog` in `SkipDaysScreen` (`DurationScrollPicker` is minutes and seconds).
+- **A bottom navigation bar**: `StretchBottomBar` in `ui/TopTab.kt` (`NavigationBar`).
+- **A borderless text button**: `TextButton`, in most screens and dialogs.
+- **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
+  `SkipDaysScreen` (`FabIconButton` is icon only).
+- **Cards, dividers and a progress bar**: `Card` (`HomeScreen`, `TrendsScreens`,
+  `ScheduleEditScreen`), `HorizontalDivider`, `LinearProgressIndicator` (`TrendsScreens`).
+- **The goal ring.** `GoalRingImage` in `ui/home/HomeRing.kt` draws several arcs, one per goal;
+  `ProgressRing` draws one arc and an optional outer ring.
+- **The charts** in `ui/trends/TrendCharts.kt` and the widget's renderer
+  (`widget/GoalRingRenderer.kt`, `WidgetPalette.kt`, `LauncherIconColors.kt`) are the app's own;
+  the widget draws outside Compose and could read `ColdfrontBrand.Stretch.dark` and `.light` for
+  its colours, which this guide has not checked against the launcher icon's.
+
+## Migration order
+
+1. **The theme.** Replace `StretchTheme` with `ColdfrontTheme(ColdfrontBrand.Stretch)` in
+   `MainActivity`, and in the tests and store screenshots
+   (`StretchTheme(darkTheme = …, dynamicColor = false)` becomes
+   `ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme = …)`). Delete `ui/theme/Theme.kt`. Re-record
+   the store screenshots and check the slots listed above.
+2. **Reads of the theme.** Replace `MaterialTheme.colorScheme.*` with `ColdfrontTheme.colors.*` and
+   `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is
+   where the unmapped slots above get a role chosen for them.
+3. **The screens the library covers**: `SettingsScreen` (list rows), `GoalsScreen` (list rows
+   and the stepper), `StretchesScreen` (list rows and FAB), `SchedulesScreen` (list rows and
+   toggles; its extended FAB stays), each onto `ListLayout`.
+4. **The rest** — `ScheduleEditScreen`, `SkipDaysScreen`, `SessionScreen`, `HomeScreen`,
+   `TrendsScreens` and the dialogs — as the gaps above are filled. Remove the app's `material3`
+   dependency when nothing imports it.

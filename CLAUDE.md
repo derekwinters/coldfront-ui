@@ -50,8 +50,11 @@ are its scopes; Material 3 stays `implementation`.
   getting started (its install snippets carry the released version, which
   release-please rewrites), theming, the component gallery (every public
   composable and every image under `docs/screenshots/components/`, checked by
-  `test_docs_site.py`) and the decisions page, which points to #1
-  (`docs/spec/site.md`). A new component needs a gallery section. `docs/spec/`
+  `test_docs_site.py`), the adoption guides under `docs/adoption/` (one per
+  consuming app, written from that app's code: its brand, what the library
+  replaces, its gaps and a migration order) and the decisions page, which
+  points to #1 (`docs/spec/site.md`). A new component needs a gallery section;
+  a new brand needs an adoption guide. `docs/spec/`
   holds the specification: every behaviour has a requirement ID, and
   `docs/spec/README.md` explains the conventions.
 - `coldfront-ui/` — the Android library module (namespace
