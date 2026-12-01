@@ -55,11 +55,12 @@ public fun DestructiveButton(
 }
 
 /**
- * The three text buttons' one shape: at least `size.button.min-width` by `min-height`, `radius.button`
- * corners, [text] in `BodyStrong` padded `spacing.lg` by `spacing.sm` and centred.
+ * The text buttons' one shape: at least `size.button.min-width` by `min-height`, `radius.button`
+ * corners, [text] in `BodyStrong` padded `spacing.lg` by `spacing.sm` and centred. Also the dialog's
+ * cancel (COMP-132) and the undo bar's action (COMP-140), each on its surface's own `chip`.
  */
 @Composable
-private fun TextButton(
+internal fun TextButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier,

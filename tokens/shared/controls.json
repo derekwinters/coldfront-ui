@@ -44,6 +44,17 @@
       "$description": "StockListItem's minimum height (COMP-110): a headline alone, and a headline with supporting text. Material 3's list-item heights, which both source apps render.",
       "one-line": { "$value": 56 },
       "two-line": { "$value": 72 }
+    },
+    "dialog": {
+      "$description": "AlertDialog's panel (COMP-130): Material 3's dialog widths, which both source apps render.",
+      "min-width": { "$value": 280 },
+      "max-width": { "$value": 560 }
+    },
+    "progress-ring": {
+      "$description": "ProgressRing (COMP-150, COMP-151): the ring's diameter, outer edge to outer edge, the gap between it and the outer ring, and an outer-ring tick's length.",
+      "diameter": { "$value": 220 },
+      "outer-gap": { "$value": 4 },
+      "tick-length": { "$value": 4 }
     }
   },
   "radius": {
@@ -52,7 +63,9 @@
     "button": { "$value": 8, "$description": "The text buttons' corners." },
     "fab": { "$value": 16, "$description": "The floating action button's corners." },
     "chip": { "$value": 8, "$description": "A choice chip's corners." },
-    "field": { "$value": 8, "$description": "The number field's corners." }
+    "field": { "$value": 8, "$description": "The number field's corners." },
+    "dialog": { "$value": 28, "$description": "The alert dialog's panel's corners: Material 3's dialog shape." },
+    "undo-bar": { "$value": 8, "$description": "The undo bar's corners." }
   },
   "border": {
     "$type": "dimension",
@@ -62,6 +75,12 @@
       "width": { "$value": 2 },
       "dash": { "$value": 4 },
       "gap": { "$value": 2 }
+    },
+    "progress-ring": {
+      "$description": "The progress ring's strokes (COMP-150, COMP-151): the ring, the outer ring, and an outer-ring tick's width.",
+      "width": { "$value": 12 },
+      "outer-width": { "$value": 4 },
+      "tick-width": { "$value": 2 }
     }
   },
   "opacity": {

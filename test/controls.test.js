@@ -23,13 +23,23 @@ const TOKENS = [
   ["size.icon", "dimension", 24],
   ["size.list-item.one-line", "dimension", 56],
   ["size.list-item.two-line", "dimension", 72],
+  ["size.dialog.min-width", "dimension", 280],
+  ["size.dialog.max-width", "dimension", 560],
+  ["size.progress-ring.diameter", "dimension", 220],
+  ["size.progress-ring.outer-gap", "dimension", 4],
+  ["size.progress-ring.tick-length", "dimension", 4],
   ["radius.button", "dimension", 8],
   ["radius.fab", "dimension", 16],
   ["radius.chip", "dimension", 8],
   ["radius.field", "dimension", 8],
+  ["radius.dialog", "dimension", 28],
+  ["radius.undo-bar", "dimension", 8],
   ["border.dashed.width", "dimension", 2],
   ["border.dashed.dash", "dimension", 4],
   ["border.dashed.gap", "dimension", 2],
+  ["border.progress-ring.width", "dimension", 12],
+  ["border.progress-ring.outer-width", "dimension", 4],
+  ["border.progress-ring.tick-width", "dimension", 2],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -89,6 +99,12 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(oneLine).toBeGreaterThanOrEqual(lookup(tokens, "size.touch-target").value);
     expect(lookup(tokens, "size.list-item.two-line").value).toBeGreaterThan(oneLine);
   });
+  it("keeps the dialog's minimum width below its maximum, and the outer ring's stroke inside the ring's", () => {
+    const tokens = readJson(SOURCE);
+    expect(lookup(tokens, "size.dialog.min-width").value).toBeLessThan(lookup(tokens, "size.dialog.max-width").value);
+    expect(lookup(tokens, "border.progress-ring.outer-width").value).toBeLessThan(lookup(tokens, "border.progress-ring.width").value);
+    expect(lookup(tokens, "border.progress-ring.width").value * 2).toBeLessThan(lookup(tokens, "size.progress-ring.diameter").value);
+  });
 });
 
 describe("COMP-002: the web output", () => {
@@ -111,9 +127,13 @@ describe("COMP-002: the web output", () => {
       "number-field": { "value-width": 96 },
       picker: { row: 40, "drum-width": 48 },
       icon: 24,
-      "list-item": { "one-line": 56, "two-line": 72 } });
-    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8 });
-    expect(mod.border).toEqual({ dashed: { width: 2, dash: 4, gap: 2 } });
+      "list-item": { "one-line": 56, "two-line": 72 },
+      dialog: { "min-width": 280, "max-width": 560 },
+      "progress-ring": { diameter: 220, "outer-gap": 4, "tick-length": 4 } });
+    expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8 });
+    expect(mod.border).toEqual({
+      dashed: { width: 2, dash: 4, gap: 2 },
+      "progress-ring": { width: 12, "outer-width": 4, "tick-width": 2 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
