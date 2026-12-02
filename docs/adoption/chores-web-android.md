@@ -27,33 +27,36 @@ Raise the app's own BOM to match in the same change, so the build file says what
 
 ## The theme
 
-Since #72 every app draws the same theme; an app chooses only its accent
-([Colour](../spec/color.md)). chores' own accent is `blue`, the default (the launcher icon's blue,
-close to its dark primary `#3574B3`). A household's palette no longer colours the screens: it
-chooses a mode and an accent ([Colour §8](../spec/color.md#8-chores-palettes)).
+Every app draws from the same curated palettes and accents ([Colour](../spec/color.md)). chores'
+own accent is `blue`, the default (the launcher icon's blue, close to its dark primary `#3574B3`).
+A household's theme chooses a library palette and an accent
+([Colour §8](../spec/color.md#8-chores-palettes)); the app keeps holding the choice, from
+`/theme`, and passes it to `ColdfrontTheme`.
 
 | chores-web-android today | coldfront-ui |
 | --- | --- |
-| `ChoresTheme(themeOption) { … }` in `ui/ChoresApp.kt` | `ColdfrontTheme(accent, darkTheme) { … }`, with both from the `ThemeOption` as below |
-| A resolved `ThemeOption`: its nine hex colours to a `lightColorScheme`/`darkColorScheme`, light when the background's luminance is above 0.5 | `darkTheme = parseHexColor(themeOption.background).luminance() <= 0.5f`, the same rule, and `accent` by the palette's `id`: `dark`, `light` and `charcoal` → `ColdfrontAccent.Blue`, `paper` → `ColdfrontAccent.Gold`, `pink` → `ColdfrontAccent.Pink`, `frog` → `ColdfrontAccent.Green`; any other → `ColdfrontAccent.Default` |
-| No theme yet (`themeOption == null`): `tokenDefaultColorScheme()`, design-tokens' dark set | `ColdfrontTheme(darkTheme = true)` |
+| `ChoresTheme(themeOption) { … }` in `ui/ChoresApp.kt` | `ColdfrontTheme(accent = …, palette = …) { … }`, with both from the `ThemeOption` as below |
+| A resolved `ThemeOption`: its nine hex colours to a `lightColorScheme`/`darkColorScheme`, light when the background's luminance is above 0.5 | `palette` and `accent` by the theme's `id`: `dark` → `ColdfrontPalette.Navy`; `light` → `ColdfrontPalette.Light`; `charcoal` → `ColdfrontPalette.Dark`; `paper` → `ColdfrontPalette.Paper` with `ColdfrontAccent.Gold`; `pink` → `ColdfrontPalette.Pink` with `ColdfrontAccent.Pink`; `frog` → `ColdfrontPalette.Frog` with `ColdfrontAccent.Green`; the rest in `ColdfrontAccent.Blue`. A custom theme (any other `id`): `ColdfrontPalette.Dark` or `.Light` by the same luminance rule (`darkTheme = parseHexColor(themeOption.background).luminance() <= 0.5f` with the default `System` palette), and `ColdfrontAccent.Default` |
+| No theme yet (`themeOption == null`): `tokenDefaultColorScheme()`, design-tokens' dark set | `ColdfrontTheme(palette = ColdfrontPalette.Navy)`, chores' dark as its default dark |
 | `LocalThemeOption.current?.success` / `.warning` / `.error` / `.primary` / `.secondary`, parsed at each call site | `ColdfrontTheme.colors.success` / `.warning` / `.destructive` / `.accent` / `.neutral` |
 | `pointsColor()` | `ColdfrontTheme.colors.points` |
 | `DesignTokens.ColorDark.SUCCESS`, `.WARNING` (`SettingsBanner.kt`, `ActivityLogScreen.kt`) | `ColdfrontTheme.colors.success`, `.warning`, which follow the mode rather than staying dark |
-| The theme screens' swatches (`ThemeOptionCard`, `ThemePreferenceScreen`) | the accent's colour, `ColdfrontAccent.color(darkTheme)`, if they show what a choice looks like |
+| The theme screens' swatches (`ThemeOptionCard`, `ThemePreferenceScreen`) | the palette's and accent's colours, `ColdfrontAccent.theme(darkTheme, palette)`'s `bg`, `chip` and `accent`, if they show what a choice looks like |
 
-What visibly changes: the backgrounds, surfaces, text and status colours of every palette become
-the theme's (`#121212` and `#262626` in dark, `#FAFAFA` and `#ECECEC` in light), so `paper`'s
-cream, `frog`'s green and `pink`'s white go, and only the accent tells palettes apart. The dark
-blue is `#5B9FE0` rather than `#3574B3`, with dark text on it rather than white
-([Colour §7](../spec/color.md#7-values)).
+What visibly changes ([Colour §7](../spec/color.md#7-values)): `frog`'s page goes from `#1B4D2E` to
+a near-black green `#07140C` with `#183A22` cards; `paper`'s page is its white `#FBF9F5` with
+`#F5F0E9` cards (its cream `#F0EDE6` becomes the divider colour); `dark` keeps its navy surfaces and
+`pink` its white and pinks; `light` and `charcoal` become the library's Light and Dark. Text and
+status colours are the library's for each mode in every palette (`charcoal`'s grey statuses and
+`pink`'s and `frog`'s light reds go). The dark blue is `#5B9FE0` rather than `#3574B3`, with dark
+text on it rather than white.
 
 ### What the Material widgets will see
 
 `ColdfrontTheme` maps the roles onto Material 3 underneath, but not the way `ChoresTheme` does.
 `ChoresTheme` set `surface` to the palette's `surface`, `surfaceVariant` to `surface2`, and
 `secondary` and `tertiary` to `secondary` and `accent`. The library sets `surface` to `bg`,
-`surfaceVariant` to `chip` (the theme's), and leaves `secondary` and `tertiary` at
+`surfaceVariant` to `chip` (the palette's), and leaves `secondary` and `tertiary` at
 Material's baseline. So while the screens are still Material widgets, those that read `surface`,
 `secondary` or `tertiary` from Material's theme will change colour after the swap. Which ones do
 depends on each widget's Material defaults, and this guide has not gone through them one by one:
@@ -140,9 +143,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
   row (a shadow around the selected one; the library is flat), and the unread notification row
   (an `accent` fill at an opacity, and its own shape). `Card` takes no colour, elevation or shape.
 - **Households' own themes.** The theme admin screens save palettes of any nine colours, which the
-  shared theme has no place for. Which accent and mode a saved custom theme maps to, or whether
-  the editor becomes an accent picker, is a decision for chores' owner, with the backend's
-  `/theme` API that stores them.
+  curated palettes have no place for. Which palette and accent a saved custom theme maps to (the
+  table above falls back by luminance), or whether the editor becomes a palette and accent
+  picker, is a decision for chores' owner, with the backend's `/theme` API that stores them.
 - **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
   `ThemeOptionCard` and the theme admin screens stay the app's.
 
@@ -150,9 +153,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 
 1. **The dependency and the BOM.** Add coldfront-ui beside design-tokens and raise the Compose BOM
    to 2024.12.01; build and compare the snapshots before anything else changes.
-2. **The theme.** Replace `ChoresTheme`'s body with `ColdfrontTheme(accent, darkTheme)` chosen
-   from the `ThemeOption` as above, or `ColdfrontTheme(darkTheme = true)` while no theme is
-   resolved. Replace the
+2. **The theme.** Replace `ChoresTheme`'s body with `ColdfrontTheme(accent = …, palette = …)`
+   chosen from the `ThemeOption` as above, or `ColdfrontTheme(palette = ColdfrontPalette.Navy)`
+   while no theme is resolved. Replace the
    `LocalThemeOption` colour lookups and `pointsColor()` with `ColdfrontTheme.colors`, then delete
    `tokenDefaultColorScheme`, `pointsColor` and `LocalThemeOption` (the theme screens still need
    `ThemeOption` itself, and `parseHexColor` for their swatches). Re-record the snapshots and look

@@ -17,11 +17,14 @@ pull-request checks, the Android library build (`:coldfront-ui`) with its
 coverage and screenshot gates, the token source with its build (the shared
 spacing scale and colour-role vocabulary, and chores' design-tokens 0.4.0 layer absorbed from
 `chores-web-design-tokens` 0.4.0 (its colours deprecated), with its non-colour constants generated as
-the public `ChoresTokens` for chores-web-android, `docs/spec/tokens.md` §8), and colour: one theme, dark and light,
-identical in every app, with an optional `ColdfrontAccent` from a curated, contrast-checked set
+the public `ChoresTokens` for chores-web-android, `docs/spec/tokens.md` §8), and colour: curated palettes,
+each identical in every app (`ColdfrontPalette`: `System`, the default, following the system between
+`Dark` and `Light`, and `Frog`, `Navy`, `Paper` and `Pink`, made from chores' household themes,
+#75), with an optional `ColdfrontAccent` from a curated, contrast-checked set
 (`Blue`, the default and the launcher icons' blue, `Gold`, `Green`, `Pink`, `Teal`, `Violet`),
-`ColdfrontColors` and `ColdfrontTheme(accent, darkTheme)` (`docs/spec/color.md`, #72): an app
-chooses an accent and nothing else, and no public entry takes its own colours; and typography: the five text roles and
+`ColdfrontColors` and `ColdfrontTheme(accent, darkTheme, …, palette)` (`docs/spec/color.md`, #72):
+an app chooses (or lets its user choose, holding the choice itself) a palette and an accent and
+nothing else, every accent goes with every palette, and no public entry takes its own colours; and typography: the five text roles and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `NumericText` and the bundled JetBrains Mono with its licence
 (`docs/spec/typography.md`); and the first components, the buttons
@@ -84,7 +87,8 @@ are its scopes; Material 3 stays `implementation`.
   generation (Kotlin 2.0.21, Compose BOM 2024.12.01, minSdk 26, compileSdk 35):
   `docs/spec/build.md` has the compatibility floor, and raising it breaks apps.
 - `tokens/` — the DTCG token source: `tokens/shared/` (the scales and the role
-  vocabulary), `tokens/theme/` (`dark.json` and `light.json`, every role but
+  vocabulary), `tokens/theme/` (one file per palette, `dark.json`, `light.json`, `frog.json`,
+  `navy.json`, `paper.json` and `pink.json`, every role but
   `accent`, and `default-accent.json`, the one alias naming the default),
   `tokens/accent/<name>.json` (one accent's dark and light value) and
   `tokens/chores/` (design-tokens 0.4.0's tree and six palettes, deprecated for
@@ -92,7 +96,7 @@ are its scopes; Material 3 stays `implementation`.
   Dictionary into the web package under `dist/` (not committed) and into
   `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt`,
   `GeneratedThemeColors.kt` and `chores/ChoresTokens.kt` (committed, never edited by hand: change `tokens/`,
-  run `npm run build`, commit them). `ChoresTokens` is the only public generated Kotlin; no library component reads it. Adding an accent: `docs/spec/tokens.md` §6. Tests under
+  run `npm run build`, commit them). `ChoresTokens` is the only public generated Kotlin; no library component reads it. Adding a palette or an accent: `docs/spec/tokens.md` §6. Tests under
   `test/` are the token specification (`docs/spec/tokens.md`), at 100%
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
@@ -237,7 +241,8 @@ squash-merge title right per the rule above.
 ## Screenshots
 
 Every visual component gets Roborazzi screenshot tests in light and dark in the
-default accent, and the accents sheet shows every accent in both modes (#72;
+default accent, the accents sheet shows every accent in both modes, and the palettes sheet every
+palette (#72, #75;
 decisions 8 and 12 in #1). Reference
 images are committed under `docs/screenshots/` and verified in CI
 (`verifyRoborazziDebug`). Look at every image you commit.

@@ -59,6 +59,11 @@ unless `dynamicColor = false`, which only the tests and store screenshots pass. 
 no dynamic colour: every app shows the same theme. After the switch the app looks like its store
 screenshots on every device.
 
+**Palettes.** The app can let its user choose a palette in its settings (it follows the system
+between Dark and Light by default), holding the choice and passing `palette = …` to
+`ColdfrontTheme`, with a `SelectField` or `RadioGroup` of `ColdfrontPalette` entries as the picker
+([Theming](../theming.md#letting-the-user-choose)). Nothing requires it.
+
 ## The components
 
 | Simple Stretch today | coldfront-ui |

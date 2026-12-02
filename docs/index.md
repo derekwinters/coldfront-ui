@@ -4,8 +4,9 @@ The shared UI design system for Derek's apps: one token source, two outputs.
 
 - **An Android library** for Jetpack Compose — `com.derekwinters.coldfront:coldfront-ui`,
   Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`. Every app gets the
-  same theme and components, identical in every app, and may choose one accent from a curated,
-  contrast-checked set (blue, the default, gold, green, pink, teal, violet). Published to GitHub
+  same palettes and components, identical in every app, and may choose (or let its user choose) a
+  palette (following the system between dark and light by default, or frog, navy, paper, pink) and
+  an accent (blue, the default, gold, green, pink, teal, violet) from curated, contrast-checked sets. Published to GitHub
   Packages.
 - **A web token package** — `@derekwinters/coldfront-ui`: CSS custom properties and an ESM token
   module, attached to each GitHub Release as a tarball.
@@ -17,7 +18,7 @@ publishes both ([Publishing](spec/publishing.md)).
 
 - **[Getting started](getting-started.md)** — add the library to a Gradle build, or the token
   package to a web project.
-- **[Theming](theming.md)** — `ColdfrontTheme`, choosing an accent, dark and light, and reading
+- **[Theming](theming.md)** — `ColdfrontTheme`, dark and light, choosing a palette and an accent, and reading
   the colours, type and spacing.
 - **[Components](components.md)** — every component, what it is for, and how it looks, dark and
   light.
@@ -29,7 +30,7 @@ publishes both ([Publishing](spec/publishing.md)).
 
 ## What exists
 
-The token source and its web package; the shared theme and its accents, dark and light, with
+The token source and its web package; the palettes and the accents, with
 `ColdfrontTheme`; the text and numeric roles with `AppText`, `NumericText` and the bundled
 JetBrains Mono; and the first components — the buttons and icon buttons, the inputs, the screen
 header, list row and screen layouts, and the dialog, undo bar and progress ring. The other

@@ -74,30 +74,36 @@ the next reader finds the right repository.
 
 ## The shared theme
 
-The app's colours become the shared theme's, `@derekwinters/coldfront-ui/colors.css`
-(`--color-bg`, `--color-fg`, `--color-accent`, …), with `data-theme` choosing light or dark and
+The app's colours become the library's palettes, `@derekwinters/coldfront-ui/colors.css`
+(`--color-bg`, `--color-fg`, `--color-accent`, …), with `data-theme` choosing the palette and
 `data-accent` the accent on `<html>` ([Theming](../theming.md#on-the-web)). chores' own accent is
 `blue`, the default (the launcher icon's blue, close to chores' dark primary `#3574B3`), so the app
 sets no `data-accent` unless a household chooses another.
 
 Today `applyTheme` (`src/utils/theme.js`) writes nine slot variables (`--bg`, `--surface`,
 `--primary`, …) from the household's palette and picks the text set by the background's
-brightness. With the shared theme a palette chooses a mode and an accent, nothing else
+brightness. With the library each of chores' six themes is a library palette and an accent
 ([Colour §8](../spec/color.md#8-chores-palettes)):
 
-| Palette | Mode | Accent |
+| chores theme | `data-theme` | `data-accent` |
 | --- | --- | --- |
-| `dark` | dark | `blue` |
-| `light` | light | `blue` |
-| `paper` (the default, `DEFAULT_THEME_COLORS`) | light | `gold` |
-| `pink` | light | `pink` |
-| `frog` | dark | `green` |
-| `charcoal` | dark | `blue` (it has no hue) |
+| `dark` | `navy` | none (`blue`, the default) |
+| `light` | `light` | none |
+| `paper` (the default, `DEFAULT_THEME_COLORS`) | `paper` | `gold` |
+| `pink` | `pink` | `pink` |
+| `frog` | `frog` | `green` |
+| `charcoal` | `dark` (or none) | none |
 
-The mode is what the palette's background already implies (the brightness rule `applyTheme` uses).
-What visibly changes: every palette's backgrounds, surfaces, text and status colours become the
-theme's (`#121212`/`#FAFAFA` backgrounds, grey surfaces), so `paper`'s cream, `frog`'s green and
-`pink`'s white backgrounds go, and only the accent tells the palettes apart. The app's CSS reads the
+`applyTheme(colors)` becomes setting those two attributes from the theme's `id`, and the text set
+by brightness goes: each palette carries its own `fg` and `dim`. What visibly changes: the four
+palettes keep their character in their surfaces but move as far as the contrast rules need
+([Colour §7](../spec/color.md#7-values)): `frog`'s page goes from `#1B4D2E` to a near-black green
+`#07140C` with `#183A22` cards; `paper`'s page is its white `#FBF9F5` with `#F5F0E9` cards (its
+cream `#F0EDE6` becomes the line colour); `dark` keeps its navy as it is, and `pink` its white and
+pinks. `light` and `charcoal` become the library's Light (`#FAFAFA`, `#ECECEC`) and Dark
+(`#121212`, `#262626`). In every palette the text and status colours are the library's for its
+mode (`charcoal`'s grey success, warning and error, and `pink`'s and `frog`'s light reds, go), and
+the dark blue is `#5B9FE0` rather than `#3574B3`, with dark text on it. The app's CSS reads the
 slot names, so this step maps them onto the roles — `--bg` → `--color-bg`, `--surface` →
 `--color-chip`, `--surface2` → `--color-line`, `--primary` → `--color-accent`, `--secondary` →
 `--color-neutral`, `--accent` → `--color-recovery`, `--error` → `--color-destructive`, `--text` →
@@ -107,9 +113,10 @@ the stylesheets or by aliasing each slot to its role on `:root`.
 ## Gaps
 
 - **Households' own themes.** The theme editor (`ThemeSettings.jsx`) saves palettes of any nine
-  colours, which the shared theme has no place for. Which accent and mode a saved custom theme
-  maps to, or whether the editor becomes an accent picker, is a decision for chores' owner, with
-  the backend's `/theme` API that stores them.
+  colours, which the curated palettes have no place for. Which palette and accent a saved custom
+  theme maps to (the nearest by its background and primary is one answer), or whether the editor
+  becomes a palette and accent picker, is a decision for chores' owner, with the backend's `/theme`
+  API that stores them.
 - **The `-rgb` triplets.** `applyTheme` keeps `--error-rgb`, `--success-rgb`, `--accent-rgb` and
   `--warning-rgb` for `rgba(var(--*-rgb), alpha)`; `colors.css` declares hex values only, so the
   app keeps computing those triplets from the role values.
@@ -132,8 +139,8 @@ the stylesheets or by aliasing each slot to its role on `:root`.
 3. Update the comments and `docs/visual-regression.md`.
 4. Point the composite gallery job at coldfront-ui (below).
 5. **The shared theme** ([above](#the-shared-theme)): import `colors.css`, map the slot variables
-   onto the roles, and make `applyTheme` set `data-theme` and `data-accent` from the palette by the
-   table above. Re-record the visual baselines and look at every change: this is the step where the
+   onto the roles, and make `applyTheme` set `data-theme` and `data-accent` from the theme's `id` by
+   the table above. Re-record the visual baselines and look at every change: this is the step where the
    app's look changes.
 
 ## The composite gallery job

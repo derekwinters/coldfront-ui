@@ -1,13 +1,14 @@
 # Components
 
-Every component the library has, with what it is for and how it looks in the shared theme, dark
-and light, in the default accent (every accent is on [Theming](theming.md#accents)). The images are the committed Roborazzi reference images that every pull request is verified
+Every component the library has, with what it is for and how it looks in the Dark and Light
+palettes, in the default accent (every palette and every accent is on
+[Theming](theming.md#palettes)). The images are the committed Roborazzi reference images that every pull request is verified
 against ([Android build](spec/build.md#2-pull-request-gates)), so the gallery shows what the
 code draws today, not a mock-up. Each component links to its specification, which has its full
 signature and behaviour.
 
 What every component shares: it reads colours, spacing and type only from
-[`ColdfrontTheme`](theming.md), so it takes the theme and the app's accent without being told; it is at least
+[`ColdfrontTheme`](theming.md), so it takes the app's palette and accent without being told; it is at least
 48dp to touch whatever it draws; it is drawn at 0.38 opacity when disabled, with its size
 unchanged; and wherever what it draws is not a label a screen reader can read — an icon, a glyph, a
 toggle — it requires a non-blank description. An input is controlled: it draws the value it is
