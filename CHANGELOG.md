@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/derekwinters/coldfront-ui/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* add a curated set of user-selectable palettes ([#76](https://github.com/derekwinters/coldfront-ui/issues/76)) ([a24bfc7](https://github.com/derekwinters/coldfront-ui/commit/a24bfc7bfe4aa8273d8ea0b8a7258643fc052a56))
+
 ## [0.4.0](https://github.com/derekwinters/coldfront-ui/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
