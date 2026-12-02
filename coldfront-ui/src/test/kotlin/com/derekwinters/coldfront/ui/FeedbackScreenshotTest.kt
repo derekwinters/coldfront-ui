@@ -24,9 +24,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-043 (docs/spec/components.md): the feedback sheet per brand and mode — three dialog panels,
+ * COMP-043 (docs/spec/components.md): the feedback sheet per mode, in the default accent — three dialog panels,
  * the third holding a field, chips and a stepper (COMP-136), an undo bar and two progress rings — compared with
- * docs/screenshots/components/feedback/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012).
+ * docs/screenshots/components/feedback/<mode>.png by `verifyRoborazziDebug` (BUILD-012).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -37,35 +37,18 @@ class FeedbackScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { FeedbackSheet("$name · $mode", Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { FeedbackSheet("$mode", Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/feedback/$name-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/feedback/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "feedback-sheet"

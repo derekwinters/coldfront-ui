@@ -27,8 +27,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-047 (docs/spec/components.md): the progress sheet per brand and mode, compared with
- * docs/screenshots/components/progress/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012).
+ * COMP-047 (docs/spec/components.md): the progress sheet per mode, in the default accent, compared with
+ * docs/screenshots/components/progress/<mode>.png by `verifyRoborazziDebug` (BUILD-012).
  * The clock is paused, so every spinner is drawn at its start, from 12 to 3 o'clock (COMP-194),
  * and the image is the same on every run.
  */
@@ -41,37 +41,20 @@ class ProgressScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { ProgressSheet("$name · $mode", Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { ProgressSheet("$mode", Modifier.testTag(TAG)) }
         }
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/progress/$name-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/progress/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "progress-sheet"

@@ -26,7 +26,7 @@ class AppTextTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val colors = ColdfrontBrand.Water.dark
+    private val colors = themeColors(ColdfrontAccent.Default, darkTheme = true)
     private val type = ColdfrontTypography.Default
 
     private fun styleOf(text: String): TextStyle {

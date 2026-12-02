@@ -15,10 +15,10 @@ export async function buildIntoTemp({ root = ROOT } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "coldfront-tokens-"));
   const outDir = join(dir, "dist");
   const kotlinFile = join(dir, "GeneratedTokens.kt");
-  const brandKotlinFile = join(dir, "GeneratedBrandColors.kt");
+  const themeKotlinFile = join(dir, "GeneratedThemeColors.kt");
   const choresKotlinFile = join(dir, "chores/ChoresTokens.kt");
-  await build({ root, outDir, kotlinFile, brandKotlinFile, choresKotlinFile });
-  return { dir, outDir, kotlinFile, brandKotlinFile, choresKotlinFile };
+  await build({ root, outDir, kotlinFile, themeKotlinFile, choresKotlinFile });
+  return { dir, outDir, kotlinFile, themeKotlinFile, choresKotlinFile };
 }
 
 export const readText = (path) => readFileSync(path, "utf8");

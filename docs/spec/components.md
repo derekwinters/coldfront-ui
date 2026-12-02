@@ -26,7 +26,7 @@ roadmap (#14) add their sections here.
 
 Every component reads its colours from `ColdfrontTheme.colors`, its padding from
 `ColdfrontTheme.spacing`, its text from `ColdfrontTheme.typography` and its sizes from the control
-tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of them.
+tokens below, so the shared theme and the app's chosen accent reach all of them ([Colour](color.md)).
 
 ---
 
@@ -73,8 +73,8 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 > **Invariant — a checkbox's or radio button's state is a mark, not only a colour.** Checked or
 > selected draws a mark, a check or a dot, in `onAccent` on `accent`; unchecked or unselected draws
 > an outline in `dim` around the resting fill. Each state differs from the other in shape, so it
-> reads in a preset whose `accent` is close to its surroundings (Water dark's is 2.4:1 on `chip`)
-> and to someone who cannot tell the colours apart; the mark and the outline are what must reach
+> reads however close an `accent` is to its surroundings (every accent reaches 3:1, COLOR-044, but
+> that is only 3:1) and to someone who cannot tell the colours apart; the mark and the outline are what must reach
 > 3:1 (COMP-178).
 
 > **Invariant — a value control is controlled.** It draws the value it was given and nothing else:
@@ -89,15 +89,14 @@ tokens below, so a brand preset or an app's own `ColdfrontColors` reaches all of
 
 > **Invariant — a text button has no fill, and one ink.** `TextButton` draws its label in `fg` on
 > whatever is behind it, `bg` or `chip`, and takes no colour at all: not a `Color`, not a role. Its
-> ink is the one that reaches 4.5:1 on both surfaces in every preset (COMP-008), so a caller cannot
+> ink is the one that reaches 4.5:1 on both surfaces in every accent and mode (COMP-008), so a caller cannot
 > put `accent` or `destructive` text where it fails, and a destructive action stays a
 > `DestructiveButton`.
 
 > **Invariant — a caller picks a colour role, never a colour.** Where a component lets its caller
 > choose a colour, as `ProgressRing`'s arc does (COMP-154), the parameter is a choice among the
 > theme's roles (`ArcRole`), resolved from `ColdfrontTheme.colors` as the component draws. It is
-> never a `Color`, so a brand preset, an app's own `ColdfrontColors` or a chores runtime palette
-> still reaches it, and a caller cannot paint a value the contrast rules have not seen.
+> never a `Color`, so the theme and its accent still reach it, and a caller cannot paint a value the contrast rules have not seen.
 
 > **Invariant — progress is drawn in `accent` on the resting fill, and the caller picks neither.**
 > `ProgressBar` and `LoadingSpinner` take no colour and no role: the indicator is `accent` and its
@@ -310,13 +309,13 @@ same values.
   `chip` panel, a list row. It is any labelled action that is not the screen's primary, an optional
   addition or a deletion: Clear filters, Mark as read, View log, Previous and Next, Retry, a Cancel
   on a screen. A disabled one draws its text at `opacity.disabled` (COMP-023) and still has no fill.
-- **COMP-008** In every preset `TextButton`'s text, `fg`, reaches 4.5:1 on `bg` (COLOR-040) and on
+- **COMP-008** In every accent and mode `TextButton`'s text, `fg`, reaches 4.5:1 on `bg` (COLOR-040) and on
   `chip`, the two surfaces it is put on.
 
 There is no `onDestructive` colour role. Simple Water and Interval Trainer draw this text in `fg`,
 which is light in their dark-only themes; in a light mode `fg` is near-black, and on Stretch's dark
 `destructive` (a pale pink) light text fails. Taking the more contrasting of `fg` and `bg` keeps
-every preset legible without a fifteenth role.
+every accent and mode legible without a fifteenth role.
 
 `TextButton` is what Simple Stretch and chores-web-android draw with Material's `TextButton`
 outside a dialog's own actions and a top bar's (those are `AlertDialog`'s, COMP-132, and
@@ -329,7 +328,7 @@ confirmation. They take `enabled` (Save until the form is valid, Previous on the
 `bg` is 2.9:1 in Water dark and 4.0:1 and 4.3:1 in chores dark and light, and on `chip` 2.4:1 in
 Water dark, so the text is `fg`, set apart from body text by `BodyStrong` and its place, as the
 header's text action (COMP-102) and the undo bar's action (COMP-140) already are. With no fill it
-sits on a dialog's `chip` panel as well as on `bg`, and `fg` reaches 4.5:1 on both in every preset
+sits on a dialog's `chip` panel as well as on `bg`, and `fg` reaches 4.5:1 on both in every accent and mode
 (COMP-008). The undo bar's action is a `TextButton` on the bar's `chip` (COMP-140).
 
 What those call sites use that `TextButton` deliberately does not take:
@@ -395,164 +394,124 @@ the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, 
 
 ## 5. The components sheets
 
-- **COMP-040** A buttons sheet per brand and mode — on `bg`, the four text buttons enabled and
+- **COMP-040** A buttons sheet per mode, in the default accent — on `bg`, the four text buttons enabled and
   then disabled (`TextButton` once on `bg` and once on a `chip` panel, as in a dialog's content),
   and the three icon buttons enabled and then disabled — rendered inside
-  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval buttons, dark](../screenshots/components/buttons/interval-dark.png) | ![interval buttons, light](../screenshots/components/buttons/interval-light.png) |
-| water | ![water buttons, dark](../screenshots/components/buttons/water-dark.png) | ![water buttons, light](../screenshots/components/buttons/water-light.png) |
-| stretch | ![stretch buttons, dark](../screenshots/components/buttons/stretch-dark.png) | ![stretch buttons, light](../screenshots/components/buttons/stretch-light.png) |
-| chores | ![chores buttons, dark](../screenshots/components/buttons/chores-dark.png) | ![chores buttons, light](../screenshots/components/buttons/chores-light.png) |
-| vocabulary | ![vocabulary buttons, dark](../screenshots/components/buttons/vocabulary-dark.png) | ![vocabulary buttons, light](../screenshots/components/buttons/vocabulary-light.png) |
+| default accent | ![buttons, dark](../screenshots/components/buttons/dark.png) | ![buttons, light](../screenshots/components/buttons/light.png) |
 
-- **COMP-041** An inputs sheet per brand and mode — on `bg`, toggles on and off, steppers, single-
+- **COMP-041** An inputs sheet per mode, in the default accent — on `bg`, toggles on and off, steppers, single-
   and multi-select chips, number fields, the duration picker and text fields (one line with a value,
   several lines empty with a placeholder), each enabled and disabled — rendered
-  inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
+  inside `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull
   request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval inputs, dark](../screenshots/components/inputs/interval-dark.png) | ![interval inputs, light](../screenshots/components/inputs/interval-light.png) |
-| water | ![water inputs, dark](../screenshots/components/inputs/water-dark.png) | ![water inputs, light](../screenshots/components/inputs/water-light.png) |
-| stretch | ![stretch inputs, dark](../screenshots/components/inputs/stretch-dark.png) | ![stretch inputs, light](../screenshots/components/inputs/stretch-light.png) |
-| chores | ![chores inputs, dark](../screenshots/components/inputs/chores-dark.png) | ![chores inputs, light](../screenshots/components/inputs/chores-light.png) |
-| vocabulary | ![vocabulary inputs, dark](../screenshots/components/inputs/vocabulary-dark.png) | ![vocabulary inputs, light](../screenshots/components/inputs/vocabulary-light.png) |
+| default accent | ![inputs, dark](../screenshots/components/inputs/dark.png) | ![inputs, light](../screenshots/components/inputs/light.png) |
 
-- **COMP-042** A structure sheet per brand and mode — side by side, a `ListLayout` (a header with
+- **COMP-042** A structure sheet per mode, in the default accent — side by side, a `ListLayout` (a header with
   a back button and an icon action, `StockListItem` rows with and without supporting text and
   trailing content, and a FAB in the bottom slot), a `FullBleedLayout` (a running countdown: a
   caption at the top, a `ProgressRing` in the centre and a `TransportIconButton` at the bottom)
   and a `FormLayout` (a header with a text action, centred content and the primary action) —
-  rendered inside `ColdfrontTheme(brand, darkTheme)`, is a
+  rendered inside `ColdfrontTheme(darkTheme = …)`, is a
   committed screenshot, verified on every pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval structure, dark](../screenshots/components/structure/interval-dark.png) | ![interval structure, light](../screenshots/components/structure/interval-light.png) |
-| water | ![water structure, dark](../screenshots/components/structure/water-dark.png) | ![water structure, light](../screenshots/components/structure/water-light.png) |
-| stretch | ![stretch structure, dark](../screenshots/components/structure/stretch-dark.png) | ![stretch structure, light](../screenshots/components/structure/stretch-light.png) |
-| chores | ![chores structure, dark](../screenshots/components/structure/chores-dark.png) | ![chores structure, light](../screenshots/components/structure/chores-light.png) |
-| vocabulary | ![vocabulary structure, dark](../screenshots/components/structure/vocabulary-dark.png) | ![vocabulary structure, light](../screenshots/components/structure/vocabulary-light.png) |
+| default accent | ![structure, dark](../screenshots/components/structure/dark.png) | ![structure, light](../screenshots/components/structure/light.png) |
 
-- **COMP-043** A feedback sheet per brand and mode — on `bg`, three dialog panels (a sentence with
+- **COMP-043** A feedback sheet per mode, in the default accent — on `bg`, three dialog panels (a sentence with
   Cancel and an affirmative, a destructive confirmation, and composable content — a `TextField`, a
   `NumberField` with a suffix, `ChoiceChips` with one chip selected and a `CountStepper`, resting on `bg`
   (COMP-136) — with the affirmative disabled), an undo bar, and a progress ring without and then with the outer ring and its ticks —
-  rendered inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every
+  rendered inside `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every
   pull request. The panels are drawn in the sheet, not in windows of their own, so one image holds
   all three; the platform's dimming behind a real dialog is not part of the component.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval feedback, dark](../screenshots/components/feedback/interval-dark.png) | ![interval feedback, light](../screenshots/components/feedback/interval-light.png) |
-| water | ![water feedback, dark](../screenshots/components/feedback/water-dark.png) | ![water feedback, light](../screenshots/components/feedback/water-light.png) |
-| stretch | ![stretch feedback, dark](../screenshots/components/feedback/stretch-dark.png) | ![stretch feedback, light](../screenshots/components/feedback/stretch-light.png) |
-| chores | ![chores feedback, dark](../screenshots/components/feedback/chores-dark.png) | ![chores feedback, light](../screenshots/components/feedback/chores-light.png) |
-| vocabulary | ![vocabulary feedback, dark](../screenshots/components/feedback/vocabulary-dark.png) | ![vocabulary feedback, light](../screenshots/components/feedback/vocabulary-light.png) |
+| default accent | ![feedback, dark](../screenshots/components/feedback/dark.png) | ![feedback, light](../screenshots/components/feedback/light.png) |
 
-- **COMP-044** A progress-ring arcs sheet per brand and mode — on `bg`, three rings side by side,
+- **COMP-044** A progress-ring arcs sheet per mode, in the default accent — on `bg`, three rings side by side,
   one for each `ArcRole` (`Accent`, `Recovery`, `Neutral`, COMP-154), each with a countdown and the
   phase it stands for in the middle, as Interval Trainer's running screen shows them — rendered
-  inside `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull
-  request. For `interval`, in both modes, the same sheet is also shot with each ring at 176dp,
+  inside `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull
+  request. In both modes the same sheet is also shot with each ring at 176dp,
   Interval Trainer's running-screen size (COMP-156).
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval progress ring arcs, dark](../screenshots/components/progress-ring/interval-dark.png) | ![interval progress ring arcs, light](../screenshots/components/progress-ring/interval-light.png) |
-| water | ![water progress ring arcs, dark](../screenshots/components/progress-ring/water-dark.png) | ![water progress ring arcs, light](../screenshots/components/progress-ring/water-light.png) |
-| stretch | ![stretch progress ring arcs, dark](../screenshots/components/progress-ring/stretch-dark.png) | ![stretch progress ring arcs, light](../screenshots/components/progress-ring/stretch-light.png) |
-| chores | ![chores progress ring arcs, dark](../screenshots/components/progress-ring/chores-dark.png) | ![chores progress ring arcs, light](../screenshots/components/progress-ring/chores-light.png) |
-| vocabulary | ![vocabulary progress ring arcs, dark](../screenshots/components/progress-ring/vocabulary-dark.png) | ![vocabulary progress ring arcs, light](../screenshots/components/progress-ring/vocabulary-light.png) |
-| interval at 176dp | ![interval progress ring arcs at 176dp, dark](../screenshots/components/progress-ring/interval-176-dark.png) | ![interval progress ring arcs at 176dp, light](../screenshots/components/progress-ring/interval-176-light.png) |
+| default accent | ![progress ring arcs, dark](../screenshots/components/progress-ring/dark.png) | ![progress ring arcs, light](../screenshots/components/progress-ring/light.png) |
+| at 176dp | ![progress ring arcs at 176dp, dark](../screenshots/components/progress-ring/176-dark.png) | ![progress ring arcs at 176dp, light](../screenshots/components/progress-ring/176-light.png) |
 
-- **COMP-045** A selection sheet per brand and mode — on `bg`, checkboxes (a bare `Checkbox`
+- **COMP-045** A selection sheet per mode, in the default accent — on `bg`, checkboxes (a bare `Checkbox`
   checked and unchecked, and `CheckboxRow`s) and `RadioGroup`s in one column and in three, each
   enabled and then disabled, and beside them a dialog panel holding `CheckboxRow`s and a
   `RadioGroup` resting on `bg` (COMP-136), as chores' filters dialog would — rendered inside
-  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval selection, dark](../screenshots/components/selection/interval-dark.png) | ![interval selection, light](../screenshots/components/selection/interval-light.png) |
-| water | ![water selection, dark](../screenshots/components/selection/water-dark.png) | ![water selection, light](../screenshots/components/selection/water-light.png) |
-| stretch | ![stretch selection, dark](../screenshots/components/selection/stretch-dark.png) | ![stretch selection, light](../screenshots/components/selection/stretch-light.png) |
-| chores | ![chores selection, dark](../screenshots/components/selection/chores-dark.png) | ![chores selection, light](../screenshots/components/selection/chores-light.png) |
-| vocabulary | ![vocabulary selection, dark](../screenshots/components/selection/vocabulary-dark.png) | ![vocabulary selection, light](../screenshots/components/selection/vocabulary-light.png) |
+| default accent | ![selection, dark](../screenshots/components/selection/dark.png) | ![selection, light](../screenshots/components/selection/light.png) |
 
-- **COMP-046** A surfaces sheet per brand and mode — on `bg`, a list of `StockListItem`s with a
+- **COMP-046** A surfaces sheet per mode, in the default accent — on `bg`, a list of `StockListItem`s with a
   `HorizontalDivider` between them, as Simple Stretch's settings and goals lists draw them; and
   beside it two cards side by side holding a stat each, as Stretch's trends screen does, a
   clickable card, as chores' dashboard draws a person, a card holding a `HorizontalDivider` between
   two lines of text, as chores' expanded chore row does, and a card holding a `StockListItem` with
   a `Toggle` and a `CountStepper`, resting on `bg` (COMP-184) — rendered inside
-  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval surfaces, dark](../screenshots/components/surfaces/interval-dark.png) | ![interval surfaces, light](../screenshots/components/surfaces/interval-light.png) |
-| water | ![water surfaces, dark](../screenshots/components/surfaces/water-dark.png) | ![water surfaces, light](../screenshots/components/surfaces/water-light.png) |
-| stretch | ![stretch surfaces, dark](../screenshots/components/surfaces/stretch-dark.png) | ![stretch surfaces, light](../screenshots/components/surfaces/stretch-light.png) |
-| chores | ![chores surfaces, dark](../screenshots/components/surfaces/chores-dark.png) | ![chores surfaces, light](../screenshots/components/surfaces/chores-light.png) |
-| vocabulary | ![vocabulary surfaces, dark](../screenshots/components/surfaces/vocabulary-dark.png) | ![vocabulary surfaces, light](../screenshots/components/surfaces/vocabulary-light.png) |
+| default accent | ![surfaces, dark](../screenshots/components/surfaces/dark.png) | ![surfaces, light](../screenshots/components/surfaces/light.png) |
 
-- **COMP-047** A progress sheet per brand and mode — on `bg`, Simple Stretch's goals for a day (a
+- **COMP-047** A progress sheet per mode, in the default accent — on `bg`, Simple Stretch's goals for a day (a
   goal's name and count over a `ProgressBar`, met, partly met and not started), and a `Card` holding
   two bars side by side with their values, as chores' dashboard draws a person's points; beside
   them the `LoadingSpinner` where chores-web-android shows one: alone in a screen's content area, over
   a caption (the database gate), in a card in place of a chore row's actions, and beside a disabled
-  `PrimaryButton` while a form saves — rendered inside `ColdfrontTheme(brand, darkTheme)` with the
+  `PrimaryButton` while a form saves — rendered inside `ColdfrontTheme(darkTheme = …)` with the
   test clock paused at the spinner's start (COMP-194), is a committed screenshot, verified on every
   pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval progress, dark](../screenshots/components/progress/interval-dark.png) | ![interval progress, light](../screenshots/components/progress/interval-light.png) |
-| water | ![water progress, dark](../screenshots/components/progress/water-dark.png) | ![water progress, light](../screenshots/components/progress/water-light.png) |
-| stretch | ![stretch progress, dark](../screenshots/components/progress/stretch-dark.png) | ![stretch progress, light](../screenshots/components/progress/stretch-light.png) |
-| chores | ![chores progress, dark](../screenshots/components/progress/chores-dark.png) | ![chores progress, light](../screenshots/components/progress/chores-light.png) |
-| vocabulary | ![vocabulary progress, dark](../screenshots/components/progress/vocabulary-dark.png) | ![vocabulary progress, light](../screenshots/components/progress/vocabulary-light.png) |
+| default accent | ![progress, dark](../screenshots/components/progress/dark.png) | ![progress, light](../screenshots/components/progress/light.png) |
 
-- **COMP-048** A menus sheet per brand and mode — on `bg`, chores-web-android's menus open under
+- **COMP-048** A menus sheet per mode, in the default accent — on `bg`, chores-web-android's menus open under
   their triggers: the user menu under an avatar-sized icon button (a "Signed in as" line, a
   `HorizontalDivider` and Log out with a leading icon), the assignee checklist under a
   `StatusIconButton` (two of three checked), the same menu with no assignees (its one item
   disabled) and the due-within filter (its current choice checked); beside
   them `SelectField`s closed, enabled and disabled, one with its menu open under it, the chosen
   value checked, and one inside a `Card`, resting on `bg` (COMP-208) — rendered inside
-  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
   The panels are drawn in the sheet, not in popup windows of their own, as the dialog's are
   (COMP-043), so one image holds them all with what they open from.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval menus, dark](../screenshots/components/menus/interval-dark.png) | ![interval menus, light](../screenshots/components/menus/interval-light.png) |
-| water | ![water menus, dark](../screenshots/components/menus/water-dark.png) | ![water menus, light](../screenshots/components/menus/water-light.png) |
-| stretch | ![stretch menus, dark](../screenshots/components/menus/stretch-dark.png) | ![stretch menus, light](../screenshots/components/menus/stretch-light.png) |
-| chores | ![chores menus, dark](../screenshots/components/menus/chores-dark.png) | ![chores menus, light](../screenshots/components/menus/chores-light.png) |
-| vocabulary | ![vocabulary menus, dark](../screenshots/components/menus/vocabulary-dark.png) | ![vocabulary menus, light](../screenshots/components/menus/vocabulary-light.png) |
+| default accent | ![menus, dark](../screenshots/components/menus/dark.png) | ![menus, light](../screenshots/components/menus/light.png) |
 
-- **COMP-049** A navigation sheet per brand and mode — on `bg`, three phones 360dp wide side by
+- **COMP-049** A navigation sheet per mode, in the default accent — on `bg`, three phones 360dp wide side by
   side, each a `NavigationBarLayout` holding a `ListLayout`: chores' five destinations with
   Dashboard selected and a count badge on Chores; the same bar with Chores selected and its count
   above 99, so the badge sits on the indicator; and Simple Stretch's five, Goals selected with its
   selected icon, a long label cut short and no badges; and under them `StatusIconButton`s with a
   count (chores' bell), with a dot (a set filter) and disabled with a dot — rendered inside
-  `ColdfrontTheme(brand, darkTheme)`, is a committed screenshot, verified on every pull request.
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
   Robolectric's window has no system bars, so the bars end at the phones' bottom edges; COMP-221's
   tests dispatch insets of their own.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval navigation, dark](../screenshots/components/navigation/interval-dark.png) | ![interval navigation, light](../screenshots/components/navigation/interval-light.png) |
-| water | ![water navigation, dark](../screenshots/components/navigation/water-dark.png) | ![water navigation, light](../screenshots/components/navigation/water-light.png) |
-| stretch | ![stretch navigation, dark](../screenshots/components/navigation/stretch-dark.png) | ![stretch navigation, light](../screenshots/components/navigation/stretch-light.png) |
-| chores | ![chores navigation, dark](../screenshots/components/navigation/chores-dark.png) | ![chores navigation, light](../screenshots/components/navigation/chores-light.png) |
-| vocabulary | ![vocabulary navigation, dark](../screenshots/components/navigation/vocabulary-dark.png) | ![vocabulary navigation, light](../screenshots/components/navigation/vocabulary-light.png) |
+| default accent | ![navigation, dark](../screenshots/components/navigation/dark.png) | ![navigation, light](../screenshots/components/navigation/light.png) |
 
 ## 6. Toggle
 
@@ -818,11 +777,11 @@ screen's content, and each screen in it is still one of these three.
   draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
   keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected (a `Card` makes the same
   change for what it holds, COMP-184).
-- **COMP-135** In every preset the title (`fg` on `chip`), a sentence body and the cancel label
+- **COMP-135** In every accent and mode the title (`fg` on `chip`), a sentence body and the cancel label
   (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill:
   `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
   and `bg` on `destructive` (COMP-006, COLOR-043).
-- **COMP-137** In every preset an input inside the panel keeps its ink's contrast on its `bg`
+- **COMP-137** In every accent and mode an input inside the panel keeps its ink's contrast on its `bg`
   fill: a field's value and an unselected chip's label (`fg` on `bg`) and a field's suffix or
   placeholder (`dim` on `bg`) reach 4.5:1.
 
@@ -847,7 +806,7 @@ showed its value and suffix on the panel with no box of its own, and an unselect
 stepper button vanished the same way. Inside the panel an input therefore rests on `bg`
 (COMP-136): the step between `chip` and `bg` is what marks an input on every screen, and contrast
 is symmetric, so a `bg` field on the `chip` panel stands out exactly as much as a `chip` field on
-a `bg` screen, in every preset and mode, with no new role and no new token.
+a `bg` screen, in every accent and mode, with no new role and no new token.
 
 Two other answers were weighed. A surface role a step above `chip` for the panel is a fifteenth
 role (COLOR-001) with a value to choose in every brand's dark and light set, and in a light mode
@@ -866,7 +825,7 @@ field has no outline anywhere else, so it gets none here.
   action leaves; then the action, a `TextButton` of `actionLabel` (COMP-007): `TextRole.BodyStrong`
   and `fg` with the text buttons' shape, padding and minimum size, on the bar's own `chip`. It
   goes in a `ListLayout`'s bottom slot (COMP-121), which it fills from `spacing.lg` to `spacing.lg`.
-  Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every preset.
+  Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every accent and mode.
 - **COMP-141** A tap on the action calls `onAction` once. The bar never hides itself: how long it is
   shown, and what replaces it, is the caller's decision (Simple Water shows it for 5 seconds, and a
   second deletion replaces its message).
@@ -909,13 +868,7 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
   the ring draws. Whatever the role, the track stays `chip`, and the outer ring keeps its `ideal`
   arc on a `line` track (COMP-151). The ring takes no `Color` for its arc.
 - **COMP-155** Against its `chip` track, the arc reaches a contrast of 3:1 (WCAG 1.4.11, a graphic
-  that carries meaning) for every arc role in every preset and mode, except the two known gaps
-  below, which the test also holds below 3:1 so that the list is changed when one is fixed:
-
-  | Preset and mode | Arc role | Arc on `chip` | Why |
-  | --- | --- | --- | --- |
-  | water dark | `Accent` | 2.37:1 | Simple Water's own blue, `#1361A7`, as the app drew its ring |
-  | chores dark | `Neutral` | 2.18:1 | chores' own `secondary`, `#4A5568` |
+  that carries meaning) for every arc role in every accent and mode. There are no known gaps.
 
 - **COMP-156** The sizes of COMP-150 and COMP-151 are the component's default, which a caller's
   `Modifier.size`, or a parent's smaller bounds, replaces. The ring draws to fit the size the
@@ -942,7 +895,7 @@ proportion of one screen's layout.
 
 Interval Trainer's running screen draws its own ring (`Ring` in `RunningScreen.kt`): a depleting
 arc of the time left in the current interval, in the colour of the interval's kind — its `work`
-green, which is the `interval` preset's `accent`, `recovery`, or `neutral` for a warm-up or a
+green, which is the `green` accent Interval Trainer chooses, `recovery`, or `neutral` for a warm-up or a
 cool-down. `arcRole` is how it draws that with this ring: `IntervalKind`'s colour role maps to
 `ArcRole.Accent`, `.Recovery` and `.Neutral`, and the fraction it passes is the time remaining.
 
@@ -952,23 +905,19 @@ phases apart by, and the only ones a call site asks for. `ideal` is the outer ri
 `destructive`, `success`, `warning` and `points` say something a ring of progress does not; a
 role is added to `ArcRole` when an app needs it, as a `feat:`.
 
-The app drew its track in `line`; this ring keeps `chip` for every arc. In every preset and mode
-each of the three arcs contrasts more with `chip` than with `line` (in `interval` dark, `recovery`
+The app drew its track in `line`; this ring keeps `chip` for every arc. In every accent and mode
+each of the three arcs contrasts more with `chip` than with `line` (in dark, `recovery`
 9.3:1 against 6.8:1, `neutral` 4.9:1 against 3.6:1), the arc already meets the ring's `bg` along
 both its edges, and `chip` is what Simple Water's ring, the library's first, is drawn on. The
-known gaps of COMP-155 are colour values, to be fixed in the colours (COLOR-014), not by changing
-which role the track is.
+track is the same in every app, so the arc's contrast is a property of the theme and the accent
+alone.
 
-Interval's and Water's light `recovery`, a value this library derived, was a gap at 2.98:1 and is
-now `#A78300`, 3.02:1 (the derived rule of COLOR §7 holds a shape colour to 3:1 on `chip`). The two
-gaps left are apps' own colours that COLOR-014 cannot move far enough: Water's blue needs about
-+0.06 in HSL lightness (`#1671C2`) and chores' `secondary` +0.09 (`#5D6A82`), against the rule's
-0.02. Water's `accent` also fills its primary button, selection and toggles, so a move that size
-would change the brand, not the ring; chores' `secondary` would be a move far past COLOR-014's limit, a change to chores' brand
-colour (and a second divergence from design-tokens 0.4.0, TOK-066) for its owner to make. Nor can the track move: Water's
-arc would reach 3:1 only on a `chip` darker than the screen's `bg`, and chores' on no colour at all,
-black included. They stay until an app changes
-its own colour.
+Two gaps were documented here while each app had its own preset: Simple Water's blue `#1361A7` on
+dark `chip` (2.37:1) and chores' dark `secondary` as `neutral` (2.18:1). Both went with the presets
+(#72): `neutral` is the theme's `#8A93A3` (4.89:1) and the blue accent is `#5B9FE0` in dark
+(5.39:1). Interval's and Water's light `recovery` was a third, at 2.98:1, fixed before that as
+`#A78300`, 3.02:1 (decision 91 in #1). Every accent is held to 3:1 on `chip` (COLOR-044), so no
+accent can bring a gap back.
 
 ## 17. Text field
 
@@ -1075,7 +1024,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
   `RadioButton`, its selected state, its label as its text, and its enabled state. An empty
   `options`, a blank option, `columns` below 1, or a `selectedIndex` outside `options`' indices
   fails with an `IllegalArgumentException`.
-- **COMP-178** In every preset the outline (`dim`) reaches 3:1 on `bg` and on `chip`, the two
+- **COMP-178** In every accent and mode the outline (`dim`) reaches 3:1 on `bg` and on `chip`, the two
   resting fills and the two surfaces a control sits on; the mark (`onAccent`) reaches 3:1 on
   `accent`; and a label (`fg`) reaches 4.5:1 on `bg` and on `chip`.
 
@@ -1103,8 +1052,8 @@ days), options in a list, and a choice that may be none.
 
 The states are drawn the way `Toggle`'s are (COMP-050): `accent` with an `onAccent` mark when on,
 the resting fill when off. Material draws the box and the circle in its primary colour on the
-surface, which here would be `accent` on `bg` or `chip`, 2.9:1 and 2.4:1 in Water dark; the mark on
-`accent` and the `dim` outline reach 3:1 in every preset (COMP-178), and the state is told by a
+surface, which here would be `accent` on `bg` or `chip`, as little as 3:1 (COLOR-044); the mark on
+`accent` and the `dim` outline reach 3:1 in every accent and mode (COMP-178), and the state is told by a
 shape as well as a colour.
 
 What those call sites use that these deliberately do not take:
@@ -1146,7 +1095,7 @@ What those call sites use that these deliberately do not take:
   `Button`, whose text is everything its content says, read together. A control inside it — a
   `TextButton`, an icon button, a toggle — keeps its own node, and a tap on that control calls that
   control only, never `onClick`.
-- **COMP-186** In every preset `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
+- **COMP-186** In every accent and mode `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
   `chip`, and `chip` and `line` each differ from `bg`. Neither the card's edge nor the divider is
   held to 3:1 (see below).
 
@@ -1195,7 +1144,7 @@ says what it is, so neither edge carries anything that is lost without it, as th
 row with no fill carries nothing (COMP-110). A clickable card is identified by its text, like a
 list row that opens a screen, not by its outline. What does carry meaning, the text inside, is
 held to 4.5:1 (COMP-186). Raising `chip` to 3:1 on `bg` would make it a mid-tone that `fg` and
-`dim` text could no longer both reach 4.5:1 on, in every preset.
+`dim` text could no longer both reach 4.5:1 on, in every accent and mode.
 
 What those call sites use that these deliberately do not take:
 
@@ -1251,14 +1200,10 @@ What those call sites use that these deliberately do not take:
   in progress, not a percentage. It has no click action, no text and requires no description: what
   is loading is the screen's to say, and a spinner alone in a loading screen is announced as in
   progress, as Material's is.
-- **COMP-196** In every preset and mode, `accent`, the indicator, reaches a contrast of 3:1 (WCAG
+- **COMP-196** In every accent and mode, `accent`, the indicator, reaches a contrast of 3:1 (WCAG
   1.4.11) against `chip` and against `bg` — its track and its surroundings on a screen, the other
-  way round on a panel or in a card (COMP-192) — except the known gap below, which the test also
-  holds below 3:1 so that the list is changed when it is fixed:
-
-  | Preset and mode | Against `chip` | Against `bg` | Why |
-  | --- | --- | --- | --- |
-  | water dark | 2.37:1 | 2.94:1 | Simple Water's own blue, `#1361A7`, the ring's known gap too (COMP-155) |
+  way round on a panel or in a card (COMP-192). There is no known gap: Simple Water's dark blue,
+  2.37:1 on `chip`, went with the presets (#72), and every accent is held to it (COLOR-044).
 
 The call sites are Simple Stretch's and chores-web-android's; Simple Water and Interval Trainer draw
 no Material progress indicator (their progress is `ProgressRing`). Stretch's trends screen draws one
@@ -1376,7 +1321,7 @@ What those call sites use that these deliberately do not take:
   open menu is a selectable group, each option one node in it with role `RadioButton`, its selected
   state and its label. A blank `contentDescription`, an empty `options`, a blank option or a
   `selectedIndex` outside `options`' indices fails with an `IllegalArgumentException`.
-- **COMP-211** In every preset the item's text, icon and check (`fg` on `chip`) and the field's
+- **COMP-211** In every accent and mode the item's text, icon and check (`fg` on `chip`) and the field's
   text (`fg` on `chip` and on `bg`) reach 4.5:1; the panel's outline (`dim`) reaches 3:1 on the
   panel's `chip` and on `bg` and `chip`, what a menu opens over; and the field's arrow (`dim`)
   reaches 3:1 on `chip` and `bg`.
@@ -1512,10 +1457,9 @@ layouts (§13).
   notification bell with its unread count, and its filter buttons with a dot while a filter is
   set. The button's node says its own `contentDescription` and then the badge's. A disabled
   button draws its badge at `opacity.disabled` too (COMP-023).
-- **COMP-230** In every preset: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
+- **COMP-230** In every accent and mode: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
   icon (`dim` on `chip`) and the selected icon (`onAccent` on `accent`) reach 3:1; the selected
-  indicator (`accent` on `chip`) reaches 3:1 except Water dark, 2.37:1, the known gap of COMP-196
-  (the same Simple Water blue, decision 110 in #1), pinned by its test until it is fixed; a badge
+  indicator (`accent` on `chip`) reaches 3:1, with no known gap (COLOR-044); a badge
   (`destructive`) reaches 3:1 on its `chip` ring and on `bg`, where it passes a status button's
   circle; and a count's text reaches 4.5:1 on `destructive`.
 
@@ -1527,7 +1471,7 @@ layouts (§13).
 
 > **Invariant — a badge is never only a colour or a number.** It always carries a
 > `contentDescription` that says what it counts or marks, and it is separated from what it sits on
-> by its `chip` ring, since `destructive` is close to `accent` in every preset (1.0 to 2.0:1) and
+> by its `chip` ring, since `destructive` is close to `accent` in every accent and mode (1.0 to 2.0:1) and
 > a badge on the selected item sits on its `accent` indicator.
 
 The call sites: chores-web-android's `ChoresApp` draws Material's `NavigationBar` in its
@@ -1627,22 +1571,18 @@ What those call sites use that these deliberately do not take:
   `DurationScrollPicker`'s drums, which share them.
 - **COMP-247** Neither picker has a fill: each draws on whatever is behind it, the same on a
   screen's `bg` as on a dialog's or a card's `chip` panel, so there is nothing for COMP-136 to
-  change. In every preset `fg`, the drums' and the written date's ink, reaches 4.5:1 on `bg` and
+  change. In every accent and mode `fg`, the drums' and the written date's ink, reaches 4.5:1 on `bg` and
   on `chip`.
-- **COMP-248** A pickers sheet per brand and mode — on `bg`, a `DatePicker`, a 12-hour and a
+- **COMP-248** A pickers sheet per mode, in the default accent — on `bg`, a `DatePicker`, a 12-hour and a
   24-hour `TimePicker`, each enabled and then disabled; and beside them two dialog panels, Simple
   Stretch's skip-a-day date (`minDate` the day shown) and its reminder time on a 12-hour
-  clock — rendered inside `ColdfrontTheme(brand, darkTheme)` in `en-US`, is a committed
+  clock — rendered inside `ColdfrontTheme(darkTheme = …)` in `en-US`, is a committed
   screenshot, verified on every pull request. The panels are drawn in the sheet, as COMP-043
   draws them.
 
 | | Dark | Light |
 | --- | --- | --- |
-| interval | ![interval pickers, dark](../screenshots/components/pickers/interval-dark.png) | ![interval pickers, light](../screenshots/components/pickers/interval-light.png) |
-| water | ![water pickers, dark](../screenshots/components/pickers/water-dark.png) | ![water pickers, light](../screenshots/components/pickers/water-light.png) |
-| stretch | ![stretch pickers, dark](../screenshots/components/pickers/stretch-dark.png) | ![stretch pickers, light](../screenshots/components/pickers/stretch-light.png) |
-| chores | ![chores pickers, dark](../screenshots/components/pickers/chores-dark.png) | ![chores pickers, light](../screenshots/components/pickers/chores-light.png) |
-| vocabulary | ![vocabulary pickers, dark](../screenshots/components/pickers/vocabulary-dark.png) | ![vocabulary pickers, light](../screenshots/components/pickers/vocabulary-light.png) |
+| default accent | ![pickers, dark](../screenshots/components/pickers/dark.png) | ![pickers, light](../screenshots/components/pickers/light.png) |
 
 > **Invariant — a picker is content, never an overlay of its own.** `DatePicker` and `TimePicker`
 > draw in place, where the caller composes them. A picker in a dialog is a picker in
@@ -1714,10 +1654,10 @@ What those call sites use that these deliberately do not take:
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
 | COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`; `CheckboxTest.kt::theCheckboxHasTheMinimumTouchTargetAndATapBesideTheBoxCounts`, `::aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed`; `RadioGroupTest.kt::everyOptionHasTheMinimumTouchTarget` |
 | COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`, `::aDisabledTextButtonStillHasNoFill`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed`; `CheckboxTest.kt::aDisabledCheckboxIgnoresTapsAndDrawsAtTheDisabledOpacity`, `::aDisabledCheckboxRowIgnoresTapsAndDimsBoxAndLabel`; `RadioGroupTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
-| COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` with a set of colours no brand uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
-| COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/buttons/<brand>-<mode>.png`) |
-| COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/inputs/<brand>-<mode>.png`) |
-| COMP-042 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/StructureScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/structure/<brand>-<mode>.png`) |
+| COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` (internal, COLOR-052) with a set of colours no accent uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
+| COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/buttons/<mode>.png`) |
+| COMP-041 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/InputsScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/inputs/<mode>.png`) |
+| COMP-042 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/StructureScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/structure/<mode>.png`) |
 | COMP-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ToggleTest.kt::aCheckedToggleIsAnAccentTrackWithAnOnAccentKnobAtTheEnd`, `::anUncheckedToggleIsAChipTrackWithAnFgKnobAtTheStart` |
 | COMP-051 | `ToggleTest.kt::aTapReportsTheOppositeOfCheckedOnce`, `::aTapTheCallerIgnoresChangesNothing`, `::aCallerThatKeepsTheValueFlipsItAndShowingItReportsNothing` |
 | COMP-052 | `ToggleTest.kt::theToggleIsOneSwitchNodeWithItsStateLabelAndEnabledState`, `::aBlankContentDescriptionFails` |
@@ -1751,8 +1691,8 @@ What those call sites use that these deliberately do not take:
 | COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
 | COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |
-| COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/feedback/<brand>-<mode>.png`) |
-| COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress-ring/<brand>-<mode>.png`, and `interval-176-<mode>.png`) |
+| COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/feedback/<mode>.png`) |
+| COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/progress-ring/<mode>.png`, and `176-<mode>.png`) |
 | COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
 | COMP-131 | `AlertDialogTest.kt::aSentenceBodyIsBodyDim`, `::contentReplacesTheSentence`, `::tallContentLeavesTheActionsInThePanel`, `::neitherTextNorContentFails`, `::bothTextAndContentFail` |
 | COMP-132 | `AlertDialogTest.kt::cancelIsBeforeTheAffirmativeAtTheEndEdge`, `::theOrderMirrorsRightToLeft`, `::theAffirmativeIsAPrimaryButton`, `::aDestructiveAffirmativeIsADestructiveButton`, `::cancelIsDimBodyStrongOnThePanel`, `::withoutCancelTextTheAffirmativeIsAlone`, `::aDisabledAffirmativeIgnoresTapsAndIsDimmed` |
@@ -1777,7 +1717,7 @@ What those call sites use that these deliberately do not take:
 | COMP-163 | `TextFieldTest.kt::aSingleLineFieldStaysOneLine`, `::aMultiLineFieldWrapsAndGrowsFromMinLines`, `::minLinesBelowOneFails`, `::minLinesAboveOneOnASingleLineFails` |
 | COMP-164 | `TextFieldTest.kt::theFieldAsksForTheTextKeyboardAndDone`, `::theFieldAsksForTheCallersKeyboard`, `::aMultiLineFieldWrapsAndGrowsFromMinLines` (a line break), `::theActionKeyCallsOnImeAction`, `::nextMovesFocusToTheNextField`, `::aPasswordKeyboardFails`, `::aNumberPasswordKeyboardFails` |
 | COMP-165 | `TextFieldTest.kt::theFieldIsOneEditableNodeLabelledByItsDescription`, `::aBlankContentDescriptionFails`, `::aTapAnywhereOnTheFieldFocusesIt` |
-| COMP-045 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/selection/<brand>-<mode>.png`) |
+| COMP-045 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/selection/<mode>.png`) |
 | COMP-170 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/CheckboxTest.kt::aCheckedCheckboxIsAnAccentBoxWithAnOnAccentCheck`, `::anUncheckedCheckboxIsAChipBoxWithADimOutlineAndNoCheck` |
 | COMP-171 | `CheckboxTest.kt::aTapReportsTheOppositeOfCheckedOnce`, `::aTapTheCallerIgnoresChangesNothing`, `::aCallerThatKeepsTheValueFlipsItAndShowingItReportsNothing` |
 | COMP-172 | `CheckboxTest.kt::theCheckboxIsOneCheckboxNodeWithItsStateLabelAndEnabledState`, `::aBlankContentDescriptionFails` |
@@ -1787,7 +1727,7 @@ What those call sites use that these deliberately do not take:
 | COMP-176 | `RadioGroupTest.kt::aTapOnAnOptionsLabelReportsItsIndexOnce`, `::aTapOnTheSelectedOptionIsReported`, `::aCallerThatKeepsTheSelectionMovesItAndShowingItReportsNothing`, `::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
 | COMP-177 | `RadioGroupTest.kt::theOptionsAreRadioButtonsInASelectableGroup`, `::noOptionsFails`, `::aBlankOptionFails`, `::noColumnsFails`, `::aSelectedIndexOutsideTheOptionsFails` |
 | COMP-178 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SelectionContrastTest.kt::theOutlineReachesThreeOnBgAndOnChip`, `::theMarkReachesThreeOnAccent`, `::theLabelReachesFourAndAHalfOnBgAndOnChip` |
-| COMP-046 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/surfaces/<brand>-<mode>.png`) |
+| COMP-046 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/surfaces/<mode>.png`) |
 | COMP-180 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DividerTest.kt::theDividerIsALineRuleOneThickAsWideAsAllowed`, `::theDividerAddsNoSpaceOfItsOwn`, `::theCallersPaddingIsTheSpaceAroundIt` |
 | COMP-181 | `DividerTest.kt::theDividerAddsNoAccessibilityNode` |
 | COMP-182 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/CardTest.kt::theCardIsAChipFillWithCardCornersAndNoOutline`, `::theContentIsAColumnPaddedMediumFromTheTopStart`, `::theCardWrapsItsContentUnlessTheModifierSizesIt` |
@@ -1795,9 +1735,9 @@ What those call sites use that these deliberately do not take:
 | COMP-184 | `CardTest.kt::anUncheckedToggleInACardRestsOnBgAndACheckedOneOnAccent`, `::aFieldAndAStepperButtonInACardRestOnBg`; the COMP-046 screenshots |
 | COMP-185 | `CardTest.kt::aTapAnywhereOnAClickableCardCallsOnClickOnce`, `::aClickableCardIsOneButtonNodeReadingItsContent`, `::aClickableCardHasTheMinimumTouchTarget`, `::aControlInAClickableCardKeepsItsOwnNodeAndTap`; the ripple is drawn only while pressed, so it is checked by eye |
 | COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |
-| COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/progress/<brand>-<mode>.png`) |
-| COMP-048 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenusScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/menus/<brand>-<mode>.png`) |
-| COMP-049 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationScreenshotTest.kt` (one test per brand and mode; Roborazzi, `docs/screenshots/components/navigation/<brand>-<mode>.png`) |
+| COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/progress/<mode>.png`) |
+| COMP-048 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenusScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/menus/<mode>.png`) |
+| COMP-049 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/navigation/<mode>.png`) |
 | COMP-190 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressBarTest.kt::theBarIsAsWideAsAllowedAndItsHeightHigh`, `::theIndicatorFillsTheFractionFromTheStart`, `::anEmptyFractionDrawsTheTrackOnly`, `::aFractionAboveOneFillsTheBar`, `::aFractionBelowZeroIsTheTrackOnly`, `::theEndsAreRounded`, `::inARightToLeftLayoutTheIndicatorStartsAtTheRight` |
 | COMP-191 | `ProgressBarTest.kt::aNaNFractionFails` |
 | COMP-192 | `ProgressBarTest.kt::inACardTheTrackIsBg`, `::inADialogTheTrackIsBg`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LoadingSpinnerTest.kt::inACardTheTrackIsBg`; the COMP-047 screenshots |
@@ -1836,4 +1776,4 @@ What those call sites use that these deliberately do not take:
 | COMP-245 | `DatePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aDateTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankDayDescriptionFails`, `::aBlankMonthDescriptionFails`, `::aBlankYearDescriptionFails`; `TimePickerTest.kt::showingThePickerAndDismissingItUntouchedReportsNothing`, `::eachDrumIsOneAdjustableNode`, `::aTwentyFourHourDrumReadsItsHour`, `::aTimeTheCallerChangesMovesTheDrums`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankHourDescriptionFails`, `::aBlankMinuteDescriptionFails`, `::aBlankPeriodDescriptionFails` |
 | COMP-246 | `DatePickerTest.kt::aMonthScrolledOutOfTheRangeReturnsToTheRange`, `TimePickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum`, `DurationScrollPickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum` |
 | COMP-247 | `DatePickerTest.kt::thePickerHasNoFillOfItsOwn`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersContrastTest.kt::fgReachesFourAndAHalfOnBgAndOnChip` |
-| COMP-248 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersScreenshotTest.kt` (ten images under `docs/screenshots/components/pickers/`) |
+| COMP-248 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/pickers/<mode>.png`) |

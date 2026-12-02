@@ -26,9 +26,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * COMP-248 (docs/spec/components.md): the pickers sheet per brand and mode — date and time pickers
+ * COMP-248 (docs/spec/components.md): the pickers sheet per mode, in the default accent — date and time pickers
  * on `bg`, enabled and disabled, and Simple Stretch's two picker dialogs drawn as panels — compared
- * with docs/screenshots/components/pickers/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012).
+ * with docs/screenshots/components/pickers/<mode>.png by `verifyRoborazziDebug` (BUILD-012).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -39,35 +39,18 @@ class PickersScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { PickersSheet("$name · $mode", Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { PickersSheet("$mode", Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/pickers/$name-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/pickers/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "pickers-sheet"

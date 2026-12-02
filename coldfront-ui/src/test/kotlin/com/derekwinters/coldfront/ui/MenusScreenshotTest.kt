@@ -28,8 +28,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-048 (docs/spec/components.md): the menus sheet per brand and mode, compared with
- * docs/screenshots/components/menus/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012).
+ * COMP-048 (docs/spec/components.md): the menus sheet per mode, in the default accent, compared with
+ * docs/screenshots/components/menus/<mode>.png by `verifyRoborazziDebug` (BUILD-012).
  * The menu panels are drawn in the sheet under what opens them ([MenuPanel], what the popup
  * holds), as the dialog's panels are (COMP-043).
  */
@@ -42,35 +42,18 @@ class MenusScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { MenusSheet("$name · $mode", Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { MenusSheet("$mode", Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/menus/$name-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/menus/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "menus-sheet"

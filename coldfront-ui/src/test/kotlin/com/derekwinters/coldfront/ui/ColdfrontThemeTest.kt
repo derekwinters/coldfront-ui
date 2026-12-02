@@ -22,20 +22,20 @@ class ColdfrontThemeTest {
 
     // COLOR-050
     @Test
-    fun providesTheBrandsColorsAndSpacing() {
+    fun providesTheAccentsThemeAndSpacing() {
         val spacing = Spacing.Default.copy(lg = 40.dp)
         var colors: ColdfrontColors? = null
         var readSpacing: Spacing? = null
         var local: Spacing? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true, spacing = spacing) {
+            ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = true, spacing = spacing) {
                 colors = ColdfrontTheme.colors
                 readSpacing = ColdfrontTheme.spacing
                 local = LocalSpacing.current
             }
         }
         composeRule.waitForIdle()
-        assertEquals(ColdfrontBrand.Water.dark, colors)
+        assertEquals(themeColors(ColdfrontAccent.Teal, darkTheme = true), colors)
         assertEquals(spacing, readSpacing)
         assertEquals(spacing, local)
     }
@@ -45,19 +45,28 @@ class ColdfrontThemeTest {
     fun spacingDefaultsToTheDefaultScale() {
         var readSpacing: Spacing? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = false) { readSpacing = ColdfrontTheme.spacing }
+            ColdfrontTheme(darkTheme = false) { readSpacing = ColdfrontTheme.spacing }
         }
         composeRule.waitForIdle()
         assertEquals(Spacing.Default, readSpacing)
+    }
+
+    // COLOR-050: with no accent the theme is the default accent's.
+    @Test
+    fun theAccentDefaultsToTheDefault() {
+        var colors: ColdfrontColors? = null
+        composeRule.setContent { ColdfrontTheme(darkTheme = true) { colors = ColdfrontTheme.colors } }
+        composeRule.waitForIdle()
+        assertEquals(themeColors(ColdfrontAccent.Default, darkTheme = true), colors)
     }
 
     // COLOR-051: Robolectric's default configuration is not night mode.
     @Test
     fun followsTheSystemLightSetting() {
         var colors: ColdfrontColors? = null
-        composeRule.setContent { ColdfrontTheme(ColdfrontBrand.Chores) { colors = ColdfrontTheme.colors } }
+        composeRule.setContent { ColdfrontTheme(ColdfrontAccent.Pink) { colors = ColdfrontTheme.colors } }
         composeRule.waitForIdle()
-        assertEquals(ColdfrontBrand.Chores.light, colors)
+        assertEquals(themeColors(ColdfrontAccent.Pink, darkTheme = false), colors)
     }
 
     // COLOR-051
@@ -65,15 +74,15 @@ class ColdfrontThemeTest {
     @Config(qualifiers = "night")
     fun followsTheSystemDarkSetting() {
         var colors: ColdfrontColors? = null
-        composeRule.setContent { ColdfrontTheme(ColdfrontBrand.Chores) { colors = ColdfrontTheme.colors } }
+        composeRule.setContent { ColdfrontTheme(ColdfrontAccent.Pink) { colors = ColdfrontTheme.colors } }
         composeRule.waitForIdle()
-        assertEquals(ColdfrontBrand.Chores.dark, colors)
+        assertEquals(themeColors(ColdfrontAccent.Pink, darkTheme = true), colors)
     }
 
-    // COLOR-052
+    // COLOR-052: the internal entry the tests draw with gives its colours unchanged.
     @Test
     fun providesAppColorsUnchanged() {
-        val own = ColdfrontBrand.Stretch.light.copy(accent = Color(0xFF123456))
+        val own = TestColors
         var colors: ColdfrontColors? = null
         var readSpacing: Spacing? = null
         composeRule.setContent {
@@ -85,6 +94,18 @@ class ColdfrontThemeTest {
         composeRule.waitForIdle()
         assertEquals(own, colors)
         assertEquals(Spacing.Default, readSpacing)
+    }
+
+    // COLOR-052: an app chooses an accent and a mode; no public entry takes its own colours.
+    @Test
+    fun noPublicEntryTakesColours() {
+        val entries = ColdfrontTheme::class.java.declaredMethods
+            .filter { it.name == "invoke" && java.lang.reflect.Modifier.isPublic(it.modifiers) }
+        assertTrue("no public ColdfrontTheme { } entry found", entries.isNotEmpty())
+        entries.forEach { method ->
+            assertTrue(method.toString(), method.parameterTypes.none { it == ColdfrontColors::class.java })
+            assertTrue(method.toString(), method.parameterTypes.contains(ColdfrontAccent::class.java))
+        }
     }
 
     // COLOR-053
@@ -103,14 +124,14 @@ class ColdfrontThemeTest {
         var outer: ColdfrontColors? = null
         var inner: ColdfrontColors? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true) {
+            ColdfrontTheme(ColdfrontAccent.Gold, darkTheme = true) {
                 outer = ColdfrontTheme.colors
-                ColdfrontTheme(ColdfrontBrand.Vocabulary, darkTheme = false) { inner = ColdfrontTheme.colors }
+                ColdfrontTheme(ColdfrontAccent.Violet, darkTheme = false) { inner = ColdfrontTheme.colors }
             }
         }
         composeRule.waitForIdle()
-        assertEquals(ColdfrontBrand.Water.dark, outer)
-        assertEquals(ColdfrontBrand.Vocabulary.light, inner)
+        assertEquals(themeColors(ColdfrontAccent.Gold, darkTheme = true), outer)
+        assertEquals(themeColors(ColdfrontAccent.Violet, darkTheme = false), inner)
     }
 
     // COLOR-060
@@ -120,14 +141,14 @@ class ColdfrontThemeTest {
         var surfaceVariant: Color? = null
         var onError: Color? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme = true) {
+            ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = true) {
                 primary = MaterialTheme.colorScheme.primary
                 surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
                 onError = MaterialTheme.colorScheme.onError
             }
         }
         composeRule.waitForIdle()
-        val expected = coldfrontColorScheme(ColdfrontBrand.Stretch.dark)
+        val expected = coldfrontColorScheme(themeColors(ColdfrontAccent.Teal, darkTheme = true))
         assertEquals(expected.primary, primary)
         assertEquals(expected.surfaceVariant, surfaceVariant)
         assertEquals(expected.onError, onError)

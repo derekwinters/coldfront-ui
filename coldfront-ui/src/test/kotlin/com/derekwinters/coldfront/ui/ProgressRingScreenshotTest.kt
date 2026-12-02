@@ -25,9 +25,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-044 (docs/spec/components.md): the progress-ring arcs sheet per brand and mode — one ring
+ * COMP-044 (docs/spec/components.md): the progress-ring arcs sheet per mode, in the default accent — one ring
  * for each `ArcRole` (COMP-154), as Interval Trainer's running screen shows its phases — compared
- * with docs/screenshots/components/progress-ring/<brand>-<mode>.png by `verifyRoborazziDebug`
+ * with docs/screenshots/components/progress-ring/<mode>.png by `verifyRoborazziDebug`
  * (BUILD-012); and, for interval, the same sheet with each ring at Interval Trainer's 176dp
  * (COMP-156), as interval-176-<mode>.png.
  */
@@ -40,41 +40,24 @@ class ProgressRingScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean, ringSize: Dp? = null) {
+    private fun capture(darkTheme: Boolean, ringSize: Dp? = null) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
-        val sized = ringSize?.let { "-${it.value.toInt()}" }.orEmpty()
-        val title = "$name · $mode" + (ringSize?.let { " · ${it.value.toInt()}dp" }.orEmpty())
+        val file = ringSize?.let { "${it.value.toInt()}-$mode" } ?: mode
+        val title = mode + (ringSize?.let { " · ${it.value.toInt()}dp" }.orEmpty())
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { ArcsSheet(title, ringSize, Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { ArcsSheet(title, ringSize, Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/progress-ring/$name$sized-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/progress-ring/$file.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
-    @Test fun interval176Dark() = capture(ColdfrontBrand.Interval, darkTheme = true, ringSize = 176.dp)
+    @Test fun dark176() = capture(darkTheme = true, ringSize = 176.dp)
 
-    @Test fun interval176Light() = capture(ColdfrontBrand.Interval, darkTheme = false, ringSize = 176.dp)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light176() = capture(darkTheme = false, ringSize = 176.dp)
 
     private companion object {
         const val TAG = "progress-ring-sheet"

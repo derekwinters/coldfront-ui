@@ -27,8 +27,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COMP-042 (docs/spec/components.md): the structure sheet per brand and mode — a list layout, a
- * full-bleed layout and a form layout side by side — compared with docs/screenshots/components/structure/<brand>-<mode>.png by
+ * COMP-042 (docs/spec/components.md): the structure sheet per mode, in the default accent — a list layout, a
+ * full-bleed layout and a form layout side by side — compared with docs/screenshots/components/structure/<mode>.png by
  * `verifyRoborazziDebug` (BUILD-012).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -40,35 +40,18 @@ class StructureScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
-        val name = brand.name.lowercase()
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) { StructureSheet("$name · $mode", Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { StructureSheet("$mode", Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
-            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/structure/$name-$mode.png")
+            .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/components/structure/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "structure-sheet"

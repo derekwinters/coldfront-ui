@@ -23,10 +23,10 @@ class TypographyThemeTest {
 
     // TYPE-030
     @Test
-    fun brandThemeProvidesTypography() {
+    fun accentThemeProvidesTypography() {
         var read: ColdfrontTypography? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true, typography = custom) { read = ColdfrontTheme.typography }
+            ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = true, typography = custom) { read = ColdfrontTheme.typography }
         }
         composeRule.waitForIdle()
         assertEquals(custom, read)
@@ -37,7 +37,7 @@ class TypographyThemeTest {
     fun colorsThemeProvidesTypography() {
         var read: ColdfrontTypography? = null
         composeRule.setContent {
-            ColdfrontTheme(colors = ColdfrontBrand.Chores.light, typography = custom) { read = ColdfrontTheme.typography }
+            ColdfrontTheme(colors = TestColors, typography = custom) { read = ColdfrontTheme.typography }
         }
         composeRule.waitForIdle()
         assertEquals(custom, read)
@@ -49,8 +49,8 @@ class TypographyThemeTest {
         var fromBrand: ColdfrontTypography? = null
         var fromColors: ColdfrontTypography? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = false) { fromBrand = ColdfrontTheme.typography }
-            ColdfrontTheme(colors = ColdfrontBrand.Interval.dark) { fromColors = ColdfrontTheme.typography }
+            ColdfrontTheme(darkTheme = false) { fromBrand = ColdfrontTheme.typography }
+            ColdfrontTheme(colors = TestColors) { fromColors = ColdfrontTheme.typography }
         }
         composeRule.waitForIdle()
         assertEquals(ColdfrontTypography.Default, fromBrand)
@@ -63,9 +63,9 @@ class TypographyThemeTest {
         var outer: ColdfrontTypography? = null
         var inner: ColdfrontTypography? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true) {
+            ColdfrontTheme(darkTheme = true) {
                 outer = ColdfrontTheme.typography
-                ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true, typography = custom) { inner = ColdfrontTheme.typography }
+                ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = true, typography = custom) { inner = ColdfrontTheme.typography }
             }
         }
         composeRule.waitForIdle()
@@ -88,7 +88,7 @@ class TypographyThemeTest {
     fun materialTypographyIsTheRolesMapped() {
         var material: Typography? = null
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme = false, typography = custom) { material = MaterialTheme.typography }
+            ColdfrontTheme(ColdfrontAccent.Violet, darkTheme = false, typography = custom) { material = MaterialTheme.typography }
         }
         composeRule.waitForIdle()
         val m = material!!

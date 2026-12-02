@@ -20,13 +20,13 @@ SCREENSHOTS = DOCS / "screenshots"
 SOURCES = ROOT / "coldfront-ui" / "src" / "main" / "kotlin"
 GETTING_STARTED = DOCS / "getting-started.md"
 ADOPTION = DOCS / "adoption"
-BRANDS = ROOT / "tokens" / "brand"
+ACCENTS = ROOT / "tokens" / "accent"
 
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 COMPOSABLE = re.compile(r"@Composable\s+public\s+fun\s+([A-Z]\w*)\s*\(")
-BRAND_ENTRY = re.compile(r"^\s+([A-Z]\w*)\(\w+Dark, \w+Light\),", re.MULTILINE)
-BRAND_LINE = re.compile(r"^\*\*Brand:\*\* `([a-z]+)`", re.MULTILINE)
-BRAND_MENTION = re.compile(r"ColdfrontBrand\.([A-Z]\w*)")
+ACCENT_ENTRY = re.compile(r"^\s+([A-Z]\w*)\(Accent\w+Dark, Accent\w+Light\),?$", re.MULTILINE)
+ACCENT_LINE = re.compile(r"^\*\*Accent:\*\* `([a-z]+)`", re.MULTILINE)
+ACCENT_MENTION = re.compile(r"ColdfrontAccent\.([A-Z]\w*)")
 START, END = "x-release-please-start-version", "x-release-please-end"
 # release-please's generic updater (src/updaters/generic.ts, release-please
 # 17.3.0 as bundled by release-please-action v4.4.1) matches a version with
@@ -65,9 +65,9 @@ def sections(page):
     return found
 
 
-def brand_entries():
-    """The entries of the ColdfrontBrand enum."""
-    return set(BRAND_ENTRY.findall(read(SOURCES / "com" / "derekwinters" / "coldfront" / "ui" / "ColdfrontBrand.kt")))
+def accent_entries():
+    """The entries of the ColdfrontAccent enum."""
+    return set(ACCENT_ENTRY.findall(read(SOURCES / "com" / "derekwinters" / "coldfront" / "ui" / "ColdfrontAccent.kt")))
 
 
 def guides():
@@ -264,9 +264,9 @@ class TestTheAdoptionGuides(unittest.TestCase):
     def setUp(self):
         self.guides = guides()
 
-    def test_the_sources_hold_brands_and_the_site_holds_guides(self):
+    def test_the_sources_hold_accents_and_the_site_holds_guides(self):
         # Guards the patterns: a pattern that matched nothing would pass every check below.
-        self.assertIn("Water", brand_entries())
+        self.assertIn("Blue", accent_entries())
         self.assertTrue(self.guides)
 
     def test_the_section_holds_the_overview_then_every_guide(self):
@@ -280,22 +280,23 @@ class TestTheAdoptionGuides(unittest.TestCase):
         for page in self.guides:
             self.assertIn(f"]({page.name})", overview, page.name)
 
-    def test_each_guide_names_one_brand_that_exists(self):
-        folders = {path.name for path in BRANDS.iterdir() if path.is_dir()}
+    def test_each_guide_names_one_accent_that_exists(self):
+        files = {path.stem for path in ACCENTS.glob("*.json")}
         for page in self.guides:
-            named = BRAND_LINE.findall(read(page))
-            self.assertEqual(len(named), 1, f"{page.name}: one **Brand:** line")
-            self.assertIn(named[0], folders, page.name)
-            self.assertIn(named[0].capitalize(), brand_entries(), page.name)
+            named = ACCENT_LINE.findall(read(page))
+            self.assertEqual(len(named), 1, f"{page.name}: one **Accent:** line")
+            self.assertIn(named[0], files, page.name)
+            self.assertIn(named[0].capitalize(), accent_entries(), page.name)
 
-    def test_every_preset_a_guide_mentions_exists(self):
+    def test_every_accent_a_guide_mentions_exists(self):
         for page in self.guides:
-            unknown = set(BRAND_MENTION.findall(read(page))) - brand_entries()
+            unknown = set(ACCENT_MENTION.findall(read(page))) - accent_entries() - {"Default"}
             self.assertEqual(sorted(unknown), [], page.name)
 
-    def test_every_preset_has_a_guide(self):
-        covered = {BRAND_LINE.findall(read(page))[0].capitalize() for page in self.guides}
-        self.assertEqual(sorted(brand_entries() - covered), [])
+    def test_no_guide_names_a_brand_preset(self):
+        for page in self.guides:
+            self.assertNotIn("ColdfrontBrand", read(page), page.name)
+            self.assertNotRegex(read(page), r"^\*\*Brand:\*\*", page.name)
 
     def test_each_guide_points_to_getting_started_and_names_no_version(self):
         for page in self.guides:
