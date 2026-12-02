@@ -59,6 +59,7 @@ nav:
       - chores-web-android: adoption/chores-web-android.md
       - chores-web-frontend: adoption/chores-web-frontend.md
       - Vocabulary: adoption/vocabulary.md
+      - Road Trip: adoption/roadtrip-android.md
   - Specification:
       - Overview: spec/README.md
       - Repository: spec/repository.md

@@ -21,10 +21,11 @@ shows the picker with a `SelectField` or `RadioGroup` of `ColdfrontPalette.entri
 | chores (Android) | Compose | `blue` (the default), a household's theme choosing a palette and an accent | Material 3 with `ChoresTheme` and the design-tokens Maven artifact | [chores-web-android](chores-web-android.md) |
 | chores (web) | React | `blue` (the default), a household's theme choosing a palette and an accent | the design-tokens npm tarball | [chores-web-frontend](chores-web-frontend.md) |
 | Vocabulary | Compose (new) | `violet` | nothing yet | [Vocabulary](vocabulary.md) |
+| Road Trip | Compose | `blue` (the default), its user choosing Light, Dark or System | Material 3 with a `RoadTripTheme` of Material's baseline | [Road Trip](roadtrip-android.md) |
 
 ## What every Compose app does
 
-The steps below are common to the five Android apps; each guide says where its app differs.
+The steps below are common to the six Android apps; each guide says where its app differs.
 
 1. **Add the dependency** as [Getting started](../getting-started.md#android-gradle) shows. The
    library is built at Kotlin 2.0, Compose BOM 2024.12.01, `minSdk` 26 and `compileSdk` 35
@@ -49,5 +50,9 @@ edge-to-edge and pads nothing for the bars itself.
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.
 
-None today: the date and time pickers, the last gap two apps shared, are `DatePicker` and
-`TimePicker`.
+- **A header with more than one action**: chores' top bar (its avatar menu, bell and Add chore)
+  and Road Trip's (its online icon and Settings, with Refresh on two screens); `ScreenHeader` takes
+  one.
+- **A coloured or outlined card, and a warning surface**: Simple Stretch's warning card, chores'
+  selected theme card and unread notification, and Road Trip's bingo cells, highlighted leg and
+  offline banner; `Card` takes no colour, outline or shape, and no role carries a warning fill.
