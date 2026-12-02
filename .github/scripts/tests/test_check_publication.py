@@ -181,7 +181,7 @@ def variant(document, usage):
 
 CLASSES = [
     "com/derekwinters/coldfront/ui/ColdfrontTheme.class",
-    "com/derekwinters/coldfront/ui/ColdfrontBrand.class",
+    "com/derekwinters/coldfront/ui/ColdfrontAccent.class",
     "com/derekwinters/coldfront/ui/ButtonsKt.class",
     "com/derekwinters/coldfront/ui/ProgressRingKt.class",
     "META-INF/coldfront-ui_release.kotlin_module",

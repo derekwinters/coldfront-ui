@@ -1,20 +1,22 @@
 # coldfront-ui
 
 The shared UI design system for the Coldfront Studio apps: one token source with two outputs, so
-every app is built from the same semantic roles and components while keeping its own brand.
+every app is built from the same theme and components and looks the same, choosing at most an
+accent from a curated, contrast-checked set.
 
 ## Outputs
 
 - **Android library** for Jetpack Compose — Maven `com.derekwinters.coldfront:coldfront-ui`,
-  Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`, with a brand preset
-  per app (`interval`, `water`, `stretch`, `chores`, `vocabulary`), dark and light. Published to
+  Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`: one theme, dark and
+  light, identical in every app, with an optional `ColdfrontAccent` (`Blue`, the default and the
+  launcher icons' blue, `Gold`, `Green`, `Pink`, `Teal`, `Violet`). Published to
   GitHub Packages. It starts from the near-identical `:designsystem` modules in Simple Water and
   Interval Trainer, merged.
 - **Web token package** — npm `@derekwinters/coldfront-ui`: CSS custom properties plus an ESM
-  token module, attached to each GitHub Release as a tarball. It supersedes
-  `chores-web-design-tokens`, whose tokens become the `chores` brand: `@derekwinters/coldfront-ui/chores`,
+  token module (`colors.css`, with `data-theme` and `data-accent`), attached to each GitHub Release
+  as a tarball. It supersedes `chores-web-design-tokens`: `@derekwinters/coldfront-ui/chores`,
   `/chores/tokens.css` and `/chores/themes.json` carry design-tokens 0.4.0's names and values, but
-  for the light red adjusted to 4.5:1 (TOK-066 in [`docs/spec/tokens.md`](docs/spec/tokens.md)).
+  for the light red adjusted to 4.5:1, and their colours are deprecated in favour of the theme (TOK-066 in [`docs/spec/tokens.md`](docs/spec/tokens.md)).
 
 Both outputs share one version, cut by release-please from Conventional Commits, and each release
 publishes both ([`docs/spec/publishing.md`](docs/spec/publishing.md)).
@@ -80,12 +82,12 @@ URL.
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
 Dictionary into the web package and into the Kotlin the library reads), colour, typography and
-the first components exist so far: every brand's dark and light colour roles, `ColdfrontTheme`,
+the first components exist so far: the shared theme and its accents, `ColdfrontTheme`,
 the text and numeric roles, the six buttons, the six inputs, the screen structure and the
 feedback components:
 
 ```kotlin
-ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the system
+ColdfrontTheme {                                // the default accent; dark or light follows the system
     ListLayout(                                 // bg edge to edge, content inside the system bars
         title = "Settings",
         back = ScreenHeaderBack("Back", onClick = { /* … */ }),
@@ -95,7 +97,7 @@ ColdfrontTheme(ColdfrontBrand.Water) {          // dark or light follows the sys
     }
 }
 
-ColdfrontTheme(ColdfrontBrand.Water) {
+ColdfrontTheme(accent = ColdfrontAccent.Green) {
     AppText("Today", role = TextRole.Title)
     NumericText("1,470", NumericRole.Large)     // JetBrains Mono, tabular figures
     PrimaryButton("Log 250 ml", onClick = { /* … */ })
@@ -114,9 +116,9 @@ ColdfrontTheme(ColdfrontBrand.Water) {
 }
 ```
 
-On the web, `@derekwinters/coldfront-ui/<brand>/colors.css` declares `--color-<role>` (dark on
-`:root`, light under `[data-theme="light"]`) and `/<brand>/colors` exports the same as JavaScript.
-The roles and every brand's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
+On the web, `@derekwinters/coldfront-ui/colors.css` declares `--color-<role>` (dark on `:root`,
+light under `[data-theme="light"]`, an accent with `data-accent="<name>"`) and `/colors` exports the
+same as JavaScript. The roles, the theme and every accent's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
 type roles (also on the web as `--typography-<role>-<property>`) in
 [`docs/spec/typography.md`](docs/spec/typography.md). `PrimaryButton`, `SecondaryButton`,
 `DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, the inputs
@@ -138,7 +140,7 @@ npm run build    # dist/ (the web package) and the library's GeneratedTokens.kt
 
 ## Documentation
 
-The site — getting started, theming, the component gallery in every brand and mode, the
+The site — getting started, theming, the component gallery in dark and light, the
 specification and the decisions — is built with MkDocs from `docs/` and published to
 [GitHub Pages](https://derekwinters.github.io/coldfront-ui/). The specification, with a
 requirement ID for every behaviour, is in [`docs/spec/`](docs/spec/README.md).

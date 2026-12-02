@@ -1,17 +1,18 @@
 # Theming
 
 Every app draws from the same vocabulary — fourteen colour roles, five text roles and three
-numeric roles, a six-step spacing scale — and a brand gives that vocabulary its values. An app
-picks its brand once, at the root, and every component and every piece of text follows. This page
-is how to do that; the specification pages it links to hold the exact behaviour and every value.
+numeric roles, a six-step spacing scale — and one theme gives that vocabulary its values, the same
+in every app. The one thing an app chooses is its **accent**, from a short, contrast-checked set;
+with no choice it gets the default, the blue of the apps' launcher icons. This page is how to set
+that up; the specification pages it links to hold the exact behaviour and every value.
 
 ## `ColdfrontTheme`
 
-Wrap the app, or each activity's content, in `ColdfrontTheme` with the app's brand:
+Wrap the app, or each activity's content, in `ColdfrontTheme`:
 
 ```kotlin
 setContent {
-    ColdfrontTheme(ColdfrontBrand.Water) {      // dark or light follows the system setting
+    ColdfrontTheme {                     // the default accent; dark or light follows the system
         AppNavHost()
     }
 }
@@ -26,7 +27,7 @@ val typography = ColdfrontTheme.typography  // ColdfrontTypography: the eight te
 ```
 
 A component reads every colour, gap and type style from here, so a theme further down the tree —
-a preview in another brand, a screen forced dark — reaches everything inside it. Reading
+a preview in another accent, a screen forced dark — reaches everything inside it. Reading
 `ColdfrontTheme.colors` outside any `ColdfrontTheme` fails with an error that says so, rather than
 painting another app's colours ([Colour §6](spec/color.md#6-coldfronttheme)).
 
@@ -34,87 +35,63 @@ Material 3 is set up underneath from the same roles, so a stock Material widget 
 matches; but Material is not part of the library's API, and a screen built from these roles and
 components does not need it.
 
-## Brands
+## Dark and light
 
-| Preset | App |
-| --- | --- |
-| `ColdfrontBrand.Interval` | Interval Trainer |
-| `ColdfrontBrand.Water` | Simple Water |
-| `ColdfrontBrand.Stretch` | Simple Stretch |
-| `ColdfrontBrand.Chores` | chores, from its semantic tokens |
-| `ColdfrontBrand.Vocabulary` | Vocabulary — a placeholder until that app has a brand of its own |
-
-Each preset has a dark set and a light set. Dark is the default look of the apps and light is
-first-class: `ColdfrontTheme(brand)` follows the system setting, and `darkTheme` overrides it.
+The theme has a dark set and a light set. Dark is the default look of the apps and light is
+first-class: `ColdfrontTheme` follows the system setting, and `darkTheme` overrides it.
 
 ```kotlin
-ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme = settings.forceDark ?: isSystemInDarkTheme()) { … }
+ColdfrontTheme(darkTheme = settings.forceDark ?: isSystemInDarkTheme()) { … }
 ```
 
-Every value of every preset, and where it came from, is listed in
-[Colour §7](spec/color.md#7-brand-values). Each preset's roles, drawn:
+Every value, and where it came from, is listed in [Colour §7](spec/color.md#7-values). The theme's
+roles, drawn in the default accent:
 
-=== "interval"
+![The theme's roles, dark](screenshots/color/dark.png)
+![The theme's roles, light](screenshots/color/light.png)
 
-    ![interval swatches, dark](screenshots/color/interval-dark.png)
-    ![interval swatches, light](screenshots/color/interval-light.png)
+## Accents
 
-=== "water"
+An app may choose one accent; everything else stays the theme's. The accent fills primary
+buttons, the FAB, checked toggles, checkboxes and radio buttons, selected chips, the selected
+navigation indicator and progress.
 
-    ![water swatches, dark](screenshots/color/water-dark.png)
-    ![water swatches, light](screenshots/color/water-light.png)
+| Accent | Starts from |
+| --- | --- |
+| `ColdfrontAccent.Blue` (the default) | the launcher icons' blue, `#1361A7` (`#5B9FE0` at night) |
+| `ColdfrontAccent.Gold` | chores' light primary |
+| `ColdfrontAccent.Green` | Interval Trainer's work green |
+| `ColdfrontAccent.Pink` | chores' pink palette |
+| `ColdfrontAccent.Teal` | Simple Stretch's primary |
+| `ColdfrontAccent.Violet` | Vocabulary's placeholder violet |
 
-=== "stretch"
+```kotlin
+ColdfrontTheme(accent = ColdfrontAccent.Green) { … }
+```
 
-    ![stretch swatches, dark](screenshots/color/stretch-dark.png)
-    ![stretch swatches, light](screenshots/color/stretch-light.png)
+Each accent has a dark and a light value, and every one of them reaches the contrast every
+component needs in both modes — 4.5:1 for `onAccent` text on it, 3:1 for it on `bg` and on `chip` —
+so no choice can make a control unreadable ([Colour §5](spec/color.md#5-contrast)). There is no way
+to pass a colour of your own: a new accent is added to the set, where the tests check it. Every
+accent, drawn:
 
-=== "chores"
+![Every accent, dark](screenshots/color/accents-dark.png)
+![Every accent, light](screenshots/color/accents-light.png)
 
-    ![chores swatches, dark](screenshots/color/chores-dark.png)
-    ![chores swatches, light](screenshots/color/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary swatches, dark](screenshots/color/vocabulary-dark.png)
-    ![vocabulary swatches, light](screenshots/color/vocabulary-light.png)
+`ColdfrontAccent.color(darkTheme)` gives an accent's colour, for an app that lets its user pick
+one and shows the choices.
 
 ## Colours
 
-The roles are semantic: a screen asks for "the brand colour" (`accent`) or "secondary text"
-(`dim`), never for a hex value or a brand. What each of the fourteen roles is for is the table in
-[Colour §1](spec/color.md#1-the-roles); the contrast every preset is held to is
+The roles are semantic: a screen asks for "the accent" (`accent`) or "secondary text" (`dim`),
+never for a hex value. What each of the fourteen roles is for is the table in
+[Colour §1](spec/color.md#1-the-roles); the contrast the theme and every accent are held to is
 [Colour §5](spec/color.md#5-contrast).
 
 ```kotlin
 Box(Modifier.background(ColdfrontTheme.colors.chip)) {
     AppText("Goal met", color = ColdfrontTheme.colors.accent)
 }
-```
-
-### Your own colours
-
-An app that is not one of the presets passes its own `ColdfrontColors`, which names all fourteen
-roles (there are no defaults, so a missing role does not compile). Starting from a preset and
-changing a role or two is usually enough:
-
-```kotlin
-val colors = ColdfrontBrand.Water.dark.copy(accent = Color(0xFF00B8D4))
-ColdfrontTheme(colors) { … }
-```
-
-### chores' runtime palette
-
-chores lets a household pick its palette at run time. Its `/theme` API's nine colours become
-`ColdfrontColors` through one function, which fills the text roles from the chores light or dark
-set to suit the background ([Colour §8](spec/color.md#8-chores-runtime-palette)):
-
-```kotlin
-val colors = ColdfrontColors.fromChoresPalette(
-    background = bg, surface = surface, surface2 = surface2, primary = primary,
-    secondary = secondary, accent = accent, success = success, warning = warning, error = error,
-)
-ColdfrontTheme(colors) { … }
 ```
 
 ## Typography
@@ -131,11 +108,11 @@ NumericText("1,470", NumericRole.Large)
 ```
 
 The sizes, line heights and weights are the table in [Typography §1](spec/typography.md#1-the-tokens).
-Typography is the same for every brand, so it has a default even outside `ColdfrontTheme`; an app
+Typography is the same for every app, so it has a default even outside `ColdfrontTheme`; an app
 that needs to change a style passes its own, a `copy` of the default:
 
 ```kotlin
-ColdfrontTheme(ColdfrontBrand.Interval, typography = ColdfrontTypography.Default.copy(numericLarge = biggerClock)) { … }
+ColdfrontTheme(typography = ColdfrontTypography.Default.copy(numericLarge = biggerClock)) { … }
 ```
 
 ![The type specimen, dark](screenshots/typography/specimen-dark.png)
@@ -156,20 +133,22 @@ disabled opacity — are the control tokens, fixed in the library so every app's
 
 ## On the web
 
-The web package carries the same roles and values as CSS custom properties. Import the brand's
-`colors.css` and use `var(--color-<role>)`; the dark set is on `:root`, and `data-theme="light"`
-on an element switches it and everything inside it to the light set:
+The web package carries the same roles and values as CSS custom properties. Import `colors.css`
+and use `var(--color-<role>)`; the dark set is on `:root`, `data-theme="light"` switches to the
+light set, and `data-accent="<name>"` on the same element chooses an accent:
 
 ```css
-@import "@derekwinters/coldfront-ui/water/colors.css";
+@import "@derekwinters/coldfront-ui/colors.css";
 
 body { background: var(--color-bg); color: var(--color-fg); }
 ```
 
 ```html
-<html data-theme="light">
+<html data-theme="light" data-accent="green">
 ```
 
-The type roles are `--typography-<role>-<property>` and the spacing scale `--spacing-<step>`, from
+`@derekwinters/coldfront-ui/colors` exports the same values to JavaScript: `dark` and `light`
+(with the default accent), `accents` and `defaultAccent`. The type roles are
+`--typography-<role>-<property>` and the spacing scale `--spacing-<step>`, from
 `@derekwinters/coldfront-ui/tokens.css`; installing the package is in
 [Getting started](getting-started.md#web-npm).

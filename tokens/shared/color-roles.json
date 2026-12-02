@@ -1,13 +1,13 @@
 {
   "color": {
     "$type": "color",
-    "$description": "The shared colour roles (TOK-032, decision 7 in #1). Every brand gives each role a value in tokens/brand/<brand>/dark.json and light.json; this file only names them.",
+    "$description": "The shared colour roles (TOK-032, decision 7 in #1). The shared theme gives every role but accent its value in tokens/theme/dark.json and light.json, and the chosen accent (tokens/accent/) gives accent its; this file only names them.",
     "bg": { "$description": "The screen background." },
     "fg": { "$description": "Primary text and icons on bg." },
     "dim": { "$description": "Secondary text and icons: captions, hints, inactive labels." },
     "line": { "$description": "Dividers, outlines and track strokes." },
     "chip": { "$description": "Raised fills on bg: chips, fields, cards and steppers." },
-    "accent": { "$description": "The brand colour: primary actions, selection and the active state." },
+    "accent": { "$description": "The chosen accent, one of the curated set: primary actions, selection and the active state." },
     "on-accent": { "$description": "Text and icons drawn on an accent fill, such as primary-button text." },
     "recovery": { "$description": "A second emphasis beside accent, such as a rest or recovery phase." },
     "neutral": { "$description": "A neutral state that is neither accent nor recovery." },

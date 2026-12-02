@@ -1,4 +1,4 @@
-// The chores brand (docs/spec/tokens.md §5): TOK-060 … TOK-067. Parity is against
+// chores' design-tokens 0.4.0 layer (docs/spec/tokens.md §5): TOK-060 … TOK-067. Parity is against
 // test/fixtures/design-tokens-0.4.0/, design-tokens' own build output at its v0.4.0 tag, with
 // exactly TOK-066's divergences applied to it here (the fixture itself is never edited).
 import { describe, it, expect, beforeAll } from "vitest";
@@ -18,7 +18,7 @@ import {
   tokenTree,
 } from "./helpers.js";
 
-const CHORES_SRC = join(ROOT, "tokens/brand/chores");
+const CHORES_SRC = join(ROOT, "tokens/chores");
 const ROLES = [
   "background",
   "surface",
@@ -153,8 +153,8 @@ describe("TOK-063: chores palette sources", () => {
     const root = mkdtempSync(join(tmpdir(), "coldfront-src-"));
     cpSync(join(ROOT, "tokens"), join(root, "tokens"), { recursive: true });
     const palette = Object.fromEntries(ROLES.map((r) => [r, "#123456"]));
-    writeFileSync(join(root, "tokens/brand/chores/themes/zebra.json"), JSON.stringify(palette));
-    writeFileSync(join(root, "tokens/brand/chores/themes/aqua.json"), JSON.stringify(palette));
+    writeFileSync(join(root, "tokens/chores/themes/zebra.json"), JSON.stringify(palette));
+    writeFileSync(join(root, "tokens/chores/themes/aqua.json"), JSON.stringify(palette));
     const built = await buildIntoTemp({ root });
     const themes = readJson(join(built.outDir, "web/chores/themes.json"));
     expect(Object.keys(themes)).toEqual([

@@ -1,0 +1,14 @@
+{
+  "accent": {
+    "violet": {
+      "$type": "color",
+      "$description": "Vocabulary's placeholder violet, #9B8AFB dark and #5B3FD0 light.",
+      "dark": {
+        "$value": "#9B8AFB"
+      },
+      "light": {
+        "$value": "#5B3FD0"
+      }
+    }
+  }
+}

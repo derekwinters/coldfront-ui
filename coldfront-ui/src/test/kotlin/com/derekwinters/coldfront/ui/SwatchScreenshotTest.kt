@@ -34,9 +34,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * COLOR-080 (docs/spec/color.md): a swatch sheet per brand and mode, compared with
- * docs/screenshots/color/<brand>-<mode>.png by `verifyRoborazziDebug` (BUILD-012). The sheet is
- * drawn inside `ColdfrontTheme(brand, darkTheme)` and reads every colour from
+ * COLOR-080 (docs/spec/color.md): a swatch sheet of the theme per mode, in the default accent,
+ * compared with docs/screenshots/color/<mode>.png by `verifyRoborazziDebug` (BUILD-012). The sheet
+ * is drawn inside `ColdfrontTheme(darkTheme = …)` and reads every colour from
  * `ColdfrontTheme.colors`, as a component would. Each swatch is outlined in `dim`, so a swatch the
  * colour of the background still shows.
  */
@@ -50,37 +50,17 @@ class SwatchScreenshotTest {
     val composeRule = createComposeRule()
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun capture(brand: ColdfrontBrand, darkTheme: Boolean) {
+    private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
         composeRule.setContent {
-            ColdfrontTheme(brand, darkTheme = darkTheme) {
-                SwatchSheet("${brand.name.lowercase()} · $mode", Modifier.testTag(TAG))
-            }
+            ColdfrontTheme(darkTheme = darkTheme) { SwatchSheet("theme · $mode", Modifier.testTag(TAG)) }
         }
-        composeRule.onNodeWithTag(TAG).captureRoboImage(
-            "${roborazziSystemPropertyOutputDirectory()}/color/${brand.name.lowercase()}-$mode.png",
-        )
+        composeRule.onNodeWithTag(TAG).captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/color/$mode.png")
     }
 
-    @Test fun intervalDark() = capture(ColdfrontBrand.Interval, darkTheme = true)
+    @Test fun dark() = capture(darkTheme = true)
 
-    @Test fun intervalLight() = capture(ColdfrontBrand.Interval, darkTheme = false)
-
-    @Test fun waterDark() = capture(ColdfrontBrand.Water, darkTheme = true)
-
-    @Test fun waterLight() = capture(ColdfrontBrand.Water, darkTheme = false)
-
-    @Test fun stretchDark() = capture(ColdfrontBrand.Stretch, darkTheme = true)
-
-    @Test fun stretchLight() = capture(ColdfrontBrand.Stretch, darkTheme = false)
-
-    @Test fun choresDark() = capture(ColdfrontBrand.Chores, darkTheme = true)
-
-    @Test fun choresLight() = capture(ColdfrontBrand.Chores, darkTheme = false)
-
-    @Test fun vocabularyDark() = capture(ColdfrontBrand.Vocabulary, darkTheme = true)
-
-    @Test fun vocabularyLight() = capture(ColdfrontBrand.Vocabulary, darkTheme = false)
+    @Test fun light() = capture(darkTheme = false)
 
     private companion object {
         const val TAG = "swatch-sheet"

@@ -4,11 +4,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * The shared colour roles (COLOR-001, docs/spec/color.md): every app gets the same fourteen, and a
- * brand gives them values. A component reads them from [ColdfrontTheme.colors], never a literal.
+ * The shared colour roles (COLOR-001, docs/spec/color.md): every app gets the same fourteen, with
+ * the shared theme's values and its chosen accent. A component reads them from
+ * [ColdfrontTheme.colors], never a literal.
  *
- * There are no defaults: a preset comes from [ColdfrontBrand], generated from the brand's token
- * files, and an app's own colours name every role.
+ * There are no defaults: the values come from the theme, generated from the token files, and
+ * [ColdfrontAccent.theme] gives them as a value.
  */
 @Immutable
 public data class ColdfrontColors(
@@ -22,7 +23,7 @@ public data class ColdfrontColors(
     public val line: Color,
     /** Raised fills on [bg]: chips, fields, cards and steppers. */
     public val chip: Color,
-    /** The brand colour: primary actions, selection and the active state. */
+    /** The chosen accent: primary actions, selection and the active state. */
     public val accent: Color,
     /** Text and icons drawn on an [accent] fill, such as primary-button text. */
     public val onAccent: Color,
@@ -40,7 +41,4 @@ public data class ColdfrontColors(
     public val warning: Color,
     /** Rewards and points. */
     public val points: Color,
-) {
-    /** Holds the builders of colours from elsewhere, such as [fromChoresPalette]. */
-    public companion object
-}
+)

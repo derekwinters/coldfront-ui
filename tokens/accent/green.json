@@ -1,0 +1,14 @@
+{
+  "accent": {
+    "green": {
+      "$type": "color",
+      "$description": "Interval Trainer's work green, #2ECC71, and its derived light value. An accent an app may choose.",
+      "dark": {
+        "$value": "#2ECC71"
+      },
+      "light": {
+        "$value": "#1B7F44"
+      }
+    }
+  }
+}

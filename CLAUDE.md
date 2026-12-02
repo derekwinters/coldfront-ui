@@ -15,11 +15,13 @@ in a pull request.
 GitHub Packages, the npm tarball on the GitHub Release), the docs site, the
 pull-request checks, the Android library build (`:coldfront-ui`) with its
 coverage and screenshot gates, the token source with its build (the shared
-spacing scale and colour-role vocabulary, and the `chores` brand absorbed from
-`chores-web-design-tokens` 0.4.0, with its non-colour constants generated as
-the public `ChoresTokens` for chores-web-android, `docs/spec/tokens.md` §8), and colour: every brand's dark and light
-role values, the `ColdfrontBrand` presets, `ColdfrontColors` and
-`ColdfrontTheme` (`docs/spec/color.md`); and typography: the five text roles and
+spacing scale and colour-role vocabulary, and chores' design-tokens 0.4.0 layer absorbed from
+`chores-web-design-tokens` 0.4.0 (its colours deprecated), with its non-colour constants generated as
+the public `ChoresTokens` for chores-web-android, `docs/spec/tokens.md` §8), and colour: one theme, dark and light,
+identical in every app, with an optional `ColdfrontAccent` from a curated, contrast-checked set
+(`Blue`, the default and the launcher icons' blue, `Gold`, `Green`, `Pink`, `Teal`, `Violet`),
+`ColdfrontColors` and `ColdfrontTheme(accent, darkTheme)` (`docs/spec/color.md`, #72): an app
+chooses an accent and nothing else, and no public entry takes its own colours; and typography: the five text roles and
 three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `NumericText` and the bundled JetBrains Mono with its licence
 (`docs/spec/typography.md`); and the first components, the buttons
@@ -67,10 +69,10 @@ are its scopes; Material 3 stays `implementation`.
   release-please rewrites), theming, the component gallery (every public
   composable and every image under `docs/screenshots/components/`, checked by
   `test_docs_site.py`), the adoption guides under `docs/adoption/` (one per
-  consuming app, written from that app's code: its brand, what the library
+  consuming app, written from that app's code: its accent, what the library
   replaces, its gaps and a migration order) and the decisions page, which
   points to #1 (`docs/spec/site.md`). A new component needs a gallery section;
-  a new brand needs an adoption guide. `docs/spec/`
+  a new consuming app needs an adoption guide. `docs/spec/`
   holds the specification: every behaviour has a requirement ID, and
   `docs/spec/README.md` explains the conventions.
 - `coldfront-ui/` — the Android library module (namespace
@@ -81,14 +83,16 @@ are its scopes; Material 3 stays `implementation`.
   `settings.gradle.kts`. The versions are held at the consuming apps'
   generation (Kotlin 2.0.21, Compose BOM 2024.12.01, minSdk 26, compileSdk 35):
   `docs/spec/build.md` has the compatibility floor, and raising it breaks apps.
-- `tokens/` — the DTCG token source: `tokens/shared/` (what every app shares)
-  and `tokens/brand/<brand>/` (one brand's own: `dark.json` and `light.json`
-  give every colour role a value; `chores` also keeps design-tokens 0.4.0's tree
-  and six palettes, unchanged). `build.js` and `src/` build it with Style
+- `tokens/` — the DTCG token source: `tokens/shared/` (the scales and the role
+  vocabulary), `tokens/theme/` (`dark.json` and `light.json`, every role but
+  `accent`, and `default-accent.json`, the one alias naming the default),
+  `tokens/accent/<name>.json` (one accent's dark and light value) and
+  `tokens/chores/` (design-tokens 0.4.0's tree and six palettes, deprecated for
+  colour). `build.js` and `src/` build it with Style
   Dictionary into the web package under `dist/` (not committed) and into
   `coldfront-ui/src/main/kotlin/.../GeneratedTokens.kt`,
-  `GeneratedBrandColors.kt` and `chores/ChoresTokens.kt` (committed, never edited by hand: change `tokens/`,
-  run `npm run build`, commit them). `ChoresTokens` is the only public generated Kotlin; no library component reads it. Adding a brand: `docs/spec/tokens.md` §6. Tests under
+  `GeneratedThemeColors.kt` and `chores/ChoresTokens.kt` (committed, never edited by hand: change `tokens/`,
+  run `npm run build`, commit them). `ChoresTokens` is the only public generated Kotlin; no library component reads it. Adding an accent: `docs/spec/tokens.md` §6. Tests under
   `test/` are the token specification (`docs/spec/tokens.md`), at 100%
   coverage of `src/`; `test/fixtures/design-tokens-0.4.0/` is design-tokens'
   own built output, the parity reference for chores.
@@ -232,8 +236,9 @@ squash-merge title right per the rule above.
 
 ## Screenshots
 
-Every visual component gets Roborazzi screenshot tests in every brand preset
-that matters, in both light and dark (decisions 8 and 12 in #1). Reference
+Every visual component gets Roborazzi screenshot tests in light and dark in the
+default accent, and the accents sheet shows every accent in both modes (#72;
+decisions 8 and 12 in #1). Reference
 images are committed under `docs/screenshots/` and verified in CI
 (`verifyRoborazziDebug`). Look at every image you commit.
 

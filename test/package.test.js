@@ -18,24 +18,16 @@ describe("TOK-070: package.json", () => {
 });
 
 describe("TOK-042: the package exports", () => {
-  it("exports the shared tokens at the root, chores and every brand's colours under subpaths, shipping only dist/", () => {
+  it("exports the shared tokens and the theme's colours at the root, chores under subpaths, shipping only dist/", () => {
     expect(pkg.exports).toEqual({
       ".": "./dist/web/tokens.js",
       "./tokens.css": "./dist/web/tokens.css",
+      // COLOR-022
+      "./colors": "./dist/web/colors.js",
+      "./colors.css": "./dist/web/colors.css",
       "./chores": "./dist/web/chores/tokens.js",
       "./chores/tokens.css": "./dist/web/chores/tokens.css",
       "./chores/themes.json": "./dist/web/chores/themes.json",
-      // COLOR-022
-      "./chores/colors": "./dist/web/chores/colors.js",
-      "./chores/colors.css": "./dist/web/chores/colors.css",
-      "./interval/colors": "./dist/web/interval/colors.js",
-      "./interval/colors.css": "./dist/web/interval/colors.css",
-      "./stretch/colors": "./dist/web/stretch/colors.js",
-      "./stretch/colors.css": "./dist/web/stretch/colors.css",
-      "./vocabulary/colors": "./dist/web/vocabulary/colors.js",
-      "./vocabulary/colors.css": "./dist/web/vocabulary/colors.css",
-      "./water/colors": "./dist/web/water/colors.js",
-      "./water/colors.css": "./dist/web/water/colors.css",
     });
     expect(pkg.main).toBe("dist/web/tokens.js");
     expect(pkg.files).toEqual(["dist"]);

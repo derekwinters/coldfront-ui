@@ -1,0 +1,14 @@
+{
+  "accent": {
+    "blue": {
+      "$type": "color",
+      "$description": "The launcher-icon blue every app shares: #1361A7 (Simple Water's accent, and the icon's colour) in light, and #5B9FE0, the icon's night colour (Interval Trainer's drawable-night), in dark. Both pass unadjusted. The default accent (the owner's choice).",
+      "dark": {
+        "$value": "#5B9FE0"
+      },
+      "light": {
+        "$value": "#1361A7"
+      }
+    }
+  }
+}

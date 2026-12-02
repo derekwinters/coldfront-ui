@@ -1,10 +1,11 @@
 # Vocabulary
 
-**Brand:** `vocabulary`
+**Accent:** `violet`
 
 Vocabulary is a new app: its repository holds no code yet, so there is nothing to migrate and this
 guide is a setup from scratch. Starting on coldfront-ui means the app never grows a theme or
-components of its own: it picks the `vocabulary` brand and builds its screens from the library.
+components of its own: it takes the shared theme, chooses an accent, and builds its screens from
+the library.
 
 ## The build
 
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            ColdfrontTheme(ColdfrontBrand.Vocabulary) {
+            ColdfrontTheme(accent = ColdfrontAccent.Violet) {
                 AppNavHost()
             }
         }
@@ -36,8 +37,10 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-`ColdfrontTheme(ColdfrontBrand.Vocabulary)` follows the system's dark setting, and the brand has a
-dark and a light set. `enableEdgeToEdge()` with no arguments picks the bar icons from the system
+`ColdfrontTheme(accent = ColdfrontAccent.Violet)` follows the system's dark setting, and the theme
+has a dark and a light set. `violet` (`#9B8AFB` dark, `#5B3FD0` light) is the accent the old
+placeholder preset had; with no `accent` the app would take the default, the launcher icon's blue.
+The placeholder's coral `recovery` is gone: `recovery` is the theme's yellow, as in every app. `enableEdgeToEdge()` with no arguments picks the bar icons from the system
 setting too, so they match. Read colours, spacing and type inside it through `ColdfrontTheme`
 ([Theming](../theming.md)); never a literal colour, `dp` or `sp`.
 
@@ -67,9 +70,9 @@ inputs, buttons and dialog are in the [gallery](../components.md).
 
 ## Gaps
 
-- **The brand is a placeholder.** The `vocabulary` preset is shared neutrals with a violet accent
-  and a coral recovery colour (decisions 10 and 31 in #1), until the app has a brand of its own.
-  Changing it later changes `tokens/brand/vocabulary/` in coldfront-ui, not the app.
+- **The accent is a choice, not a brand.** There is no Vocabulary brand to wait for (decision 10's
+  placeholder went with the presets, #72): the app looks like every other app, and changing its
+  accent later is one argument, `ColdfrontAccent.<Name>`, from the curated set.
 - **Anything else the app turns out to need** that the [gallery](../components.md) lacks — a
   bottom sheet, say — belongs in coldfront-ui first, as an issue
   there, rather than as a local component the app would later have to migrate off.
@@ -79,6 +82,6 @@ inputs, buttons and dialog are in the [gallery](../components.md).
 There is nothing to migrate. In order of setup:
 
 1. The Gradle build at the floor, with the repository and token from Getting started.
-2. `MainActivity` with `enableEdgeToEdge()` and `ColdfrontTheme(ColdfrontBrand.Vocabulary)`.
+2. `MainActivity` with `enableEdgeToEdge()` and `ColdfrontTheme(accent = ColdfrontAccent.Violet)`.
 3. Screens from the layouts and components, with screenshot tests of the app's own screens in
    light and dark.

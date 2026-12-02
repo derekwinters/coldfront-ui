@@ -1,12 +1,23 @@
 # Simple Stretch
 
-**Brand:** `stretch`
+**Accent:** `teal`
 
 Simple Stretch has no design system of its own: its screens are Material 3 widgets read straight
 from `MaterialTheme`, themed by `StretchTheme` in `ui/theme/Theme.kt`. Of the Compose apps it has
 the most to move and the most the library does not provide yet, so its migration is in two
 phases: first the theme, which changes little on screen, then the screens, one at a time, as the
 library's components cover them. It supports light and dark already.
+
+## Its accent
+
+Simple Stretch chooses `teal`, its own primary, `#7FD8C1` in dark and `#2E7D6B` in light:
+`ColdfrontTheme(accent = ColdfrontAccent.Teal)`. Everything else becomes the shared theme, and that
+is the visible change: the app no longer shows Material's baseline neutrals. Dark `bg` goes from
+`#141218` to `#121212` and light from `#FEF7FF` to `#FAFAFA`, the purple-tinged surfaces, text
+and outlines become plain greys, `recovery` (its peach tertiary, `#F0BD8B`/`#8A5A2B`) becomes the
+theme's yellow (`#F5C518`/`#A78300`), `neutral` its grey, `destructive` the theme's red
+(`#E53D39`/`#C62828` instead of `#F2B8B5`/`#B3261E`), and the ink on teal is `#121212` in dark
+(was the deep purple `#381E72`) and `#FAFAFA` in light (was white) ([Colour §7](../spec/color.md#7-values)).
 
 ## Add the dependency
 
@@ -19,8 +30,8 @@ uses Material 3 internally and does not expose it.
 
 | Simple Stretch today | coldfront-ui |
 | --- | --- |
-| `StretchTheme(darkTheme, dynamicColor) { … }` (`ui/theme/Theme.kt`), called in `MainActivity` | `ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme) { … }` |
-| `LightColors`, `DarkColors` (`lightColorScheme`/`darkColorScheme` setting `primary`, `secondary`, `tertiary`) | the `stretch` preset, made from those two schemes and the Material baseline they leave in place ([Colour](../spec/color.md#stretch-simple-stretch)) |
+| `StretchTheme(darkTheme, dynamicColor) { … }` (`ui/theme/Theme.kt`), called in `MainActivity` | `ColdfrontTheme(ColdfrontAccent.Teal, darkTheme) { … }` |
+| `LightColors`, `DarkColors` (`lightColorScheme`/`darkColorScheme` setting `primary`, `secondary`, `tertiary`) | the shared theme with the `teal` accent, which keeps `primary` and replaces `secondary`, `tertiary` and the Material baseline (above) |
 | `MaterialTheme.colorScheme.primary`, `.onSurfaceVariant`, `.error`, … | `ColdfrontTheme.colors.accent`, `.dim`, `.destructive`, … |
 | `MaterialTheme.typography.titleMedium`, `.bodyMedium`, … | `AppText(text, role = …)` in a [text role](../theming.md#typography) |
 
@@ -45,7 +56,7 @@ role (16sp, from Material's 14) and `labelSmall` the `Meta` role (13sp, from 11)
 
 **Dynamic colour goes.** `StretchTheme` takes the wallpaper's colours on Android 12 and newer
 unless `dynamicColor = false`, which only the tests and store screenshots pass. The library has
-no dynamic colour: every app shows its own brand. After the switch the app looks like its store
+no dynamic colour: every app shows the same theme. After the switch the app looks like its store
 screenshots on every device.
 
 ## The components
@@ -94,15 +105,15 @@ What Stretch uses that the library has no component for. Each stays a Material w
   `ProgressRing` draws one arc and an optional outer ring.
 - **The charts** in `ui/trends/TrendCharts.kt` and the widget's renderer
   (`widget/GoalRingRenderer.kt`, `WidgetPalette.kt`, `LauncherIconColors.kt`) are the app's own;
-  the widget draws outside Compose and could read `ColdfrontBrand.Stretch.dark` and `.light` for
+  the widget draws outside Compose and could read `ColdfrontAccent.Teal.theme(darkTheme)` for
   its colours, which this guide has not checked against the launcher icon's.
 
 ## Migration order
 
-1. **The theme.** Replace `StretchTheme` with `ColdfrontTheme(ColdfrontBrand.Stretch)` in
+1. **The theme.** Replace `StretchTheme` with `ColdfrontTheme(ColdfrontAccent.Teal)` in
    `MainActivity`, and in the tests and store screenshots
    (`StretchTheme(darkTheme = …, dynamicColor = false)` becomes
-   `ColdfrontTheme(ColdfrontBrand.Stretch, darkTheme = …)`). Delete `ui/theme/Theme.kt`. Re-record
+   `ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = …)`). Delete `ui/theme/Theme.kt`. Re-record
    the store screenshots and check the slots listed above.
 2. **Reads of the theme.** Replace `MaterialTheme.colorScheme.*` with `ColdfrontTheme.colors.*` and
    `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is

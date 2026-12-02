@@ -1,6 +1,6 @@
 # Interval Trainer
 
-**Brand:** `interval`
+**Accent:** `green`
 
 Interval Trainer builds its screens from its own `:designsystem` module
 (`com.derekwinters.intervaltrainer.designsystem`), one of the two modules coldfront-ui was merged
@@ -8,6 +8,14 @@ from, and its ADR 0007 is where the library's rule that Material 3 stays an impl
 comes from. Adopting the library is a change of imports and of a few parameters, then deleting the
 module. Unlike Simple Water, the app has no `AppText`: its screens draw words with Compose's
 `BasicText` and literal sizes, which the library's text roles replace. The app is dark-only today.
+
+## Its accent
+
+Interval Trainer chooses `green`, its own work green, `#2ECC71` (`#1B7F44` in light):
+`ColdfrontTheme(accent = ColdfrontAccent.Green)`. The theme is the neutral set the app already
+ships, so nothing visibly changes. Without `accent` the app would take the default, the launcher
+icon's blue, which is the owner's call; the ring's `Recovery` arc stays the theme's yellow either
+way, since `recovery` does not follow the accent ([Colour §1](../spec/color.md#1-the-roles)).
 
 ## Add the dependency
 
@@ -19,9 +27,9 @@ now has `implementation(project(":designsystem"))`. The app is at the library's 
 
 | Interval Trainer today | coldfront-ui |
 | --- | --- |
-| `AppTheme { … }` in `MainActivity.onCreate` and the screens' previews | `ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = true) { … }` |
+| `AppTheme { … }` in `MainActivity.onCreate` and the screens' previews | `ColdfrontTheme(ColdfrontAccent.Green, darkTheme = true) { … }` |
 | `AppTheme.colors`, `DesignSystemColors` (`DesignSystemColors.kt`) | `ColdfrontTheme.colors`, `ColdfrontColors` |
-| `DesignSystemColors.work` | `accent` (the green; [Colour](../spec/color.md#interval-interval-trainer)) |
+| `DesignSystemColors.work` | `accent` (the green; [Colour](../spec/color.md#7-values)) |
 | `recovery`, `neutral`, `bg`, `fg`, `dim`, `line`, `chip`, `destructive` | the same names (`destructive` a shade lighter, `#E53D39` for `#E53935`, so the destructive button's text reaches 4.5:1; COLOR-014) |
 | `AppTheme.spacing`, `Spacing` (`Spacing.kt`) | `ColdfrontTheme.spacing`, `Spacing`: the same six steps and values |
 | `AppTheme.timerTypography.large` / `.stat` / `.inline` (`TimerTypography.kt`) | `ColdfrontTheme.typography.numericLarge` / `.numericStat` / `.numericInline`, or `NumericText(text, NumericRole.Large)` |
@@ -29,7 +37,7 @@ now has `implementation(project(":designsystem"))`. The app is at the library's 
 | `JetBrainsMono`, `res/font/jetbrains_mono_regular.ttf` | bundled in the library |
 
 `darkTheme = true` keeps the app dark-only, which `MainActivity` assumes: it calls
-`enableEdgeToEdge` with `SystemBarStyle.dark` for both bars. The `interval` preset has a light set
+`enableEdgeToEdge` with `SystemBarStyle.dark` for both bars. The theme has a light set
 too; following the system setting means dropping `darkTheme = true` and choosing the bar styles to
 match.
 
@@ -74,7 +82,7 @@ Change the import from `com.derekwinters.intervaltrainer.designsystem` to
 | `ProgressRing(fraction, arcRole = …) { … }` | `RunningScreen`, in place of the screen's own `Ring` | delete `Ring`'s `Canvas`; pass the time remaining as `fraction` and the kind's colour role as `arcRole` (`WORK` → `ArcRole.Accent`, `RECOVERY` → `ArcRole.Recovery`, `NEUTRAL` → `ArcRole.Neutral`), with the kind label, digits and "of" line as the content, inside the `Box` whose `clearAndSetSemantics` gives the ring its one description today (SCREEN-034). The ring draws to fit the size it is laid out at, so in that 176dp `Box` (or given `Modifier.size(176.dp)`) it is 176dp across ([COMP-156](../spec/components.md#16-progress-ring)); its stroke keeps the library's 12dp rather than the app's 11dp. The track is `chip` rather than `line`, and an empty arc draws no dot ([COMP-150, COMP-154](../spec/components.md#16-progress-ring)) |
 
 `ComponentGallery.kt` has no counterpart: the [component gallery](../components.md) shows every
-component in every brand.
+component, and [Theming](../theming.md#accents) every accent.
 
 ## Gaps
 
@@ -83,7 +91,7 @@ component in every brand.
 ## Migration order
 
 1. Add the dependency beside `:designsystem` and switch `MainActivity` to
-   `ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = true)`. Screens still on `:designsystem`
+   `ColdfrontTheme(ColdfrontAccent.Green, darkTheme = true)`. Screens still on `:designsystem`
    read `AppTheme`'s defaults, which are the same dark values.
 2. Move the screens one at a time: `SettingsScreen`, `FirstRunScreen`, `SummaryScreen`,
    `HomeScreen`, then `PresetEditorScreen` with `RoundGeneratorDialog` and `KindLabel`, and

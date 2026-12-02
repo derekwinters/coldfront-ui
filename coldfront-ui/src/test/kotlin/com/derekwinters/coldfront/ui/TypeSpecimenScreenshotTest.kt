@@ -43,7 +43,7 @@ class TypeSpecimenScreenshotTest {
     private fun capture(darkTheme: Boolean) {
         val mode = if (darkTheme) "dark" else "light"
         composeRule.setContent {
-            ColdfrontTheme(ColdfrontBrand.Interval, darkTheme = darkTheme) { TypeSpecimen(Modifier.testTag(TAG)) }
+            ColdfrontTheme(darkTheme = darkTheme) { TypeSpecimen(Modifier.testTag(TAG)) }
         }
         composeRule.onNodeWithTag(TAG)
             .captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/typography/specimen-$mode.png")

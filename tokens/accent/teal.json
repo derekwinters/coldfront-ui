@@ -1,0 +1,14 @@
+{
+  "accent": {
+    "teal": {
+      "$type": "color",
+      "$description": "Simple Stretch's primary, #7FD8C1 dark and #2E7D6B light, both its own.",
+      "dark": {
+        "$value": "#7FD8C1"
+      },
+      "light": {
+        "$value": "#2E7D6B"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The shared light theme (docs/spec/color.md \u00a77): every role but accent, the same in every app. The mirror of the dark set at the lightness that holds the contrast rules on #FAFAFA; on-accent is bg, the ink every accent carries.",
+    "bg": {
+      "$value": "#FAFAFA"
+    },
+    "fg": {
+      "$value": "#121212"
+    },
+    "dim": {
+      "$value": "#5F6368"
+    },
+    "line": {
+      "$value": "#D6D6D6"
+    },
+    "chip": {
+      "$value": "#ECECEC"
+    },
+    "on-accent": {
+      "$value": "#FAFAFA"
+    },
+    "recovery": {
+      "$value": "#A78300"
+    },
+    "neutral": {
+      "$value": "#6B7482"
+    },
+    "destructive": {
+      "$value": "#C62828"
+    },
+    "ideal": {
+      "$value": "#6E7276"
+    },
+    "success": {
+      "$value": "#2E7D32"
+    },
+    "warning": {
+      "$value": "#B26A00"
+    },
+    "points": {
+      "$value": "#8B6914"
+    }
+  }
+}

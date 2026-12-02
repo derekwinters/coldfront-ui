@@ -4,8 +4,9 @@ The shared UI design system for Derek's apps: one token source, two outputs.
 
 - **An Android library** for Jetpack Compose — `com.derekwinters.coldfront:coldfront-ui`,
   Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`. Every app gets the
-  same semantic roles and components, and picks a brand preset (`interval`, `water`, `stretch`,
-  `chores`, `vocabulary`) or passes its own. Published to GitHub Packages.
+  same theme and components, identical in every app, and may choose one accent from a curated,
+  contrast-checked set (blue, the default, gold, green, pink, teal, violet). Published to GitHub
+  Packages.
 - **A web token package** — `@derekwinters/coldfront-ui`: CSS custom properties and an ESM token
   module, attached to each GitHub Release as a tarball.
 
@@ -16,11 +17,11 @@ publishes both ([Publishing](spec/publishing.md)).
 
 - **[Getting started](getting-started.md)** — add the library to a Gradle build, or the token
   package to a web project.
-- **[Theming](theming.md)** — `ColdfrontTheme`, picking a brand, dark and light, and reading the
-  colours, type and spacing.
-- **[Components](components.md)** — every component, what it is for, and how it looks in every
-  brand, dark and light.
-- **[Adoption guides](adoption/index.md)** — one per app: its brand, which of its own files each
+- **[Theming](theming.md)** — `ColdfrontTheme`, choosing an accent, dark and light, and reading
+  the colours, type and spacing.
+- **[Components](components.md)** — every component, what it is for, and how it looks, dark and
+  light.
+- **[Adoption guides](adoption/index.md)** — one per app: its accent, what visibly changes, which of its own files each
   part of the library replaces, what is still missing, and an order to migrate in.
 - **[Specification](spec/README.md)** — the exact behaviour, one page per area, every requirement
   with an ID and the test that holds it.
@@ -28,7 +29,7 @@ publishes both ([Publishing](spec/publishing.md)).
 
 ## What exists
 
-The token source and its web package; every brand's colours, dark and light, with
+The token source and its web package; the shared theme and its accents, dark and light, with
 `ColdfrontTheme`; the text and numeric roles with `AppText`, `NumericText` and the bundled
 JetBrains Mono; and the first components — the buttons and icon buttons, the inputs, the screen
 header, list row and screen layouts, and the dialog, undo bar and progress ring. The other

@@ -60,7 +60,7 @@ private fun numericStyle(size: Int, lineHeight: Int, weight: Int, letterSpacing:
 /**
  * The styles of the text and numeric roles (TYPE-021 to TYPE-024), read as
  * `ColdfrontTheme.typography`. No style carries a colour: `AppText` and `NumericText` take it from
- * `ColdfrontTheme.colors`, so one typography serves every brand and mode.
+ * `ColdfrontTheme.colors`, so one typography serves every accent and mode.
  *
  * The defaults are the shared `typography` tokens (`tokens/shared/typography.json`), generated into
  * `GeneratedTokens.kt` (TOK-050): change the token, not these lines.
@@ -121,7 +121,7 @@ public data class ColdfrontTypography(
 
 /**
  * The typography in composition. Unlike the colours it has a default (TYPE-031): it is the same for
- * every brand, so reading it outside a theme cannot paint another app.
+ * every app, so reading it outside a theme cannot paint another app.
  */
 internal val LocalColdfrontTypography: ProvidableCompositionLocal<ColdfrontTypography> =
     staticCompositionLocalOf { ColdfrontTypography.Default }

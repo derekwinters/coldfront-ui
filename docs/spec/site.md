@@ -2,7 +2,7 @@
 
 The MkDocs site under `docs/`, built with the Material theme and published to GitHub Pages
 (decision 14 in #1). It is where an app's developer starts: what the library is, how to install a
-release, how to theme an app, what every component looks like in every brand, and why things are
+release, how to theme an app, what every component looks like in the shared theme and its accents, and why things are
 the way they are, and, for each app that adopts it, what to change. The specification pages are
 part of it; the other pages explain and link to them rather than restating them.
 
@@ -77,21 +77,22 @@ part of it; the other pages explain and link to them rather than restating them.
   `@Composable` function in `coldfront-ui/src/main/kotlin/` (`` ### `PrimaryButton` ``), and each
   links to its specification.
 - **SITE-031** The components page shows every image under `docs/screenshots/components/`: every
-  sheet, in every brand and mode recorded.
+  sheet, in every mode (and accent) recorded.
 - **SITE-032** Every image under `docs/screenshots/` is shown on at least one page of the site.
 
 ## 5. Adoption guides
 
-One page per app that consumes the library, under `docs/adoption/`: which brand it uses, which of
+One page per app that consumes the library, under `docs/adoption/`: which accent it chooses and what visibly changes, which of
 its own files and functions each part of the library replaces, what it uses that the library does
 not provide yet, and an order to migrate in.
 
 - **SITE-040** The Adoption section of the nav holds `adoption/index.md` first, then every other
   page under `docs/adoption/`, and the overview links to every guide.
-- **SITE-041** Each guide (every page under `docs/adoption/` but `index.md`) names its brand on a
-  line starting `**Brand:**`, as one `` `<brand>` `` that has a folder under `tokens/brand/` and an
-  entry of `ColdfrontBrand`. Every `ColdfrontBrand.<Name>` a guide mentions is an entry of
-  `ColdfrontBrand`, and every entry is the brand of at least one guide.
+- **SITE-041** Each guide (every page under `docs/adoption/` but `index.md`) names its accent on a
+  line starting `**Accent:**`, as one `` `<accent>` `` that has a file under `tokens/accent/` and an
+  entry of `ColdfrontAccent`. Every `ColdfrontAccent.<Name>` a guide mentions is an entry of
+  `ColdfrontAccent` (or `Default`), and no guide names a brand preset (`ColdfrontBrand`, a
+  `**Brand:**` line), which no longer exist. A new consuming app needs a guide.
 - **SITE-042** Each guide links to Getting started (`../getting-started.md`) and holds no version of
   the library: no `com.derekwinters.coldfront:coldfront-ui:<version>` coordinate and no release
   tarball URL.

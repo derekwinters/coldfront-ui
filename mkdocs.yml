@@ -33,7 +33,6 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
-  # The component gallery's brand tabs (docs/components.md).
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true

@@ -102,19 +102,21 @@ The version appears twice in that URL, in the release tag and in the file name, 
 match. Dependabot does not bump URL dependencies: to upgrade, run the command again with the new
 version.
 
-Then import a brand's colours and the shared tokens, as CSS custom properties or as JavaScript:
+Then import the theme's colours and the shared tokens, as CSS custom properties or as JavaScript:
 
 ```css
 @import "@derekwinters/coldfront-ui/tokens.css";        /* spacing, type and control tokens */
-@import "@derekwinters/coldfront-ui/water/colors.css";  /* --color-<role>, dark by default */
+@import "@derekwinters/coldfront-ui/colors.css";        /* --color-<role>, dark by default */
 ```
 
 ```js
-import { dark, light } from "@derekwinters/coldfront-ui/water/colors";
+import { dark, light, accents, defaultAccent } from "@derekwinters/coldfront-ui/colors";
 ```
 
-The dark set is on `:root`; set `data-theme="light"` on an element to switch it and everything in
-it to the light set. chores keeps design-tokens 0.4.0's names and palettes at
+The dark set is on `:root`; set `data-theme="light"` on the root element to switch to the light
+set, and `data-accent="<name>"` on the same element to choose an accent
+([Theming](theming.md#on-the-web)). chores keeps design-tokens 0.4.0's names and palettes at
 `@derekwinters/coldfront-ui/chores`, `/chores/tokens.css` and `/chores/themes.json`, so
 chores-web-frontend switches by changing its import paths; the one value that differs is the light
-red, adjusted to 4.5:1 ([Tokens](spec/tokens.md#5-the-chores-brand), TOK-066).
+red, adjusted to 4.5:1. Their colours are deprecated: every app's colours are the theme's
+([Tokens](spec/tokens.md#5-chores-design-tokens-040-layer), TOK-066).

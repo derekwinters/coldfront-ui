@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.luminance
 /**
  * The roles mapped onto Material 3 (COLOR-060), as Simple Water's and Interval Trainer's
  * `ColorSchemeMapping.kt` do (their DS-051), so a stock Material component inside
- * [ColdfrontTheme] reads the brand rather than Material's baseline purple. The roles not mapped
+ * [ColdfrontTheme] reads the theme rather than Material's baseline purple. The roles not mapped
  * come from Material's dark baseline when [ColdfrontColors.bg] is dark and its light one otherwise.
  */
 internal fun coldfrontColorScheme(colors: ColdfrontColors): ColorScheme {

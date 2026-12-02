@@ -1,31 +1,26 @@
 // The token source (docs/spec/tokens.md §2): TOK-030 … TOK-033.
 import { describe, it, expect } from "vitest";
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, jsonFiles, leaves, node, readJson, tokenTree } from "./helpers.js";
 
 const TOKENS = join(ROOT, "tokens");
 const SHARED = join(TOKENS, "shared");
-const CHORES = join(TOKENS, "brand/chores/design-tokens");
+const CHORES = join(TOKENS, "chores/design-tokens");
 
-describe("TOK-030: DTCG sources under tokens/shared and tokens/brand/<brand>", () => {
-  it("has exactly the shared tier and the brand folders", () => {
-    expect(readdirSync(TOKENS).sort()).toEqual(["brand", "shared"]);
-    expect(readdirSync(join(TOKENS, "brand")).sort()).toEqual([
-      "chores",
-      "interval",
-      "stretch",
-      "vocabulary",
-      "water",
-    ]);
+describe("TOK-030: DTCG sources under tokens/shared, tokens/theme, tokens/accent and tokens/chores", () => {
+  it("has exactly the shared tier, the theme, the accents and chores' tree", () => {
+    expect(readdirSync(TOKENS).sort()).toEqual(["accent", "chores", "shared", "theme"]);
+    expect(readdirSync(join(TOKENS, "chores")).sort()).toEqual(["design-tokens", "themes"]);
   });
 
   it("every token is DTCG: an object carrying $value, never a bare value", () => {
-    const brandSets = jsonFiles(join(TOKENS, "brand")).filter(
-      (f) => /\/brand\/[^/]+\/(dark|light)\.json$/.test(f),
+    const files = jsonFiles(SHARED).concat(
+      jsonFiles(CHORES),
+      jsonFiles(join(TOKENS, "theme")),
+      jsonFiles(join(TOKENS, "accent")),
     );
-    expect(brandSets.length).toBe(10);
-    for (const file of jsonFiles(join(TOKENS, "shared")).concat(jsonFiles(CHORES), brandSets)) {
+    for (const file of files) {
       const walk = (n, path) => {
         for (const [k, v] of Object.entries(n)) {
           if (k.startsWith("$")) continue;
@@ -83,7 +78,7 @@ describe("TOK-032: the shared colour-role vocabulary", () => {
     }
   });
 
-  it("defines no value: values belong to brands", () => {
+  it("defines no value: values belong to the theme and the accents", () => {
     expect(leaves(vocabulary)).toEqual([]);
   });
 });
@@ -107,17 +102,14 @@ describe("TOK-033: every alias resolves within its own set", () => {
     checkAliases(tree);
   });
 
-  // A brand's colour set for one mode, with its brand's design-tokens tree (TOK-033).
-  it.each(
-    ["chores", "interval", "stretch", "vocabulary", "water"].flatMap((b) => [
-      [b, "dark"],
-      [b, "light"],
-    ]),
-  )("%s %s colour set", (brand, mode) => {
-    const legacy = join(TOKENS, "brand", brand, "design-tokens");
-    const tree = existsSync(legacy) ? tokenTree(legacy) : {};
-    const set = readJson(join(TOKENS, "brand", brand, `${mode}.json`));
-    checkAliases({ ...tree, color: { ...(tree.color ?? {}), ...set.color } });
+  // The theme and the accents: no colour aliases another, and the default names an accent group
+  // with a dark and a light value (TOK-033).
+  it("theme and accents", () => {
+    const tree = { ...tokenTree(join(TOKENS, "theme")), ...tokenTree(join(TOKENS, "accent")) };
+    const { "default-accent": defaultAccent, ...colours } = tree;
+    checkAliases(colours);
+    const named = defaultAccent.$value.match(/^\{(accent\.\w+)\}$/)[1];
+    expect(Object.keys(node(tree, named)).filter((k) => !k.startsWith("$"))).toEqual(["dark", "light"]);
   });
 
   function checkAliases(tree) {

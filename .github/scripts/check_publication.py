@@ -58,7 +58,7 @@ AAR_ENTRIES = (
 )
 REQUIRED_CLASSES = tuple(
     PACKAGE_PATH + name
-    for name in ("ColdfrontTheme.class", "ColdfrontBrand.class", "ButtonsKt.class", "ProgressRingKt.class")
+    for name in ("ColdfrontTheme.class", "ColdfrontAccent.class", "ButtonsKt.class", "ProgressRingKt.class")
 )
 REQUIRED_SOURCES = (PACKAGE_PATH + "ColdfrontTheme.kt", PACKAGE_PATH + "Buttons.kt")
 
