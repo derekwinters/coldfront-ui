@@ -45,6 +45,13 @@ The code that maps an interval's kind to a colour — `IntervalKind.dotColor(col
 `screens/editor/KindLabel.kt` and `ColorRole.toColor(colors)` in `screens/home/HomeScreen.kt` —
 takes `ColdfrontColors` and reads `accent` where it read `work`.
 
+**Palettes.** With `darkTheme = true` the app draws the Dark palette, as today. It can also let its
+user choose a palette (Dark, Navy or Frog while it stays dark-only, every palette once it follows
+the system), holding the choice in its settings and passing `palette = …` to `ColdfrontTheme`, with
+a `SelectField` or `RadioGroup` of `ColdfrontPalette` entries as the picker
+([Theming](../theming.md#letting-the-user-choose)); `palette.isDark(systemDark)` then picks the bar
+styles. Nothing requires it.
+
 ## Text
 
 The screens draw words with `BasicText(text, style = TextStyle(color = …, fontSize = …))` at

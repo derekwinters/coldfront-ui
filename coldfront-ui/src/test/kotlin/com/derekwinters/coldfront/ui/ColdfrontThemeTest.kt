@@ -60,6 +60,45 @@ class ColdfrontThemeTest {
         assertEquals(themeColors(ColdfrontAccent.Default, darkTheme = true), colors)
     }
 
+    // COLOR-050
+    @Test
+    fun providesThePalette() {
+        var colors: ColdfrontColors? = null
+        composeRule.setContent {
+            ColdfrontTheme(ColdfrontAccent.Teal, darkTheme = false, palette = ColdfrontPalette.Frog) {
+                colors = ColdfrontTheme.colors
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(themeColors(ColdfrontAccent.Teal, darkTheme = false, palette = ColdfrontPalette.Frog), colors)
+        assertEquals(ColdfrontAccent.Teal.dark, colors?.accent)
+    }
+
+    // COLOR-050: with no palette the theme follows the system between Dark and Light.
+    @Test
+    fun thePaletteDefaultsToSystem() {
+        var dark: ColdfrontColors? = null
+        var light: ColdfrontColors? = null
+        composeRule.setContent {
+            ColdfrontTheme(darkTheme = true) { dark = ColdfrontTheme.colors }
+            ColdfrontTheme(darkTheme = false) { light = ColdfrontTheme.colors }
+        }
+        composeRule.waitForIdle()
+        assertEquals(themeColors(ColdfrontAccent.Default, darkTheme = true, palette = ColdfrontPalette.Dark), dark)
+        assertEquals(themeColors(ColdfrontAccent.Default, darkTheme = false, palette = ColdfrontPalette.Light), light)
+    }
+
+    // COLOR-051: darkTheme chooses only for System; Paper is light whatever it says.
+    @Test
+    fun aPaletteOtherThanSystemIgnoresDarkTheme() {
+        var colors: ColdfrontColors? = null
+        composeRule.setContent {
+            ColdfrontTheme(darkTheme = true, palette = ColdfrontPalette.Paper) { colors = ColdfrontTheme.colors }
+        }
+        composeRule.waitForIdle()
+        assertEquals(themeColors(ColdfrontAccent.Default, darkTheme = false, palette = ColdfrontPalette.Paper), colors)
+    }
+
     // COLOR-051: Robolectric's default configuration is not night mode.
     @Test
     fun followsTheSystemLightSetting() {
@@ -96,7 +135,7 @@ class ColdfrontThemeTest {
         assertEquals(Spacing.Default, readSpacing)
     }
 
-    // COLOR-052: an app chooses an accent and a mode; no public entry takes its own colours.
+    // COLOR-052: an app chooses an accent and a palette; no public entry takes its own colours.
     @Test
     fun noPublicEntryTakesColours() {
         val entries = ColdfrontTheme::class.java.declaredMethods
@@ -105,6 +144,7 @@ class ColdfrontThemeTest {
         entries.forEach { method ->
             assertTrue(method.toString(), method.parameterTypes.none { it == ColdfrontColors::class.java })
             assertTrue(method.toString(), method.parameterTypes.contains(ColdfrontAccent::class.java))
+            assertTrue(method.toString(), method.parameterTypes.contains(ColdfrontPalette::class.java))
         }
     }
 

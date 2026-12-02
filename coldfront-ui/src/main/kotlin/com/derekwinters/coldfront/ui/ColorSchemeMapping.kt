@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.luminance
  * come from Material's dark baseline when [ColdfrontColors.bg] is dark and its light one otherwise.
  */
 internal fun coldfrontColorScheme(colors: ColdfrontColors): ColorScheme {
-    val baseline = if (colors.bg.luminance() < 0.5f) darkColorScheme() else lightColorScheme()
+    val baseline = if (colors.isDark) darkColorScheme() else lightColorScheme()
     return baseline.copy(
         primary = colors.accent,
         onPrimary = colors.onAccent,

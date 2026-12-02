@@ -18,10 +18,13 @@ internal fun wcagContrast(a: Color, b: Color): Double {
 }
 
 /**
- * The theme with every accent in both modes (docs/spec/color.md, COLOR-032), named
- * `<accent> <mode>` for failure messages: every set of colours an app can be given.
+ * Every palette with every accent (docs/spec/color.md, COLOR-032), named `<palette> <accent>` for
+ * failure messages: every set of colours an app can be given. `System` is Dark or Light, so it adds
+ * no set of its own.
  */
 internal val everyTheme: List<Pair<String, ColdfrontColors>> =
-    ColdfrontAccent.entries.flatMap { accent ->
-        listOf(true, false).map { dark -> "${accent.name} ${if (dark) "dark" else "light"}" to themeColors(accent, dark) }
+    ColdfrontPalette.entries.filter { it != ColdfrontPalette.System }.flatMap { palette ->
+        ColdfrontAccent.entries.map { accent ->
+            "${palette.name} ${accent.name}" to themeColors(accent, darkTheme = false, palette = palette)
+        }
     }

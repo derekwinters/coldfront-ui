@@ -74,8 +74,8 @@ tokens (TOK-031), read from the generated Kotlin (TOK-050).
 
 - **TOK-030** Token sources are [DTCG](https://www.designtokens.org/) JSON (`$value`, `$type`,
   `$description`, `{alias}` references) under `tokens/`. `tokens/shared/` holds the shared scales
-  and the role vocabulary; `tokens/theme/` the theme every app shares and the default accent's
-  alias; `tokens/accent/` the curated accents ([Colour](color.md), COLOR-010); and
+  and the role vocabulary; `tokens/theme/` the curated palettes every app shares and the default
+  accent's alias; `tokens/accent/` the curated accents ([Colour](color.md), COLOR-010); and
   `tokens/chores/` chores' design-tokens 0.4.0 tree and palettes (§5). There is no other source
   folder.
 - **TOK-031** The shared spacing scale is `spacing.xs` 4, `spacing.sm` 8, `spacing.md` 12,
@@ -88,7 +88,7 @@ tokens (TOK-031), read from the generated Kotlin (TOK-050).
   accents (§6), so the shared tier names the roles and defines none of them, and the build emits
   nothing for them.
 - **TOK-033** Every `{alias}` in a token set resolves within the same set (the shared tier,
-  chores' design-tokens tree, or the theme with the accents, where `default-accent` names an
+  chores' design-tokens tree, or the palettes with the accents, where `default-accent` names an
   accent's group, which holds a dark and a light value).
 
 ## 3. The web output
@@ -203,19 +203,22 @@ decided in #1 first.
 elevation, motion, alpha and component tiers. Its colours become the shared theme's with an accent
 ([Colour](color.md)); everything else is `ChoresTokens` (§8).
 
-## 6. The theme and the accents
+## 6. The palettes and the accents
 
-The theme's roles, for dark and light, are `tokens/theme/dark.json` and `light.json`; the accents
-are `tokens/accent/<name>.json`; the default accent is the one alias in
-`tokens/theme/default-accent.json`. They are built on their own into `dist/web/colors.{css,js}` and
-into `GeneratedThemeColors.kt`. Their contract (COLOR-010 … COLOR-023), the values and
-`ColdfrontTheme` are on [Colour](color.md).
+The palettes' roles are `tokens/theme/<palette>.json` (`dark.json`, `light.json`, `frog.json`,
+`navy.json`, `paper.json`, `pink.json`); the accents are `tokens/accent/<name>.json`; the default
+accent is the one alias in `tokens/theme/default-accent.json`. They are built on their own into
+`dist/web/colors.{css,js}` and into `GeneratedThemeColors.kt`. Their contract (COLOR-010 …
+COLOR-023), the values and `ColdfrontTheme` are on [Colour](color.md).
 
-There are no per-app colour sets. To add an accent: add `tokens/accent/<name>.json` with a dark and
+There are no per-app colour sets. To add a palette: add `tokens/theme/<palette>.json` with every
+role but `accent` (its surfaces from the colours it starts from and every other role Dark's or
+Light's, moved only as COLOR-017 allows), add its entry to `ColdfrontPalette` in name order after
+`Light`, run `npm run build`, list it on the colour page, and record why in #1. To add an accent: add `tokens/accent/<name>.json` with a dark and
 a light value (an app's colour, adjusted only as COLOR-014 allows), add its entry to
 `ColdfrontAccent` in name order, run `npm run build`, list it on the colour page, and record why in
-#1. The contrast tests run over every accent and every pairing, so an accent that fails one cannot
-be added. To change the default, change the alias.
+#1. The contrast tests run over every palette with every accent and every pairing, so a palette or
+an accent that fails one cannot be added. To change the default, change the alias.
 
 ## 7. Package, release and CI
 

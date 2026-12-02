@@ -56,6 +56,13 @@ font as `com.derekwinters.water.designsystem.R.font.jetbrains_mono_regular`; the
 names that resource as the font the library bundles ([Typography §2](../spec/typography.md#2-the-font)),
 not as an API for apps to read, so the app may prefer to keep its own copy for the widget.
 
+**Palettes.** With `ColdfrontTheme(darkTheme = true)` the app draws the Dark palette, as today.
+It can also let its user choose a palette — Dark, or the other dark ones, Navy and Frog, or every
+palette once it has a light mode — by holding the choice in its settings and passing
+`palette = …` to `ColdfrontTheme`, with a `SelectField` or `RadioGroup` of `ColdfrontPalette`
+entries as the picker ([Theming](../theming.md#letting-the-user-choose)). The widget's set is then
+`ColdfrontAccent.Default.theme(darkTheme = true, palette = chosen)`. Nothing requires it.
+
 ## The components
 
 Every component the app imports from `:designsystem` has a library counterpart of the same name.

@@ -41,9 +41,11 @@ public object ColdfrontTheme {
         get() = LocalColdfrontTypography.current
 
     /**
-     * The shared theme, the same in every app, in [accent] (COLOR-050): its dark set when
-     * [darkTheme] is true, which by default follows the system's dark-mode setting (COLOR-051), and
-     * its light set otherwise. The accent is the only colour an app chooses.
+     * [palette] in [accent] (COLOR-050), each the same in every app. With the default palette,
+     * [ColdfrontPalette.System], it is Dark when [darkTheme] is true, which by default follows the
+     * system's dark-mode setting (COLOR-051), and Light otherwise; any other palette has its own mode
+     * and draws the same whatever [darkTheme] is. The palette and the accent are the only colours an
+     * app chooses, and the choice is the app's to hold and save: the theme draws what it is given.
      */
     @Composable
     public operator fun invoke(
@@ -51,14 +53,20 @@ public object ColdfrontTheme {
         darkTheme: Boolean = isSystemInDarkTheme(),
         spacing: Spacing = Spacing.Default,
         typography: ColdfrontTypography = ColdfrontTypography.Default,
+        palette: ColdfrontPalette = ColdfrontPalette.Default,
         content: @Composable () -> Unit,
     ) {
-        invoke(colors = themeColors(accent, darkTheme), spacing = spacing, typography = typography, content = content)
+        invoke(
+            colors = themeColors(accent, darkTheme, palette),
+            spacing = spacing,
+            typography = typography,
+            content = content,
+        )
     }
 
     /**
-     * The given colours, unchanged (COLOR-052). Internal: an app chooses an accent, never its own
-     * colours; the library's tests draw with colours no accent uses.
+     * The given colours, unchanged (COLOR-052). Internal: an app chooses a palette and an accent,
+     * never its own colours; the library's tests draw with colours no accent uses.
      */
     @Composable
     internal operator fun invoke(

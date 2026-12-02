@@ -1,0 +1,45 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The Pink palette (docs/spec/color.md \u00a77), from chores' pink: its surfaces lightest first, as they are. Every other role is Light's; on-accent is bg.",
+    "bg": {
+      "$value": "#FFFFFF"
+    },
+    "fg": {
+      "$value": "#121212"
+    },
+    "dim": {
+      "$value": "#5F6368"
+    },
+    "line": {
+      "$value": "#FFE0EA"
+    },
+    "chip": {
+      "$value": "#FFF0F5"
+    },
+    "on-accent": {
+      "$value": "#FFFFFF"
+    },
+    "recovery": {
+      "$value": "#A78300"
+    },
+    "neutral": {
+      "$value": "#6B7482"
+    },
+    "destructive": {
+      "$value": "#C62828"
+    },
+    "ideal": {
+      "$value": "#6E7276"
+    },
+    "success": {
+      "$value": "#2E7D32"
+    },
+    "warning": {
+      "$value": "#B26A00"
+    },
+    "points": {
+      "$value": "#8B6914"
+    }
+  }
+}

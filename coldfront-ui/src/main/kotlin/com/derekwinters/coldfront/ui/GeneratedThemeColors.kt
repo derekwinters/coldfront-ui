@@ -38,6 +38,74 @@ internal val ThemeLight: ColdfrontColors = ColdfrontColors(
     points = Color(0xFF8B6914),
 )
 
+internal val ThemeFrog: ColdfrontColors = ColdfrontColors(
+    bg = Color(0xFF07140C),
+    fg = Color(0xFFF5F5F5),
+    dim = Color(0xFF9AA0A6),
+    line = Color(0xFF3D8B52),
+    chip = Color(0xFF183A22),
+    accent = Color(0xFF5B9FE0),
+    onAccent = Color(0xFF07140C),
+    recovery = Color(0xFFF5C518),
+    neutral = Color(0xFF8A93A3),
+    destructive = Color(0xFFE53D39),
+    ideal = Color(0xFF818589),
+    success = Color(0xFF4CAF50),
+    warning = Color(0xFFFFA726),
+    points = Color(0xFFC9A84C),
+)
+
+internal val ThemeNavy: ColdfrontColors = ColdfrontColors(
+    bg = Color(0xFF080C14),
+    fg = Color(0xFFF5F5F5),
+    dim = Color(0xFF9AA0A6),
+    line = Color(0xFF1E2D40),
+    chip = Color(0xFF16202E),
+    accent = Color(0xFF5B9FE0),
+    onAccent = Color(0xFF080C14),
+    recovery = Color(0xFFF5C518),
+    neutral = Color(0xFF8A93A3),
+    destructive = Color(0xFFE53D39),
+    ideal = Color(0xFF818589),
+    success = Color(0xFF4CAF50),
+    warning = Color(0xFFFFA726),
+    points = Color(0xFFC9A84C),
+)
+
+internal val ThemePaper: ColdfrontColors = ColdfrontColors(
+    bg = Color(0xFFFBF9F5),
+    fg = Color(0xFF121212),
+    dim = Color(0xFF5F6368),
+    line = Color(0xFFF0EDE6),
+    chip = Color(0xFFF5F0E9),
+    accent = Color(0xFF1361A7),
+    onAccent = Color(0xFFFBF9F5),
+    recovery = Color(0xFFA78300),
+    neutral = Color(0xFF6B7482),
+    destructive = Color(0xFFC62828),
+    ideal = Color(0xFF6E7276),
+    success = Color(0xFF2E7D32),
+    warning = Color(0xFFB26A00),
+    points = Color(0xFF8B6914),
+)
+
+internal val ThemePink: ColdfrontColors = ColdfrontColors(
+    bg = Color(0xFFFFFFFF),
+    fg = Color(0xFF121212),
+    dim = Color(0xFF5F6368),
+    line = Color(0xFFFFE0EA),
+    chip = Color(0xFFFFF0F5),
+    accent = Color(0xFF1361A7),
+    onAccent = Color(0xFFFFFFFF),
+    recovery = Color(0xFFA78300),
+    neutral = Color(0xFF6B7482),
+    destructive = Color(0xFFC62828),
+    ideal = Color(0xFF6E7276),
+    success = Color(0xFF2E7D32),
+    warning = Color(0xFFB26A00),
+    points = Color(0xFF8B6914),
+)
+
 internal val AccentBlueDark: Color = Color(0xFF5B9FE0)
 internal val AccentBlueLight: Color = Color(0xFF1361A7)
 internal val AccentGoldDark: Color = Color(0xFF9D7717)

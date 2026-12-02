@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WCAG contrast of the checkbox's and radio buttons' drawing in every accent and mode
+ * WCAG contrast of the checkbox's and radio buttons' drawing in every palette and accent
  * (docs/spec/components.md, COMP-178), with [wcagContrast] as the oracle: the outline and the mark
  * are non-text graphics (3:1), the label is text (4.5:1).
  */

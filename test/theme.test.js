@@ -1,5 +1,5 @@
-// The shared theme, the accents and their outputs (docs/spec/color.md §2, §3, §5): COLOR-010 …
-// COLOR-014, COLOR-020 … COLOR-023 and COLOR-040 … COLOR-044.
+// The palettes, the accents and their outputs (docs/spec/color.md §2, §3, §5): COLOR-010 …
+// COLOR-017, COLOR-020 … COLOR-023, COLOR-033, COLOR-035 and COLOR-040 … COLOR-044.
 import { describe, it, expect, beforeAll } from "vitest";
 import { readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +8,7 @@ import {
   buildIntoTemp,
   contrast,
   copyOfSources,
+  luminance,
   cssDeclarations,
   readJson,
   readText,
@@ -17,6 +18,10 @@ const THEME_DIR = join(ROOT, "tokens/theme");
 const ACCENT_DIR = join(ROOT, "tokens/accent");
 const ACCENTS = ["blue", "gold", "green", "pink", "teal", "violet"];
 const MODES = ["dark", "light"];
+// Palette order (docs/spec/color.md §3): dark, light, then the others in name order.
+const PALETTES = ["dark", "light", "frog", "navy", "paper", "pink"];
+const MODE_OF = { dark: "dark", light: "light", frog: "dark", navy: "dark", paper: "light", pink: "light" };
+const LIGHT_PALETTES = PALETTES.filter((p) => MODE_OF[p] === "light");
 const ROLES = Object.keys(readJson(join(ROOT, "tokens/shared/color-roles.json")).color).filter(
   (k) => !k.startsWith("$"),
 );
@@ -27,27 +32,91 @@ const COMMITTED_KOTLIN = join(
 );
 const HEX = /^#[0-9A-F]{6}$/;
 
-const base = (mode) => {
-  const { color } = readJson(join(THEME_DIR, `${mode}.json`));
+// A palette's roles but accent, as its file gives them (dark and light are the Dark and Light palettes).
+const base = (palette) => {
+  const { color } = readJson(join(THEME_DIR, `${palette}.json`));
   return Object.fromEntries(BASE_ROLES.map((role) => [role, color[role].$value]));
 };
 const accentValue = (name, mode) => readJson(join(ACCENT_DIR, `${name}.json`)).accent[name][mode].$value;
-// The complete theme for an accent and mode, in vocabulary order (COLOR-032).
-const themeSet = (name, mode) => {
-  const set = { ...base(mode), accent: accentValue(name, mode) };
+// The complete set for an accent and a palette, in vocabulary order (COLOR-032): the accent's value
+// for the palette's mode.
+const themeSet = (name, palette) => {
+  const set = { ...base(palette), accent: accentValue(name, MODE_OF[palette]) };
   return Object.fromEntries(ROLES.map((role) => [role, set[role]]));
 };
 const everyAccentAndMode = ACCENTS.flatMap((name) => MODES.map((mode) => [name, mode]));
+const everyAccentAndPalette = ACCENTS.flatMap((name) => PALETTES.map((palette) => [name, palette]));
 
-describe("COLOR-010: the theme sets, the accents and the default", () => {
-  it("has a dark and a light theme set and the default accent, and nothing else", () => {
-    expect(readdirSync(THEME_DIR).sort()).toEqual(["dark.json", "default-accent.json", "light.json"]);
+// Every pairing a component draws (§5 and docs/spec/components.md), over every accent: the ink, the
+// surface it sits on and the ratio it needs. Used to move a palette's colours no more than they must
+// (COLOR-017); the contrast tests below hold the same pairings one by one.
+function failingPairings(set, mode) {
+  const failures = [];
+  const need = (what, a, b, min) => contrast(a, b) < min && failures.push(`${what} ${contrast(a, b).toFixed(2)}`);
+  for (const name of ACCENTS) {
+    const accent = accentValue(name, mode);
+    need(`on-accent on ${name}`, set["on-accent"], accent, 4.5);
+    need(`${name} on bg`, accent, set.bg, 3);
+    need(`${name} on chip`, accent, set.chip, 3);
+  }
+  for (const surface of ["bg", "chip"]) {
+    need(`fg on ${surface}`, set.fg, set[surface], 4.5);
+    need(`dim on ${surface}`, set.dim, set[surface], 4.5);
+    need(`destructive on ${surface}`, set.destructive, set[surface], 3);
+  }
+  need("the destructive ink", contrast(set.fg, set.destructive) > contrast(set.bg, set.destructive) ? set.fg : set.bg, set.destructive, 4.5);
+  need("recovery on chip", set.recovery, set.chip, 3);
+  need("neutral on chip", set.neutral, set.chip, 3);
+  if (set.chip === set.bg) failures.push("chip is bg");
+  if (set.line === set.bg) failures.push("line is bg");
+  return failures;
+}
+
+// HSL hue in degrees, saturation and lightness in [0, 1], and back to #RRGGBB.
+function hsl(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const l = (max + min) / 2;
+  return { hue: (h * 60 + 360) % 360, saturation: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), lightness: l };
+}
+function hslToHex({ hue, saturation }, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * saturation;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = l - c / 2;
+  const i = Math.floor(hue / 60) % 6;
+  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][i];
+  return `#${[r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+// `value` is `source` when `source` passes; otherwise it is `source`'s HSL hue and saturation at the
+// least lightness move, in steps of 0.005 in one of `directions` (+1 lighter, -1 darker), that
+// passes, written as #RRGGBB.
+function expectLeastMove(source, value, passes, directions) {
+  if (passes(source)) return expect(value, `${source} passes as it is, so it must not move`).toBe(source);
+  const from = hsl(source);
+  for (let k = 1; k <= 200; k++) {
+    for (const direction of directions) {
+      const l = from.lightness + direction * k * 0.005;
+      const candidate = hslToHex(from, Math.min(1, Math.max(0, l)));
+      if (passes(candidate)) return expect(value, `the least passing move of ${source}`).toBe(candidate);
+    }
+  }
+  throw new Error(`no lightness of ${source} passes`);
+}
+
+describe("COLOR-010: the palettes, the accents and the default", () => {
+  it("has one file per palette and the default accent, and nothing else", () => {
+    expect(readdirSync(THEME_DIR).sort()).toEqual(
+      [...PALETTES.map((p) => `${p}.json`), "default-accent.json"].sort(),
+    );
   });
 
-  it.each(MODES)("the %s set defines every role but accent, each an upper-case #RRGGBB", (mode) => {
-    const { color } = readJson(join(THEME_DIR, `${mode}.json`));
+  it.each(PALETTES)("the %s palette defines every role but accent, each an upper-case #RRGGBB", (palette) => {
+    const { color } = readJson(join(THEME_DIR, `${palette}.json`));
     expect(Object.keys(color).filter((k) => !k.startsWith("$"))).toEqual(BASE_ROLES);
-    for (const role of BASE_ROLES) expect(color[role].$value, `${mode} ${role}`).toMatch(HEX);
+    for (const role of BASE_ROLES) expect(color[role].$value, `${palette} ${role}`).toMatch(HEX);
   });
 
   it("has the six accents, one file each", () => {
@@ -76,9 +145,12 @@ describe("COLOR-011: a source that breaks the rules fails the build", () => {
     return buildIntoTemp({ root });
   };
 
-  it("names the mode and the role a theme set leaves out", async () => {
+  it("names the palette and the role a palette leaves out", async () => {
     await expect(editedBuild("theme/dark.json", (j) => delete j.color.ideal)).rejects.toThrow(
       /theme dark.*missing.*ideal/,
+    );
+    await expect(editedBuild("theme/frog.json", (j) => delete j.color.line)).rejects.toThrow(
+      /theme frog.*missing.*line/,
     );
   });
 
@@ -98,12 +170,15 @@ describe("COLOR-011: a source that breaks the rules fails the build", () => {
     await expect(editedBuild("theme/dark.json", (j) => (j.color.fg = { $value: "#fff" }))).rejects.toThrow(
       /theme dark.*fg.*#RRGGBB/,
     );
+    await expect(editedBuild("theme/paper.json", (j) => (j.color.chip = { $value: "cream" }))).rejects.toThrow(
+      /theme paper.*chip.*#RRGGBB/,
+    );
   });
 
-  it("fails when the theme has no set for a mode", async () => {
+  it.each(MODES)("fails when the %s palette is missing", async (mode) => {
     const root = copyOfSources();
-    rmSync(join(root, "tokens/theme/light.json"));
-    await expect(buildIntoTemp({ root })).rejects.toThrow(/theme.*light\.json/);
+    rmSync(join(root, `tokens/theme/${mode}.json`));
+    await expect(buildIntoTemp({ root })).rejects.toThrow(new RegExp(`theme.*${mode}\\.json`));
   });
 
   it("names an accent whose group is not named after its file", async () => {
@@ -174,8 +249,80 @@ describe("COLOR-012: the theme sets are the neutral sets the dark-only apps shar
     expect(base(mode)).toEqual(EXPECTED[mode]);
   });
 
-  it.each(MODES)("on-accent is %s's bg: every accent carries the theme's own background as ink", (mode) => {
-    expect(base(mode)["on-accent"]).toBe(base(mode).bg);
+  it.each(PALETTES)("on-accent is %s's bg: every accent carries the palette's own background as ink", (palette) => {
+    expect(base(palette)["on-accent"]).toBe(base(palette).bg);
+  });
+});
+
+describe("COLOR-015: the curated palettes", () => {
+  // The surfaces of the palettes made from chores' (docs/spec/color.md §7); every other role is
+  // Dark's or Light's (COLOR-017).
+  const SURFACES = {
+    frog: { bg: "#07140C", chip: "#183A22", line: "#3D8B52" },
+    navy: { bg: "#080C14", chip: "#16202E", line: "#1E2D40" },
+    paper: { bg: "#FBF9F5", chip: "#F5F0E9", line: "#F0EDE6" },
+    pink: { bg: "#FFFFFF", chip: "#FFF0F5", line: "#FFE0EA" },
+  };
+
+  it.each(Object.keys(SURFACES))("%s", (palette) => {
+    const mode = MODE_OF[palette];
+    const { bg, chip, line } = SURFACES[palette];
+    expect(base(palette)).toEqual({ ...base(mode), bg, chip, line, "on-accent": bg });
+  });
+});
+
+describe("COLOR-016: a palette is dark when its bg's luminance is below 0.5", () => {
+  it.each(PALETTES)("%s", (palette) => {
+    expect(luminance(base(palette).bg) < 0.5 ? "dark" : "light").toBe(MODE_OF[palette]);
+  });
+});
+
+describe("COLOR-017: a palette starts from chores' and moves only where a pairing fails", () => {
+  // [palette, the chores palette it starts from]
+  const SOURCES = [
+    ["frog", "frog"],
+    ["navy", "dark"],
+    ["paper", "paper"],
+    ["pink", "pink"],
+  ];
+  const chores = (name) => readJson(join(ROOT, "tokens/chores/themes", `${name}.json`));
+
+  describe.each(SOURCES)("%s from chores' %s", (palette, source) => {
+    const mode = MODE_OF[palette];
+    const set = () => base(palette);
+    // Its three surfaces, from the mode's extreme inwards.
+    const ordered = ["background", "surface", "surface2"]
+      .map((slot) => chores(source)[slot].toUpperCase())
+      .sort((a, b) => (mode === "dark" ? luminance(a) - luminance(b) : luminance(b) - luminance(a)));
+
+    it.each([["bg", 0], ["chip", 1], ["line", 2]])("%s is surface %i, moved no more than it must", (role, i) => {
+      const passes = (value) => {
+        const trial = { ...set(), [role]: value };
+        if (role === "bg") trial["on-accent"] = value;
+        return failingPairings(trial, mode).length === 0;
+      };
+      expectLeastMove(ordered[i], set()[role], passes, [mode === "dark" ? -1 : 1]);
+    });
+
+    it.each(BASE_ROLES.filter((r) => !["bg", "chip", "line", "on-accent"].includes(r)))(
+      "%s is the mode's own, moved no more than it must",
+      (role) => {
+        const passes = (value) => failingPairings({ ...set(), [role]: value }, mode).length === 0;
+        expectLeastMove(base(mode)[role], set()[role], passes, [-1, 1]);
+      },
+    );
+  });
+
+  it.each(PALETTES)("%s passes every pairing with every accent", (palette) => {
+    expect(failingPairings(base(palette), MODE_OF[palette])).toEqual([]);
+  });
+});
+
+describe("COLOR-033: a dark palette's bg is darker than its fg, a light one's lighter", () => {
+  it.each(PALETTES)("%s", (palette) => {
+    const { bg, fg } = base(palette);
+    if (MODE_OF[palette] === "dark") expect(luminance(bg)).toBeLessThan(luminance(fg));
+    else expect(luminance(bg)).toBeGreaterThan(luminance(fg));
   });
 });
 
@@ -276,35 +423,47 @@ describe("the built theme outputs", () => {
       expect(css).toMatch(/^\/\* Generated by @derekwinters\/coldfront-ui — do not edit by hand\. \*\//);
     });
 
-    it("declares the dark theme with the default accent on :root, and the light under [data-theme=light]", () => {
-      expect(block(":root")).toEqual(ROLES.map((r) => [`color-${r}`, themeSet("blue", "dark")[r]]));
-      expect(block('[data-theme="light"]')).toEqual(
-        ROLES.map((r) => [`color-${r}`, themeSet("blue", "light")[r]]),
+    const lightSelector = (name) =>
+      LIGHT_PALETTES.map((p) => `[data-theme="${p}"][data-accent="${name}"]`).join(", ");
+
+    it("declares Dark with the default accent on :root and [data-theme=dark]", () => {
+      expect(block(':root, [data-theme="dark"]')).toEqual(
+        ROLES.map((r) => [`color-${r}`, themeSet("blue", "dark")[r]]),
       );
     });
 
-    it.each(ACCENTS)("[data-accent=%s] sets only --color-accent, for dark and for light", (name) => {
-      expect(block(`[data-accent="${name}"]`)).toEqual([["color-accent", accentValue(name, "dark")]]);
-      expect(block(`[data-theme="light"][data-accent="${name}"]`)).toEqual([
-        ["color-accent", accentValue(name, "light")],
-      ]);
+    it.each(PALETTES.slice(1))("declares %s with the default accent in its mode under [data-theme]", (palette) => {
+      expect(block(`[data-theme="${palette}"]`)).toEqual(
+        ROLES.map((r) => [`color-${r}`, themeSet("blue", palette)[r]]),
+      );
     });
 
-    it("puts the accents after the theme, in name order, so they win over it", () => {
+    it.each(ACCENTS)("[data-accent=%s] sets only --color-accent, dark, and light in every light palette", (name) => {
+      expect(block(`[data-accent="${name}"]`)).toEqual([["color-accent", accentValue(name, "dark")]]);
+      expect(block(lightSelector(name))).toEqual([["color-accent", accentValue(name, "light")]]);
+    });
+
+    it("puts the accents after the palettes, in name order, so they win over them", () => {
       const selectors = [...css.matchAll(/^([:[][^{}\n]*) \{$/gm)].map((m) => m[1]);
       expect(selectors).toEqual([
-        ":root",
-        '[data-theme="light"]',
-        ...ACCENTS.flatMap((n) => [`[data-accent="${n}"]`, `[data-theme="light"][data-accent="${n}"]`]),
+        ':root, [data-theme="dark"]',
+        ...PALETTES.slice(1).map((p) => `[data-theme="${p}"]`),
+        ...ACCENTS.flatMap((n) => [`[data-accent="${n}"]`, lightSelector(n)]),
       ]);
     });
   });
 
   describe("COLOR-021: dist/web/colors.js", () => {
-    it("exports the two complete sets, every accent and the default's name, named and default", async () => {
+    it("exports the two complete sets, every palette, every accent and the default's name, named and default", async () => {
       const mod = await import(join(out.outDir, "web/colors.js"));
       const dark = themeSet("blue", "dark");
       const light = themeSet("blue", "light");
+      const themes = Object.fromEntries(
+        PALETTES.map((p) => [p, { mode: MODE_OF[p], colors: themeSet("blue", p) }]),
+      );
+      expect(mod.themes).toEqual(themes);
+      expect(Object.keys(mod.themes)).toEqual(PALETTES);
+      for (const p of PALETTES) expect(Object.keys(mod.themes[p].colors)).toEqual(ROLES);
       const accents = Object.fromEntries(
         ACCENTS.map((n) => [n, { dark: accentValue(n, "dark"), light: accentValue(n, "light") }]),
       );
@@ -314,8 +473,8 @@ describe("the built theme outputs", () => {
       expect(mod.accents).toEqual(accents);
       expect(Object.keys(mod.accents)).toEqual(ACCENTS);
       expect(mod.defaultAccent).toBe("blue");
-      expect(mod.default).toEqual({ dark, light, accents, defaultAccent: "blue" });
-      expect(Object.keys(mod).sort()).toEqual(["accents", "dark", "default", "defaultAccent", "light"]);
+      expect(mod.default).toEqual({ dark, light, themes, accents, defaultAccent: "blue" });
+      expect(Object.keys(mod).sort()).toEqual(["accents", "dark", "default", "defaultAccent", "light", "themes"]);
     });
   });
 
@@ -329,9 +488,9 @@ describe("the built theme outputs", () => {
       expect(kt).toContain("package com.derekwinters.coldfront.ui\n\nimport androidx.compose.ui.graphics.Color\n");
     });
 
-    it.each(MODES)("declares the %s theme with every role, the accent the default's", (mode) => {
-      const set = themeSet("blue", mode);
-      const name = `Theme${mode[0].toUpperCase()}${mode.slice(1)}`;
+    it.each(PALETTES)("declares the %s palette with every role, the accent the default's in its mode", (palette) => {
+      const set = themeSet("blue", palette);
+      const name = `Theme${palette[0].toUpperCase()}${palette.slice(1)}`;
       expect(readText(out.themeKotlinFile)).toContain(
         [
           `internal val ${name}: ColdfrontColors = ColdfrontColors(`,
@@ -339,6 +498,13 @@ describe("the built theme outputs", () => {
           ")",
         ].join("\n"),
       );
+    });
+
+    it("declares the palettes in palette order", () => {
+      const names = [...readText(out.themeKotlinFile).matchAll(/^internal val Theme(\w+): ColdfrontColors/gm)].map(
+        (m) => m[1].toLowerCase(),
+      );
+      expect(names).toEqual(PALETTES);
     });
 
     it("declares one Color per accent and mode, in name order, and the default's entry name", () => {
@@ -376,38 +542,50 @@ describe("COLOR-030: ColdfrontAccent has one entry per accent file", () => {
   });
 });
 
-describe("contrast, every accent in both modes", () => {
+describe("COLOR-035: ColdfrontPalette has System, then one entry per palette file", () => {
+  it("lists System, Dark, Light, then the others in name order, each mapped to its own set", () => {
+    const kt = readText(
+      join(ROOT, "coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/ColdfrontPalette.kt"),
+    );
+    const entries = [...kt.matchAll(/^ {4}([A-Z]\w*)\("[^"]+"\),?$/gm)].map((m) => m[1]);
+    const names = PALETTES.map((p) => p[0].toUpperCase() + p.slice(1));
+    expect(entries).toEqual(["System", ...names]);
+    for (const name of names) expect(kt).toMatch(new RegExp(`^ {12}${name} -> Theme${name}$`, "m"));
+  });
+});
+
+describe("contrast, every accent in every palette", () => {
   describe("COLOR-040: fg on bg is at least 4.5:1", () => {
-    it.each(everyAccentAndMode)("%s %s", (name, mode) => {
-      const s = themeSet(name, mode);
+    it.each(everyAccentAndPalette)("%s %s", (name, palette) => {
+      const s = themeSet(name, palette);
       expect(contrast(s.fg, s.bg)).toBeGreaterThanOrEqual(4.5);
     });
   });
 
   describe("COLOR-041: on-accent on accent is at least 4.5:1", () => {
-    it.each(everyAccentAndMode)("%s %s", (name, mode) => {
-      const s = themeSet(name, mode);
+    it.each(everyAccentAndPalette)("%s %s", (name, palette) => {
+      const s = themeSet(name, palette);
       expect(contrast(s["on-accent"], s.accent)).toBeGreaterThanOrEqual(4.5);
     });
   });
 
   describe("COLOR-042: dim on bg is at least 3:1", () => {
-    it.each(everyAccentAndMode)("%s %s", (name, mode) => {
-      const s = themeSet(name, mode);
+    it.each(everyAccentAndPalette)("%s %s", (name, palette) => {
+      const s = themeSet(name, palette);
       expect(contrast(s.dim, s.bg)).toBeGreaterThanOrEqual(3);
     });
   });
 
   describe("COLOR-043: the better of fg and bg on destructive is at least 4.5:1", () => {
-    it.each(everyAccentAndMode)("%s %s", (name, mode) => {
-      const s = themeSet(name, mode);
+    it.each(everyAccentAndPalette)("%s %s", (name, palette) => {
+      const s = themeSet(name, palette);
       expect(Math.max(contrast(s.fg, s.destructive), contrast(s.bg, s.destructive))).toBeGreaterThanOrEqual(4.5);
     });
   });
 
   describe("COLOR-044: accent, drawn as a shape, is at least 3:1 on bg and on chip", () => {
-    it.each(everyAccentAndMode)("%s %s", (name, mode) => {
-      const s = themeSet(name, mode);
+    it.each(everyAccentAndPalette)("%s %s", (name, palette) => {
+      const s = themeSet(name, palette);
       expect(contrast(s.accent, s.bg)).toBeGreaterThanOrEqual(3);
       expect(contrast(s.accent, s.chip)).toBeGreaterThanOrEqual(3);
     });

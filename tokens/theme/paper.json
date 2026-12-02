@@ -1,0 +1,45 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The Paper palette (docs/spec/color.md \u00a77), from chores' paper: its surfaces lightest first, bg #FAF8F3 moved in lightness only (hue and saturation kept) until every light accent carries it, chip and line as they are. Every other role is Light's; on-accent is bg.",
+    "bg": {
+      "$value": "#FBF9F5"
+    },
+    "fg": {
+      "$value": "#121212"
+    },
+    "dim": {
+      "$value": "#5F6368"
+    },
+    "line": {
+      "$value": "#F0EDE6"
+    },
+    "chip": {
+      "$value": "#F5F0E9"
+    },
+    "on-accent": {
+      "$value": "#FBF9F5"
+    },
+    "recovery": {
+      "$value": "#A78300"
+    },
+    "neutral": {
+      "$value": "#6B7482"
+    },
+    "destructive": {
+      "$value": "#C62828"
+    },
+    "ideal": {
+      "$value": "#6E7276"
+    },
+    "success": {
+      "$value": "#2E7D32"
+    },
+    "warning": {
+      "$value": "#B26A00"
+    },
+    "points": {
+      "$value": "#8B6914"
+    }
+  }
+}

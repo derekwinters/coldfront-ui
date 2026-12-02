@@ -1,19 +1,21 @@
 # coldfront-ui
 
 The shared UI design system for the Coldfront Studio apps: one token source with two outputs, so
-every app is built from the same theme and components and looks the same, choosing at most an
-accent from a curated, contrast-checked set.
+every app is built from the same palettes and components, choosing (or letting its user choose) a
+palette and an accent from curated, contrast-checked sets.
 
 ## Outputs
 
 - **Android library** for Jetpack Compose — Maven `com.derekwinters.coldfront:coldfront-ui`,
-  Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`: one theme, dark and
-  light, identical in every app, with an optional `ColdfrontAccent` (`Blue`, the default and the
-  launcher icons' blue, `Gold`, `Green`, `Pink`, `Teal`, `Violet`). Published to
+  Kotlin package `com.derekwinters.coldfront.ui`, entry point `ColdfrontTheme`: curated palettes,
+  each identical in every app (`ColdfrontPalette`: `System`, the default, following the system
+  between `Dark` and `Light`, and `Frog`, `Navy`, `Paper`, `Pink`), with an optional
+  `ColdfrontAccent` (`Blue`, the default and the launcher icons' blue, `Gold`, `Green`, `Pink`,
+  `Teal`, `Violet`). Published to
   GitHub Packages. It starts from the near-identical `:designsystem` modules in Simple Water and
   Interval Trainer, merged.
 - **Web token package** — npm `@derekwinters/coldfront-ui`: CSS custom properties plus an ESM
-  token module (`colors.css`, with `data-theme` and `data-accent`), attached to each GitHub Release
+  token module (`colors.css`, with `data-theme` for the palette and `data-accent`), attached to each GitHub Release
   as a tarball. It supersedes `chores-web-design-tokens`: `@derekwinters/coldfront-ui/chores`,
   `/chores/tokens.css` and `/chores/themes.json` carry design-tokens 0.4.0's names and values, but
   for the light red adjusted to 4.5:1, and their colours are deprecated in favour of the theme (TOK-066 in [`docs/spec/tokens.md`](docs/spec/tokens.md)).
@@ -82,7 +84,7 @@ URL.
 The repository foundation, the Android library build (the `:coldfront-ui` module with its 100%
 coverage and screenshot gates), the token source (DTCG tokens under `tokens/`, built by Style
 Dictionary into the web package and into the Kotlin the library reads), colour, typography and
-the first components exist so far: the shared theme and its accents, `ColdfrontTheme`,
+the first components exist so far: the palettes and the accents, `ColdfrontTheme`,
 the text and numeric roles, the six buttons, the six inputs, the screen structure and the
 feedback components:
 
@@ -116,9 +118,9 @@ ColdfrontTheme(accent = ColdfrontAccent.Green) {
 }
 ```
 
-On the web, `@derekwinters/coldfront-ui/colors.css` declares `--color-<role>` (dark on `:root`,
-light under `[data-theme="light"]`, an accent with `data-accent="<name>"`) and `/colors` exports the
-same as JavaScript. The roles, the theme and every accent's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
+On the web, `@derekwinters/coldfront-ui/colors.css` declares `--color-<role>` (Dark on `:root`,
+another palette with `data-theme="<palette>"`, an accent with `data-accent="<name>"`) and `/colors`
+exports the same as JavaScript. The roles, every palette's and every accent's values are in [`docs/spec/color.md`](docs/spec/color.md), and the
 type roles (also on the web as `--typography-<role>-<property>`) in
 [`docs/spec/typography.md`](docs/spec/typography.md). `PrimaryButton`, `SecondaryButton`,
 `DestructiveButton`, `StatusIconButton`, `TransportIconButton` and `FabIconButton`, the inputs

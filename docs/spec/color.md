@@ -1,13 +1,15 @@
 # Colour (`COLOR`)
 
-The colour roles every app shares, the one theme that gives them their values in every app, the
-curated accents an app may choose from, and `ColdfrontTheme`, the root composable that provides
-them. Every app looks the same: the same `bg`, `fg`, `dim`, `line`, `chip`, `destructive`,
-`success`, `warning` and every other role, in dark and in light (#72, replacing the per-app brand
-presets of decision 7 in #1). The one thing an app may choose is its **accent**, from a short,
-contrast-checked set; with no choice it gets the default accent and looks exactly like every
-other app. Dark is the default and light is first-class (decision 8), so the theme and every
-accent ship both.
+The colour roles every app shares, the curated palettes that give them their values, the curated
+accents, and `ColdfrontTheme`, the root composable that provides them. Every app draws from the
+same set: the same palettes, each the same in every app, and the same accents (#72, replacing the
+per-app brand presets of decision 7 in #1). By default an app follows the system between the
+**Dark** and **Light** palettes in the default accent, so with no choice it looks exactly like every
+other app. What an app may choose, or let its user choose (#75), is a **palette** from a short,
+contrast-checked set (Dark, Light, Frog, Navy, Paper, Pink, grounded in chores' household themes)
+and an **accent** from another; any palette goes with any accent. Dark is the default and light is
+first-class (decision 8): Dark and Light are the system's pair, and each other palette is one or
+the other.
 
 The values live in the token source (`tokens/theme/` and `tokens/accent/`, see
 [Tokens](tokens.md)); the build generates them into the web package and into the Kotlin the theme
@@ -17,24 +19,41 @@ is made of. This page is the contract for both.
 
 ## Invariants
 
-> **Invariant — one theme, the same in every app.** Every role but `accent` has one value per
-> mode, written once in `tokens/theme/<mode>.json`, and every app gets exactly those values. There
-> is no per-app palette, and no role but `accent` varies.
+> **Invariant — a palette is the same in every app.** Every role but `accent` has one value per
+> palette, written once in `tokens/theme/<palette>.json`, and every app that draws the palette gets
+> exactly those values. There is no per-app palette.
 
-> **Invariant — an app chooses an accent, nothing else.** The public API takes an accent from the
-> curated set and a mode; no public entry takes an app's own `ColdfrontColors`, a `Color` for a
-> role, or a runtime palette. A colour outside the curated set never reaches the theme.
+> **Invariant — an app chooses a palette and an accent, nothing else.** The public API takes a
+> palette and an accent from the curated sets (and the system's mode, for the palette that follows
+> it); no public entry takes an app's own `ColdfrontColors`, a `Color` for a role, or a runtime
+> palette. A colour outside the curated sets never reaches the theme.
 
-> **Invariant — an accent that fails a pairing cannot be added.** The contrast tests (§5, and the
-> component pairings of [Components](components.md)) run over every accent in both modes, with no
-> list of known gaps. An accent is added only by passing all of them.
+> **Invariant — the choice is the app's.** `ColdfrontTheme` draws the palette and the accent it is
+> given. It does not store, restore or change them: an app that lets its user choose holds the
+> choice in its own state and settings and passes it in, as every input holds its value.
+
+> **Invariant — the palette and the accent are independent.** Every accent goes with every
+> palette: an accent's colour depends only on whether the palette is dark or light, never on which
+> palette it is, and no palette carries, forces or forbids an accent. There is no per-palette or
+> per-accent exception.
+
+> **Invariant — a palette or an accent that fails a pairing cannot be added.** The contrast tests
+> (§5, and the component pairings of [Components](components.md)) run over every palette with every
+> accent, with no list of known gaps. A palette or an accent is added only by passing all of them;
+> where a pairing fails, the palette's surfaces move, never the rule.
 
 > **Invariant — a component reads colour from the theme, never a literal.** A component reads
 > `ColdfrontTheme.colors.<role>`; it does not name a hex value or an accent.
 
-> **Invariant — a value is written once, in its token file.** The theme and the accents are
+> **Invariant — a value is written once, in its token file.** The palettes and the accents are
 > generated from `tokens/theme/` and `tokens/accent/`; their values are never repeated by hand in
 > Kotlin, CSS or JavaScript. The default accent is one alias, so changing it is a one-line change.
+
+> **Invariant — a palette differs in its surfaces.** A palette's character is its surfaces (`bg`,
+> `chip`, `line`, and `onAccent`, which is its `bg`). Its inks and status colours (`fg`, `dim`,
+> `recovery`, `neutral`, `destructive`, `ideal`, `success`, `warning`, `points`) are the Dark or
+> Light palette's, by its mode, so a role means the same colour in every palette of a mode; one moves
+> only in lightness, and only where the palette's surfaces make it fail §5 (COLOR-017).
 
 > **Invariant — Material 3 stays an implementation detail** (decision 9 in #1). `ColdfrontTheme`
 > maps the roles onto a Material `ColorScheme` internally; no public signature names a Material
@@ -71,59 +90,82 @@ is made of. This page is the contract for both.
 | `warning` | A caution that needs attention but is not an error. |
 | `points` | Rewards and points. |
 
-`onAccent` is part of the theme, not of an accent: it is the theme's `bg` in each mode (`#121212`
-in dark, `#FAFAFA` in light), and every accent is chosen to carry it. Dark accents are light
-tones and light accents dark ones, so a primary button reads the same way whatever the accent.
+`onAccent` is part of the palette, not of an accent: it is the palette's `bg` (`#121212` in Dark,
+`#FAFAFA` in Light), and every accent is chosen to carry it. Dark accents are light tones and light
+accents dark ones, so a primary button reads the same way whatever the accent and the palette.
 
-`recovery` stays in the theme too. Its one use is the progress ring's `Recovery` arc
+`recovery` stays in the palette too. Its one use is the progress ring's `Recovery` arc
 (Interval Trainer's rest phase, COMP-155): a phase colour with a meaning of its own, like
 `success` and `warning`, not a second brand colour, so it does not follow the accent.
 
-## 2. The theme and the accents
+## 2. The palettes and the accents
 
-- **COLOR-010** `tokens/theme/dark.json` and `light.json` each define `color.<role>` for exactly
-  the roles of TOK-032 but `accent`, each a literal `#RRGGBB` in upper case.
+- **COLOR-010** `tokens/theme/<palette>.json`, one file per palette named in lower case, each
+  define `color.<role>` for exactly the roles of TOK-032 but `accent`, each a literal `#RRGGBB` in
+  upper case; `dark.json` and `light.json` are two of them.
   `tokens/accent/<name>.json` defines `accent.<name>.dark` and `accent.<name>.light`, each a literal
   `#RRGGBB` in upper case, one file per accent, named in lower case.
   `tokens/theme/default-accent.json` names the default accent with one alias,
   `"default-accent": { "$value": "{accent.<name>}" }`.
-- **COLOR-011** The build fails, naming the file, the mode and the role, when a theme set leaves a
+- **COLOR-011** The build fails, naming the file, the palette and the role, when a palette leaves a
   role out, names a role the vocabulary does not have, defines `accent` (which comes from
-  `tokens/accent/`), or gives a value that is not `#RRGGBB`; when a mode's theme file is missing;
+  `tokens/accent/`), or gives a value that is not `#RRGGBB`; when `dark.json` or `light.json` is
+  missing;
   when an accent file's group is not named after the file, leaves a mode out or gives a value that
   is not `#RRGGBB`; and when the default alias names no accent.
-- **COLOR-012** The theme is the neutral set Interval Trainer, Simple Water and Vocabulary already
-  shared: their `DesignSystemColors.Default` in dark, and the light mirror this library derived for
-  them (§7). `onAccent` is the theme's `bg` in each mode.
+- **COLOR-012** The Dark and Light palettes are the neutral set Interval Trainer, Simple Water and
+  Vocabulary already shared: their `DesignSystemColors.Default` in dark, and the light mirror this
+  library derived for them (§7). In every palette `onAccent` is that palette's `bg`.
 - **COLOR-013** The accents are `blue`, `gold`, `green`, `pink`, `teal` and `violet`, with the
   values of §7. They are named by hue, not by app: an app picks the one it wants.
 - **COLOR-014** Each accent starts from a colour an app ships (§7). In a mode where that colour
   passes §5 it is used as it is; where it fails, its HSL hue (within 1°) and saturation are kept and
   its lightness is moved the least that passes, in steps no coarser than 0.005.
+- **COLOR-015** The palettes are `dark`, `light`, `frog`, `navy`, `paper` and `pink`, with the values
+  of §7.
+- **COLOR-016** A palette is dark when its `bg`'s relative luminance is below 0.5 and light
+  otherwise (the rule COLOR-060 and chores' clients already use). `dark`, `frog` and `navy` are
+  dark; `light`, `paper` and `pink` are light. An accent draws its dark value in a dark palette and
+  its light value in a light one.
+- **COLOR-017** A palette other than Dark and Light starts from a chores palette (§8): its three
+  surfaces, ordered from the mode's extreme inwards (darkest first in a dark palette, lightest first
+  in a light one), are `bg`, `chip` and `line`, and every other role is the Dark or Light palette's,
+  by its mode. A starting value that passes §5 with every accent is used as it is; one that fails
+  keeps its HSL hue and saturation and takes the least lightness move that passes, in steps of
+  0.005 (towards the mode's extreme for a surface), each channel rounded to `#RRGGBB`. (Near black
+  and white the rounding moves the hue a few degrees, so COLOR-014's 1° cannot hold there.) The tables mark a
+  moved value *adjusted*, with the value it started from.
 
 ## 3. The outputs
 
+The palettes' order, wherever they are listed, is `dark`, `light`, then the others in name order.
+
 - **COLOR-020** `dist/web/colors.css` declares one custom property per role, `--color-<role>`:
-  the dark theme with the default accent on `:root` (the default, decision 8), the light theme with
-  the default accent under `[data-theme="light"]`, then, per accent in name order,
-  `[data-accent="<name>"]` setting only `--color-accent` to its dark value and
-  `[data-theme="light"][data-accent="<name>"]` setting it to its light value. An app puts
-  `data-accent` on the same element as `data-theme` (the root); the accent rules come last, and the
-  light one is more specific, so the pair always wins over the theme's default.
+  the Dark palette with the default accent under `:root, [data-theme="dark"]` (the default,
+  decision 8), then every other palette with the default accent in its mode under
+  `[data-theme="<palette>"]`, then, per accent in name order, `[data-accent="<name>"]` setting only
+  `--color-accent` to its dark value and one rule with a selector
+  `[data-theme="<palette>"][data-accent="<name>"]` for each light palette setting it to its light
+  value. An app puts `data-accent` on the same element as `data-theme` (the root); the accent rules
+  come last, and the light ones are more specific, so the pair always wins over the palette's
+  default.
 - **COLOR-021** `dist/web/colors.js` is an ES module exporting `dark` and `light`, each the complete
-  set with the default accent, by token names (`"on-accent"`) in vocabulary order; `accents`, each
-  accent's `{ dark, light }` by name in name order; and `defaultAccent`, the default's name; and all
-  four as the default export.
+  set with the default accent, by token names (`"on-accent"`) in vocabulary order; `themes`, every
+  palette by name in palette order as `{ mode, colors }`, `mode` `"dark"` or `"light"` (COLOR-016)
+  and `colors` its complete set with the default accent in that mode; `accents`, each accent's
+  `{ dark, light }` by name in name order; and `defaultAccent`, the default's name; and all five as
+  the default export.
 - **COLOR-022** The package exports `./colors` and `./colors.css`.
 - **COLOR-023** The build writes
   `coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/GeneratedThemeColors.kt`: a
-  do-not-edit banner; `internal val ThemeDark` and `ThemeLight`, each a `ColdfrontColors` with every
-  role as a named argument, `Color(0xFFRRGGBB)`, and the default accent as `accent`; one
+  do-not-edit banner; one `internal val Theme<Palette>: ColdfrontColors` per palette in palette
+  order (`ThemeDark`, `ThemeLight`, `ThemeFrog`, …), each with every role as a named argument,
+  `Color(0xFFRRGGBB)`, and the default accent in the palette's mode as `accent`; one
   `internal val Accent<Name><Mode>: Color` per accent and mode in name order (`AccentBlueDark`);
   and `internal const val DEFAULT_ACCENT: String`, the default's entry name (`"Blue"`). It is
   committed, and CI fails a pull request whose copy is stale (as TOK-051).
 
-## 4. `ColdfrontAccent`
+## 4. `ColdfrontAccent` and `ColdfrontPalette`
 
 - **COLOR-030** `ColdfrontAccent` has exactly the entries `Blue`, `Gold`, `Green`, `Pink`, `Teal`
   and `Violet`, one per file under `tokens/accent/`, in name order. Each carries `dark` and
@@ -131,12 +173,29 @@ tones and light accents dark ones, so a primary button reads the same way whatev
   `darkTheme` is true and `light` otherwise.
 - **COLOR-031** `ColdfrontAccent.Default` is the accent `tokens/theme/default-accent.json` names:
   `Blue`.
-- **COLOR-032** The colours for an accent and a mode are the theme set of that mode with `accent`
-  replaced by the accent's colour for the mode; every other role is the same for every accent.
-  `ColdfrontAccent.theme(darkTheme)` returns them as a plain `ColdfrontColors` value, for code that
-  draws outside composition (an app widget); it is the only public way to obtain one.
-- **COLOR-033** The dark theme's `bg` is darker (lower relative luminance) than its `fg`, and the
-  light theme's `bg` is lighter than its `fg`.
+- **COLOR-032** The colours for an accent, a palette and the system's mode are the palette's set
+  (for `System`, Dark when the system is dark and Light otherwise) with `accent` replaced by the
+  accent's colour for the palette's mode (COLOR-016); every other role is the same for every
+  accent. `ColdfrontAccent.theme(darkTheme, palette)`, `palette` defaulting to
+  `ColdfrontPalette.Default`, returns them as a plain `ColdfrontColors` value, for code that draws
+  outside composition (an app widget); it is the only public way to obtain one.
+- **COLOR-033** In every dark palette `bg` is darker (lower relative luminance) than `fg`, and in
+  every light palette `bg` is lighter than `fg`.
+- **COLOR-035** `ColdfrontPalette` has exactly the entries `System`, `Dark`, `Light`, then one per
+  other file under `tokens/theme/` in name order (`Frog`, `Navy`, `Paper`, `Pink`). `System` follows
+  the system: it is the Dark palette when the system is dark and the Light palette otherwise.
+- **COLOR-036** `ColdfrontPalette.Default` is `System`, so an app that chooses nothing follows the
+  system between Dark and Light, as in 0.4.0.
+- **COLOR-037** Each entry carries `displayName`, a non-blank English name for a picker:
+  `"System default"` for `System` and the entry's name for the others. The names are unique.
+- **COLOR-038** `palette.isDark(systemDark)` is true when the palette is dark (COLOR-016): the
+  system's setting for `System`, and the palette's own mode for every other entry, whatever
+  `systemDark` is.
+
+**A picker is built from the existing components.** The choice is an app's state, so an app that
+offers it lists `ColdfrontPalette.entries` (or `ColdfrontAccent.entries`) in a `RadioGroup` or a
+`SelectField` by their `displayName` (or name), passes the chosen entry to `ColdfrontTheme`, and
+saves `entry.name` in its own settings. No component is added for it.
 
 **The default is the icons' blue.** Every app's launcher icon is drawn in `#1361A7` (Interval
 Trainer, Simple Water, Simple Stretch, chores-web-android and roadtrip, in their
@@ -147,8 +206,8 @@ chooses nothing is drawn in the colour of its icon (the owner's choice, #72).
 
 ## 5. Contrast
 
-WCAG 2 contrast ratios, `(L1 + 0.05) / (L2 + 0.05)` of the relative luminances, for the theme with
-every accent in both modes. Held both on the token sources (Vitest) and on the Kotlin values.
+WCAG 2 contrast ratios, `(L1 + 0.05) / (L2 + 0.05)` of the relative luminances, for every palette
+with every accent (36 sets). Held both on the token sources (Vitest) and on the Kotlin values.
 
 - **COLOR-040** Body text: `fg` on `bg` is at least 4.5:1.
 - **COLOR-041** Primary-button text: `onAccent` on `accent` is at least 4.5:1.
@@ -160,22 +219,33 @@ every accent in both modes. Held both on the token sources (Vitest) and on the K
   checkbox or radio, a selected chip, a progress bar, spinner or ring arc — is at least 3:1 on `bg`
   and on `chip`, the two surfaces it is drawn on (a screen, and a card, dialog or bar).
 
-Every other pairing a component draws is held over every accent and mode as well (COMP-008,
+Every other pairing a component draws is held over every palette and accent as well (COMP-008,
 COMP-135, COMP-137, COMP-140, COMP-155, COMP-178, COMP-186, COMP-196, COMP-211, COMP-230,
 COMP-247), with no known gaps: the per-app presets' gaps (Simple Water's dark blue below 3:1 on
 `chip`, chores' dark `neutral` arc) went with the presets.
 
+With `onAccent` the palette's `bg`, COLOR-041 is the tightest rule on a palette's surfaces: the
+darkest dark accents (`pink` `#E9208D`, `gold` `#9D7717`) carry a dark palette's `bg` at 4.5:1 only
+while it is about as dark as `#121212`, and the lightest light accent (`pink` `#DB1581`) a light
+palette's only while it is about as light as `#F9F9F9`. So every dark palette is near-black with its
+tint in `chip` and `line`, and every light palette near-white, and that is where the chores palettes
+it starts from were moved (§7).
+
 ## 6. `ColdfrontTheme`
 
-- **COLOR-050** `ColdfrontTheme(accent, darkTheme, spacing, typography) { … }` provides the colours
-  of COLOR-032 for `accent` and `darkTheme`, and `spacing`, to its content, read as
-  `ColdfrontTheme.colors` and `ColdfrontTheme.spacing` (`ColdfrontTheme.spacing` is
-  `LocalSpacing.current`, TOK-010). `accent` defaults to `ColdfrontAccent.Default` and `spacing` to
-  `Spacing.Default`. `typography` is [Typography](typography.md)'s TYPE-030.
+- **COLOR-050** `ColdfrontTheme(accent, darkTheme, spacing, typography, palette) { … }` provides
+  the colours of COLOR-032 for `accent`, `palette` and `darkTheme`, and `spacing`, to its content,
+  read as `ColdfrontTheme.colors` and `ColdfrontTheme.spacing` (`ColdfrontTheme.spacing` is
+  `LocalSpacing.current`, TOK-010). `accent` defaults to `ColdfrontAccent.Default`, `palette` to
+  `ColdfrontPalette.Default` and `spacing` to `Spacing.Default`. `typography` is
+  [Typography](typography.md)'s TYPE-030. `palette` comes after the 0.4.0 parameters, so a 0.4.0
+  call compiles and draws as before.
 - **COLOR-051** `darkTheme` defaults to the system's dark-mode setting (`isSystemInDarkTheme()`).
+  It chooses between Dark and Light when `palette` is `System`; any other palette has its own mode
+  and draws the same whatever `darkTheme` is.
 - **COLOR-052** No public `ColdfrontTheme` entry takes colours: every public one takes a
-  `ColdfrontAccent`. The entry that provides a given `ColdfrontColors` unchanged is `internal`, for
-  the library's own tests.
+  `ColdfrontAccent` and a `ColdfrontPalette`. The entry that provides a given `ColdfrontColors`
+  unchanged is `internal`, for the library's own tests.
 - **COLOR-053** Reading `ColdfrontTheme.colors` outside any `ColdfrontTheme` fails with an error
   that says so, rather than quietly rendering some colours.
 - **COLOR-054** A `ColdfrontTheme` nested inside another provides its own colours to its content.
@@ -189,7 +259,7 @@ COMP-247), with no known gaps: the per-app presets' gaps (Simple Water's dark bl
 
 ## 7. Values
 
-### The theme
+### Dark and Light
 
 The neutral set of Interval Trainer's and Simple Water's `DesignSystemColors.Default` (Vocabulary's
 placeholder copied it), with the light mirror and the roles those apps lack derived as decision 30
@@ -211,11 +281,32 @@ in #1 derived them: keep the hue and take the lightness that holds §5 on the li
 | `warning` | `#FFA726` *derived* | `#B26A00` *derived* |
 | `points` | `#C9A84C` (chores' gold) | `#8B6914` *derived* |
 
+### The other palettes
+
+Each starts from a chores palette (§8) and moves only where §5 requires (COLOR-017). Their inks
+and status colours are the Dark or Light palette's above, unmoved: on these surfaces every one of
+them already passes. The last column is the pairing closest to its minimum, over every
+accent and every pairing of §5 and [Components](components.md).
+
+| Palette | Mode | `bg` (= `onAccent`) | `chip` | `line` | From chores' | Lowest |
+| --- | --- | --- | --- | --- | --- | --- |
+| `frog` | dark | `#07140C` *adjusted* (`#1B4D2E`) | `#183A22` *adjusted* (`#2D6A3E`) | `#3D8B52` | `frog` | 4.54:1, `onAccent` on `pink` (4.5) |
+| `navy` | dark | `#080C14` | `#16202E` | `#1E2D40` | `dark` | 4.71:1, `onAccent` on `pink` (4.5) |
+| `paper` | light | `#FBF9F5` *adjusted* (`#FAF8F3`) | `#F5F0E9` | `#F0EDE6` | `paper` | 4.50:1, `onAccent` on `pink` (4.5) |
+| `pink` | light | `#FFFFFF` | `#FFF0F5` | `#FFE0EA` | `pink` | 4.73:1, `onAccent` on `pink` (4.5) |
+
+For comparison, Dark's lowest is 4.51:1 (`onAccent` on `pink`) and Light's 3.02:1 (`recovery` on
+`chip`). `frog`'s surfaces moved the most: its green `#1B4D2E` is too light to carry the ink of four of
+the six dark accents (all but `green` and `teal`), so it keeps its hue as a near-black green with a
+green `chip`, and its bright `line` needed no move. `paper`'s ordering puts its lightest surface (`surface`) as `bg` and its page colour
+(`background`) as `line` (COLOR-017), as the Light palette is ordered.
+
 ### The accents
 
-Each accent with the app colour it starts from and its ratios: `onAccent` on `accent`
-(COLOR-041), and `accent` on `bg` and on `chip` (COLOR-044). Dark `bg`/`chip` are
-`#121212`/`#262626`; light `#FAFAFA`/`#ECECEC`.
+Each accent with the app colour it starts from and its ratios in Dark and Light: `onAccent` on
+`accent` (COLOR-041), and `accent` on `bg` and on `chip` (COLOR-044). Dark `bg`/`chip` are
+`#121212`/`#262626`; light `#FAFAFA`/`#ECECEC`. The other palettes' ratios are within the lowest
+column above.
 
 | Accent | Mode | Value | From | `onAccent` on it | On `bg` | On `chip` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -242,12 +333,25 @@ that draws points or a recovery phase beside its accent (Interval Trainer) shoul
 
 chores lets a household pick one of six palettes (`dark`, `light`, `charcoal`, `paper`, `pink`,
 `frog`) or make its own, and the backend's `/theme` API returns the chosen palette's nine colours.
-With one theme for every app, a palette no longer sets `bg`, `chip` or any role but the accent:
-chores' light and dark are the theme's, and its picker chooses an accent. The palettes map onto
-the accents as `dark` and `light` → `blue`, `paper` → `gold`, `pink` → `pink`, `frog` → `green`,
-and `charcoal`, which has no hue, → the app's own accent. A household's own palette has no place in
-the theme; how chores migrates its saved themes is that app's change, described in its adoption
-guides. `ColdfrontColors.fromChoresPalette` (formerly COLOR-070) is removed with the presets.
+The library's palettes are made from them (COLOR-017), so each chores palette is a library palette
+and an accent:
+
+| chores palette | Palette | Accent | Why |
+| --- | --- | --- | --- |
+| `dark` | `Navy` | `Blue` | its navy surfaces as they are; its primary `#3574B3` is within 2° of the icon blue |
+| `light` | `Light` | `Blue` | its surfaces (`#F5F5F5`, `#FFFFFF`, `#EEEEEE`), ordered as COLOR-017 says, are `#FFFFFF`, `#F5F5F5`, `#EEEEEE` (its `#F5F5F5` page carries the light `pink` at only 4.3:1): a near-white grey too close to Light to be a palette of its own |
+| `charcoal` | `Dark` | `Blue` | its `bg` `#1A1A1A` must move to `#121212` to carry the dark accents, which leaves it Dark with a `chip` 1.1:1 from Dark's; its grey primary has no hue |
+| `paper` | `Paper` | `Gold` | its gold primary `#8B6914` is `gold`'s light value |
+| `pink` | `Pink` | `Pink` | |
+| `frog` | `Frog` | `Green` | its green primary `#5A9E6F` is closest to `green` |
+
+The accent column is chores' mapping, not the palette's: any palette goes with any accent, and an
+app that offers both choices offers them separately. A household's own palette has no place in the
+curated set; how chores migrates its saved themes is that app's change, described in its adoption
+guides. chores' own per-palette status colours (its `charcoal` greys for `success`, `warning` and
+`error`, its `pink` and `frog` reds that fail 4.5:1, TOK-067) are not carried: a role means the
+same colour in every palette of a mode. `ColdfrontColors.fromChoresPalette` (formerly COLOR-070)
+stays removed.
 
 ## 9. Swatch sheets
 
@@ -259,11 +363,18 @@ guides. `ColdfrontColors.fromChoresPalette` (formerly COLOR-070) is removed with
   `ColdfrontTheme(accent, darkTheme)`: the accent's name (the default marked) and value, a
   `PrimaryButton`, a `FabIconButton`, a checked `Toggle` and `Checkbox`, a selected chip and a
   `ProgressBar` — is a committed screenshot, verified on every pull request.
+- **COLOR-082** A palettes sheet — one row per palette but `System`, in palette order, each drawn
+  inside its own `ColdfrontTheme(palette = …)` in the default accent on its own `bg`: the
+  palette's name and `bg` value, a `PrimaryButton`, a `SecondaryButton`, a checked `Toggle` and
+  `Checkbox`, a selected and an unselected chip, a `ProgressBar` and a `Card` holding `fg` and `dim`
+  text — is a committed screenshot, verified on every pull request.
 
 | | Dark | Light |
 | --- | --- | --- |
-| The theme | ![The theme's roles, dark](../screenshots/color/dark.png) | ![The theme's roles, light](../screenshots/color/light.png) |
+| Dark and Light | ![Dark's roles](../screenshots/color/dark.png) | ![Light's roles](../screenshots/color/light.png) |
 | The accents | ![Every accent, dark](../screenshots/color/accents-dark.png) | ![Every accent, light](../screenshots/color/accents-light.png) |
+
+![Every palette](../screenshots/color/palettes.png)
 
 ---
 
@@ -278,24 +389,32 @@ guides. `ColdfrontColors.fromChoresPalette` (formerly COLOR-070) is removed with
 | COLOR-012 | `test/theme.test.js` › *COLOR-012*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontAccentTest.kt::theThemeIsTheSharedNeutralSet` |
 | COLOR-013 | `test/theme.test.js` › *COLOR-013*; `ColdfrontAccentTest.kt::accentsCarryTheirValues` |
 | COLOR-014 | `test/theme.test.js` › *COLOR-014* |
+| COLOR-015 | `test/theme.test.js` › *COLOR-015*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontPaletteTest.kt::palettesCarryTheirSurfaces` |
+| COLOR-016 | `test/theme.test.js` › *COLOR-016*; `ColdfrontPaletteTest.kt::anAccentDrawsThePalettesMode` |
+| COLOR-017 | `test/theme.test.js` › *COLOR-017* |
 | COLOR-020 | `test/theme.test.js` › *COLOR-020* |
 | COLOR-021 | `test/theme.test.js` › *COLOR-021* |
 | COLOR-022 | `test/package.test.js` › *TOK-042* |
 | COLOR-023 | `test/theme.test.js` › *COLOR-023*; `.github/workflows/tokens.yml` step *Require the generated Kotlin to be current* |
 | COLOR-030 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontAccentTest.kt::hasTheSixAccentsInNameOrder`, `::colorPicksTheMode`; `test/theme.test.js` › *COLOR-030* |
 | COLOR-031 | `ColdfrontAccentTest.kt::theDefaultIsBlue`; `test/theme.test.js` › *COLOR-010* (the alias) |
-| COLOR-032 | `ColdfrontAccentTest.kt::anAccentChangesOnlyTheAccent` |
-| COLOR-033 | `ColdfrontAccentTest.kt::theDarkThemeIsDarkAndTheLightThemeIsLight` |
+| COLOR-032 | `ColdfrontAccentTest.kt::anAccentChangesOnlyTheAccent`; `ColdfrontPaletteTest.kt::themeTakesThePalette`, `::systemFollowsTheSystem` |
+| COLOR-033 | `ColdfrontAccentTest.kt::theDarkThemeIsDarkAndTheLightThemeIsLight`; `test/theme.test.js` › *COLOR-033* |
+| COLOR-035 | `ColdfrontPaletteTest.kt::hasSystemDarkLightThenTheOthersInNameOrder`, `::systemFollowsTheSystem`; `test/theme.test.js` › *COLOR-035* |
+| COLOR-036 | `ColdfrontPaletteTest.kt::theDefaultIsSystem` |
+| COLOR-037 | `ColdfrontPaletteTest.kt::everyPaletteHasADisplayName` |
+| COLOR-038 | `ColdfrontPaletteTest.kt::isDarkFollowsTheSystemOnlyForSystem` |
 | COLOR-040 | `test/theme.test.js` › *COLOR-040*; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::bodyTextReachesFourAndAHalf` |
 | COLOR-041 | `test/theme.test.js` › *COLOR-041*; `ContrastTest.kt::primaryButtonTextReachesFourAndAHalf` |
 | COLOR-042 | `test/theme.test.js` › *COLOR-042*; `ContrastTest.kt::secondaryTextReachesThree` |
 | COLOR-043 | `test/theme.test.js` › *COLOR-043*; `ContrastTest.kt::destructiveButtonTextReachesFourAndAHalf`, `FeedbackContrastTest.kt::theDestructiveAffirmativeReachesFourAndAHalf` |
 | COLOR-044 | `test/theme.test.js` › *COLOR-044*; `ContrastTest.kt::accentReachesThreeOnBgAndOnChip` |
-| COLOR-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheAccentsThemeAndSpacing`, `::spacingDefaultsToTheDefaultScale`, `::theAccentDefaultsToTheDefault` |
-| COLOR-051 | `ColdfrontThemeTest.kt::followsTheSystemLightSetting`, `::followsTheSystemDarkSetting` |
+| COLOR-050 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheAccentsThemeAndSpacing`, `::spacingDefaultsToTheDefaultScale`, `::theAccentDefaultsToTheDefault`, `::providesThePalette`, `::thePaletteDefaultsToSystem` |
+| COLOR-051 | `ColdfrontThemeTest.kt::followsTheSystemLightSetting`, `::followsTheSystemDarkSetting`, `::aPaletteOtherThanSystemIgnoresDarkTheme` |
 | COLOR-052 | `ColdfrontThemeTest.kt::noPublicEntryTakesColours`, `::providesAppColorsUnchanged` |
 | COLOR-053 | `ColdfrontThemeTest.kt::colorsOutsideTheThemeFail` |
 | COLOR-054 | `ColdfrontThemeTest.kt::aNestedThemeWins` |
 | COLOR-060 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColorSchemeMappingTest.kt` (every test); `ColdfrontThemeTest.kt::providesTheMappedMaterialScheme` |
 | COLOR-080 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SwatchScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/color/<mode>.png`) |
 | COLOR-081 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AccentScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/color/accents-<mode>.png`) |
+| COLOR-082 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PaletteScreenshotTest.kt` (Roborazzi, `docs/screenshots/color/palettes.png`) |

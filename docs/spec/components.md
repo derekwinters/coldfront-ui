@@ -89,7 +89,7 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 
 > **Invariant — a text button has no fill, and one ink.** `TextButton` draws its label in `fg` on
 > whatever is behind it, `bg` or `chip`, and takes no colour at all: not a `Color`, not a role. Its
-> ink is the one that reaches 4.5:1 on both surfaces in every accent and mode (COMP-008), so a caller cannot
+> ink is the one that reaches 4.5:1 on both surfaces in every palette and accent (COMP-008), so a caller cannot
 > put `accent` or `destructive` text where it fails, and a destructive action stays a
 > `DestructiveButton`.
 
@@ -309,13 +309,13 @@ same values.
   `chip` panel, a list row. It is any labelled action that is not the screen's primary, an optional
   addition or a deletion: Clear filters, Mark as read, View log, Previous and Next, Retry, a Cancel
   on a screen. A disabled one draws its text at `opacity.disabled` (COMP-023) and still has no fill.
-- **COMP-008** In every accent and mode `TextButton`'s text, `fg`, reaches 4.5:1 on `bg` (COLOR-040) and on
+- **COMP-008** In every palette and accent `TextButton`'s text, `fg`, reaches 4.5:1 on `bg` (COLOR-040) and on
   `chip`, the two surfaces it is put on.
 
 There is no `onDestructive` colour role. Simple Water and Interval Trainer draw this text in `fg`,
 which is light in their dark-only themes; in a light mode `fg` is near-black, and on Stretch's dark
 `destructive` (a pale pink) light text fails. Taking the more contrasting of `fg` and `bg` keeps
-every accent and mode legible without a fifteenth role.
+every palette and accent legible without a fifteenth role.
 
 `TextButton` is what Simple Stretch and chores-web-android draw with Material's `TextButton`
 outside a dialog's own actions and a top bar's (those are `AlertDialog`'s, COMP-132, and
@@ -328,7 +328,7 @@ confirmation. They take `enabled` (Save until the form is valid, Previous on the
 `bg` is 2.9:1 in Water dark and 4.0:1 and 4.3:1 in chores dark and light, and on `chip` 2.4:1 in
 Water dark, so the text is `fg`, set apart from body text by `BodyStrong` and its place, as the
 header's text action (COMP-102) and the undo bar's action (COMP-140) already are. With no fill it
-sits on a dialog's `chip` panel as well as on `bg`, and `fg` reaches 4.5:1 on both in every accent and mode
+sits on a dialog's `chip` panel as well as on `bg`, and `fg` reaches 4.5:1 on both in every palette and accent
 (COMP-008). The undo bar's action is a `TextButton` on the bar's `chip` (COMP-140).
 
 What those call sites use that `TextButton` deliberately does not take:
@@ -777,11 +777,11 @@ screen's content, and each screen in it is still one of these three.
   draws its `bg` at `opacity.disabled` over the panel (COMP-023). The panel's own cancel action
   keeps its `chip` fill (COMP-132), and an input outside a dialog is not affected (a `Card` makes the same
   change for what it holds, COMP-184).
-- **COMP-135** In every accent and mode the title (`fg` on `chip`), a sentence body and the cancel label
+- **COMP-135** In every palette and accent the title (`fg` on `chip`), a sentence body and the cancel label
   (`dim` on `chip`) reach a contrast of 4.5:1, and so does the affirmative's text on its fill:
   `onAccent` on `accent` (COLOR-041), or for a destructive affirmative the more contrasting of `fg`
   and `bg` on `destructive` (COMP-006, COLOR-043).
-- **COMP-137** In every accent and mode an input inside the panel keeps its ink's contrast on its `bg`
+- **COMP-137** In every palette and accent an input inside the panel keeps its ink's contrast on its `bg`
   fill: a field's value and an unselected chip's label (`fg` on `bg`) and a field's suffix or
   placeholder (`dim` on `bg`) reach 4.5:1.
 
@@ -806,7 +806,7 @@ showed its value and suffix on the panel with no box of its own, and an unselect
 stepper button vanished the same way. Inside the panel an input therefore rests on `bg`
 (COMP-136): the step between `chip` and `bg` is what marks an input on every screen, and contrast
 is symmetric, so a `bg` field on the `chip` panel stands out exactly as much as a `chip` field on
-a `bg` screen, in every accent and mode, with no new role and no new token.
+a `bg` screen, in every palette and accent, with no new role and no new token.
 
 Two other answers were weighed. A surface role a step above `chip` for the panel is a fifteenth
 role (COLOR-001) with a value to choose in every brand's dark and light set, and in a light mode
@@ -825,7 +825,7 @@ field has no outline anywhere else, so it gets none here.
   action leaves; then the action, a `TextButton` of `actionLabel` (COMP-007): `TextRole.BodyStrong`
   and `fg` with the text buttons' shape, padding and minimum size, on the bar's own `chip`. It
   goes in a `ListLayout`'s bottom slot (COMP-121), which it fills from `spacing.lg` to `spacing.lg`.
-  Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every accent and mode.
+  Its text, `fg` on `chip`, reaches a contrast of 4.5:1 in every palette and accent.
 - **COMP-141** A tap on the action calls `onAction` once. The bar never hides itself: how long it is
   shown, and what replaces it, is the caller's decision (Simple Water shows it for 5 seconds, and a
   second deletion replaces its message).
@@ -868,7 +868,7 @@ header's text action is (decision 54 in #1). It is not an `accent` button either
   the ring draws. Whatever the role, the track stays `chip`, and the outer ring keeps its `ideal`
   arc on a `line` track (COMP-151). The ring takes no `Color` for its arc.
 - **COMP-155** Against its `chip` track, the arc reaches a contrast of 3:1 (WCAG 1.4.11, a graphic
-  that carries meaning) for every arc role in every accent and mode. There are no known gaps.
+  that carries meaning) for every arc role in every palette and accent. There are no known gaps.
 
 - **COMP-156** The sizes of COMP-150 and COMP-151 are the component's default, which a caller's
   `Modifier.size`, or a parent's smaller bounds, replaces. The ring draws to fit the size the
@@ -905,7 +905,7 @@ phases apart by, and the only ones a call site asks for. `ideal` is the outer ri
 `destructive`, `success`, `warning` and `points` say something a ring of progress does not; a
 role is added to `ArcRole` when an app needs it, as a `feat:`.
 
-The app drew its track in `line`; this ring keeps `chip` for every arc. In every accent and mode
+The app drew its track in `line`; this ring keeps `chip` for every arc. In every palette and accent
 each of the three arcs contrasts more with `chip` than with `line` (in dark, `recovery`
 9.3:1 against 6.8:1, `neutral` 4.9:1 against 3.6:1), the arc already meets the ring's `bg` along
 both its edges, and `chip` is what Simple Water's ring, the library's first, is drawn on. The
@@ -1024,7 +1024,7 @@ has Material 3 of its own imports one `TextField` or the other by name, as it do
   `RadioButton`, its selected state, its label as its text, and its enabled state. An empty
   `options`, a blank option, `columns` below 1, or a `selectedIndex` outside `options`' indices
   fails with an `IllegalArgumentException`.
-- **COMP-178** In every accent and mode the outline (`dim`) reaches 3:1 on `bg` and on `chip`, the two
+- **COMP-178** In every palette and accent the outline (`dim`) reaches 3:1 on `bg` and on `chip`, the two
   resting fills and the two surfaces a control sits on; the mark (`onAccent`) reaches 3:1 on
   `accent`; and a label (`fg`) reaches 4.5:1 on `bg` and on `chip`.
 
@@ -1053,7 +1053,7 @@ days), options in a list, and a choice that may be none.
 The states are drawn the way `Toggle`'s are (COMP-050): `accent` with an `onAccent` mark when on,
 the resting fill when off. Material draws the box and the circle in its primary colour on the
 surface, which here would be `accent` on `bg` or `chip`, as little as 3:1 (COLOR-044); the mark on
-`accent` and the `dim` outline reach 3:1 in every accent and mode (COMP-178), and the state is told by a
+`accent` and the `dim` outline reach 3:1 in every palette and accent (COMP-178), and the state is told by a
 shape as well as a colour.
 
 What those call sites use that these deliberately do not take:
@@ -1095,7 +1095,7 @@ What those call sites use that these deliberately do not take:
   `Button`, whose text is everything its content says, read together. A control inside it — a
   `TextButton`, an icon button, a toggle — keeps its own node, and a tap on that control calls that
   control only, never `onClick`.
-- **COMP-186** In every accent and mode `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
+- **COMP-186** In every palette and accent `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
   `chip`, and `chip` and `line` each differ from `bg`. Neither the card's edge nor the divider is
   held to 3:1 (see below).
 
@@ -1144,7 +1144,7 @@ says what it is, so neither edge carries anything that is lost without it, as th
 row with no fill carries nothing (COMP-110). A clickable card is identified by its text, like a
 list row that opens a screen, not by its outline. What does carry meaning, the text inside, is
 held to 4.5:1 (COMP-186). Raising `chip` to 3:1 on `bg` would make it a mid-tone that `fg` and
-`dim` text could no longer both reach 4.5:1 on, in every accent and mode.
+`dim` text could no longer both reach 4.5:1 on, in every palette and accent.
 
 What those call sites use that these deliberately do not take:
 
@@ -1200,7 +1200,7 @@ What those call sites use that these deliberately do not take:
   in progress, not a percentage. It has no click action, no text and requires no description: what
   is loading is the screen's to say, and a spinner alone in a loading screen is announced as in
   progress, as Material's is.
-- **COMP-196** In every accent and mode, `accent`, the indicator, reaches a contrast of 3:1 (WCAG
+- **COMP-196** In every palette and accent, `accent`, the indicator, reaches a contrast of 3:1 (WCAG
   1.4.11) against `chip` and against `bg` — its track and its surroundings on a screen, the other
   way round on a panel or in a card (COMP-192). There is no known gap: Simple Water's dark blue,
   2.37:1 on `chip`, went with the presets (#72), and every accent is held to it (COLOR-044).
@@ -1321,7 +1321,7 @@ What those call sites use that these deliberately do not take:
   open menu is a selectable group, each option one node in it with role `RadioButton`, its selected
   state and its label. A blank `contentDescription`, an empty `options`, a blank option or a
   `selectedIndex` outside `options`' indices fails with an `IllegalArgumentException`.
-- **COMP-211** In every accent and mode the item's text, icon and check (`fg` on `chip`) and the field's
+- **COMP-211** In every palette and accent the item's text, icon and check (`fg` on `chip`) and the field's
   text (`fg` on `chip` and on `bg`) reach 4.5:1; the panel's outline (`dim`) reaches 3:1 on the
   panel's `chip` and on `bg` and `chip`, what a menu opens over; and the field's arrow (`dim`)
   reaches 3:1 on `chip` and `bg`.
@@ -1457,7 +1457,7 @@ layouts (§13).
   notification bell with its unread count, and its filter buttons with a dot while a filter is
   set. The button's node says its own `contentDescription` and then the badge's. A disabled
   button draws its badge at `opacity.disabled` too (COMP-023).
-- **COMP-230** In every accent and mode: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
+- **COMP-230** In every palette and accent: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
   icon (`dim` on `chip`) and the selected icon (`onAccent` on `accent`) reach 3:1; the selected
   indicator (`accent` on `chip`) reaches 3:1, with no known gap (COLOR-044); a badge
   (`destructive`) reaches 3:1 on its `chip` ring and on `bg`, where it passes a status button's
@@ -1471,7 +1471,7 @@ layouts (§13).
 
 > **Invariant — a badge is never only a colour or a number.** It always carries a
 > `contentDescription` that says what it counts or marks, and it is separated from what it sits on
-> by its `chip` ring, since `destructive` is close to `accent` in every accent and mode (1.0 to 2.0:1) and
+> by its `chip` ring, since `destructive` is close to `accent` in every palette and accent (1.0 to 2.0:1) and
 > a badge on the selected item sits on its `accent` indicator.
 
 The call sites: chores-web-android's `ChoresApp` draws Material's `NavigationBar` in its
@@ -1571,7 +1571,7 @@ What those call sites use that these deliberately do not take:
   `DurationScrollPicker`'s drums, which share them.
 - **COMP-247** Neither picker has a fill: each draws on whatever is behind it, the same on a
   screen's `bg` as on a dialog's or a card's `chip` panel, so there is nothing for COMP-136 to
-  change. In every accent and mode `fg`, the drums' and the written date's ink, reaches 4.5:1 on `bg` and
+  change. In every palette and accent `fg`, the drums' and the written date's ink, reaches 4.5:1 on `bg` and
   on `chip`.
 - **COMP-248** A pickers sheet per mode, in the default accent — on `bg`, a `DatePicker`, a 12-hour and a
   24-hour `TimePicker`, each enabled and then disabled; and beside them two dialog panels, Simple

@@ -44,6 +44,11 @@ The placeholder's coral `recovery` is gone: `recovery` is the theme's yellow, as
 setting too, so they match. Read colours, spacing and type inside it through `ColdfrontTheme`
 ([Theming](../theming.md)); never a literal colour, `dp` or `sp`.
 
+**Palettes.** The app can let its user choose a palette as well (it follows the system between Dark
+and Light by default), holding the choice in its settings and passing `palette = …` to
+`ColdfrontTheme`, with a `SelectField` or `RadioGroup` of `ColdfrontPalette` entries as the picker
+([Theming](../theming.md#letting-the-user-choose)).
+
 ## Screens
 
 Each screen's root is one of the three layouts, which paint `bg` behind the system bars and keep
