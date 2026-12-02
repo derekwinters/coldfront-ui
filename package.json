@@ -1,6 +1,6 @@
 {
   "name": "@derekwinters/coldfront-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": false,
   "description": "Design tokens for Derek's apps: the shared theme and its accents as CSS custom properties and an ES module, from the token source the coldfront-ui Android library is built from",
   "license": "MIT",
