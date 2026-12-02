@@ -10,8 +10,8 @@ Trainer's screens write inline. This page keeps Simple Water's names, since a va
 a time.
 
 The values live in the token source (`tokens/shared/typography.json`, see [Tokens](tokens.md)), so
-the web package carries them too. Typography is the same for every brand: only the colour a role
-is drawn in comes from the brand (`fg` or `dim`, [Colour](color.md)).
+the web package carries them too. Typography is the same in every app: only the colour a role
+is drawn in comes from the theme (`fg` or `dim`, [Colour](color.md)).
 
 ---
 
@@ -31,7 +31,7 @@ is drawn in comes from the brand (`fg` or `dim`, [Colour](color.md)).
 
 > **Invariant — typography carries no colour.** A style in `ColdfrontTypography` leaves its colour
 > unspecified; `AppText` and `NumericText` take it from `ColdfrontTheme.colors` when they draw, so
-> one typography serves every brand and mode, and an app's own colours reach every piece of text.
+> one typography serves every accent and mode, and an app's own colours reach every piece of text.
 
 > **Invariant — the font is bundled, never fetched.** JetBrains Mono ships in the library as a
 > resource font, with its SIL Open Font License beside it. No downloadable-fonts dependency and no
@@ -114,8 +114,8 @@ library's.
   to `ColdfrontTypography.Default`, and provide it to their content, read as
   `ColdfrontTheme.typography`. A nested theme provides its own.
 - **TYPE-031** Outside any `ColdfrontTheme`, `ColdfrontTheme.typography` is
-  `ColdfrontTypography.Default`. Unlike the colours (COLOR-053), typography is the same for every
-  brand, so a default cannot paint the wrong app.
+  `ColdfrontTypography.Default`. Unlike the colours (COLOR-053), typography is the same in every
+  app, so a default cannot paint the wrong app.
 - **TYPE-032** Inside `ColdfrontTheme`, `MaterialTheme.typography` is the roles mapped onto
   Material 3, so a stock Material component's text matches `AppText`: `displayLarge`,
   `displayMedium` and `displaySmall` ← `numericLarge` (Material draws a time picker's digits in
@@ -142,12 +142,11 @@ Compose's own text does; a call site that passes a value compiles unchanged.
 
 - **TYPE-050** A type specimen — each text role naming itself, each numeric role showing a value,
   two tabular rows (`111.1` over `888.8`, the same width), and a stock Material `Text` beside an
-  `AppText` `Body` — drawn inside `ColdfrontTheme(ColdfrontBrand.Interval, darkTheme)`, is a
+  `AppText` `Body` — drawn inside `ColdfrontTheme(darkTheme = …)`, is a
   committed screenshot in dark and light, verified on every pull request.
 
-One brand is enough: typography takes nothing from the brand except the `fg` and `dim` it is drawn
-in, and every brand's `fg` and `dim` are already on its swatch sheet (COLOR-080). A specimen per
-brand would add eight images that differ from these two only in those two colours.
+One specimen per mode is enough: typography takes nothing from the theme except the `fg` and `dim`
+it is drawn in, which are the same for every accent and are on the swatch sheet (COLOR-080).
 
 | Dark | Light |
 | --- | --- |
@@ -170,7 +169,7 @@ brand would add eight images that differ from these two only in those two colour
 | TYPE-022 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontTypographyTest.kt::numericRolesUseTabularFigures` |
 | TYPE-023 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontTypographyTest.kt::stylesCarryNoColour` |
 | TYPE-024 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontTypographyTest.kt::isAValue` |
-| TYPE-030 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TypographyThemeTest.kt::brandThemeProvidesTypography`, `::colorsThemeProvidesTypography`, `::typographyDefaultsToTheDefault`, `::aNestedThemeWins` |
+| TYPE-030 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TypographyThemeTest.kt::accentThemeProvidesTypography`, `::colorsThemeProvidesTypography`, `::typographyDefaultsToTheDefault`, `::aNestedThemeWins` |
 | TYPE-031 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TypographyThemeTest.kt::outsideTheThemeTypographyIsTheDefault` |
 | TYPE-032 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TypographyThemeTest.kt::materialTypographyIsTheRolesMapped` |
 | TYPE-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AppTextTest.kt` (the `appText…` tests) |

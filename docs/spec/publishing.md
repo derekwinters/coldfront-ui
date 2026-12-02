@@ -51,7 +51,7 @@ The `:coldfront-ui` module applies `maven-publish` and publishes its `release` v
   `compile` set and the Compose BOM as a platform, and not on `material3`; the runtime variant
   (`java-runtime`) adds `material3`.
 - **PUB-006** The AAR holds `AndroidManifest.xml`, `R.txt` and `classes.jar` with the library's
-  classes (among them `ColdfrontTheme`, `ColdfrontBrand` and the buttons), the bundled font
+  classes (among them `ColdfrontTheme`, `ColdfrontAccent` and the buttons), the bundled font
   `res/font/coldfront_jetbrains_mono_regular.ttf` and its licence
   `res/raw/coldfront_jetbrains_mono_ofl.txt` (TYPE-040). No test class is in it.
 - **PUB-007** The sources jar holds the library's Kotlin sources (among them `ColdfrontTheme.kt`).

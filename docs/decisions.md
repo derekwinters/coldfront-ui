@@ -15,7 +15,8 @@ What it covers, broadly:
 - **Scope and packaging** — why one repository with two outputs, why the web gets tokens and not
   components, the names, one version for both, and why the npm package is a release tarball rather
   than a registry package.
-- **Design** — one shared role vocabulary with a brand per app, dark by default with light
+- **Design** — one shared role vocabulary and one theme for every app (a brand per app at
+  first, replaced by the shared theme with an optional accent in #72), dark by default with light
   first-class, and Material 3 kept as an implementation detail.
 - **Tooling** — ai-sdlc, Roborazzi screenshots, the 100% coverage gate and this site.
 - **One section per area as it was built** — the Android build, the tokens, colour, typography,

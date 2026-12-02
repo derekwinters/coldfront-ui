@@ -1,14 +1,14 @@
 # chores-web-android
 
-**Brand:** `chores`
+**Accent:** `blue`
 
 The chores Android client draws Material 3 widgets themed by `ChoresTheme`
 (`ui/theme/ChoresTheme.kt`), which turns the household's palette from the backend's `/theme` API
 into a Material `ColorScheme`. Its fixed values — spacing, radii, sizes, motion, the component
 tier — come from the design-tokens Maven artifact (`com.derekwinters.chores:design-tokens:0.4.0`)
 through the `DesignTokens` object, which `ui/theme/Tokens.kt` re-exports as `Space`, `Corner`,
-`IconSize` and the rest. coldfront-ui replaces both halves: the colours with the `chores` preset
-and `ColdfrontTheme`, and the fixed values with `ChoresTokens`
+`IconSize` and the rest. coldfront-ui replaces both halves: the colours with the shared theme every
+app draws, in an accent, through `ColdfrontTheme`, and the fixed values with `ChoresTokens`
 (`com.derekwinters.coldfront.ui.chores`), which carries design-tokens' objects under the same
 names, values and types ([Tokens §8](../spec/tokens.md#8-chores-kotlin-constants)). So the app
 can drop design-tokens.
@@ -27,30 +27,33 @@ Raise the app's own BOM to match in the same change, so the build file says what
 
 ## The theme
 
+Since #72 every app draws the same theme; an app chooses only its accent
+([Colour](../spec/color.md)). chores' own accent is `blue`, the default (the launcher icon's blue,
+close to its dark primary `#3574B3`). A household's palette no longer colours the screens: it
+chooses a mode and an accent ([Colour §8](../spec/color.md#8-chores-palettes)).
+
 | chores-web-android today | coldfront-ui |
 | --- | --- |
-| `ChoresTheme(themeOption) { … }` in `ui/ChoresApp.kt` | `ColdfrontTheme(colors) { … }`, with `colors` as below |
-| A resolved `ThemeOption`: its nine hex colours to a `lightColorScheme`/`darkColorScheme`, light when the background's luminance is above 0.5 | `ColdfrontColors.fromChoresPalette(background, surface, surface2, primary, secondary, accent, success, warning, error)` after `parseHexColor` (`ui/theme/ColorHex.kt`) on each; it picks the text roles by the same luminance rule ([Theming](../theming.md#chores-runtime-palette)) |
-| No theme yet (`themeOption == null`): `tokenDefaultColorScheme()`, design-tokens' dark set | `ColdfrontBrand.Chores.dark` |
+| `ChoresTheme(themeOption) { … }` in `ui/ChoresApp.kt` | `ColdfrontTheme(accent, darkTheme) { … }`, with both from the `ThemeOption` as below |
+| A resolved `ThemeOption`: its nine hex colours to a `lightColorScheme`/`darkColorScheme`, light when the background's luminance is above 0.5 | `darkTheme = parseHexColor(themeOption.background).luminance() <= 0.5f`, the same rule, and `accent` by the palette's `id`: `dark`, `light` and `charcoal` → `ColdfrontAccent.Blue`, `paper` → `ColdfrontAccent.Gold`, `pink` → `ColdfrontAccent.Pink`, `frog` → `ColdfrontAccent.Green`; any other → `ColdfrontAccent.Default` |
+| No theme yet (`themeOption == null`): `tokenDefaultColorScheme()`, design-tokens' dark set | `ColdfrontTheme(darkTheme = true)` |
 | `LocalThemeOption.current?.success` / `.warning` / `.error` / `.primary` / `.secondary`, parsed at each call site | `ColdfrontTheme.colors.success` / `.warning` / `.destructive` / `.accent` / `.neutral` |
-| `pointsColor()` | `ColdfrontTheme.colors.points` (chosen by the same luminance rule) |
-| `DesignTokens.ColorDark.SUCCESS`, `.WARNING` (`SettingsBanner.kt`, `ActivityLogScreen.kt`) | `ColdfrontTheme.colors.success`, `.warning`, which follow the household's theme rather than staying dark |
+| `pointsColor()` | `ColdfrontTheme.colors.points` |
+| `DesignTokens.ColorDark.SUCCESS`, `.WARNING` (`SettingsBanner.kt`, `ActivityLogScreen.kt`) | `ColdfrontTheme.colors.success`, `.warning`, which follow the mode rather than staying dark |
+| The theme screens' swatches (`ThemeOptionCard`, `ThemePreferenceScreen`) | the accent's colour, `ColdfrontAccent.color(darkTheme)`, if they show what a choice looks like |
 
-The roles map onto chores' tokens as decision 28 in #1 and
-[Colour](../spec/color.md#chores-chores) set out: `bg` is `background`, `chip` is `surface`,
-`line` is `surface2`, `accent` is `primary`, `recovery` is chores' `accent`, `neutral` is
-`secondary`, `destructive` is `error`. chores' light `error` is `#CD2B2B` rather than
-design-tokens' `#d32f2f`, which no text colour reaches 4.5:1 on (COLOR-014, TOK-066); the light
-preset and coldfront-ui's `paper` palette both carry it. A palette from `/theme` keeps its own
-`error`, so a backend still serving design-tokens' `paper` draws `#d32f2f` until its copy of the
-palette is updated.
+What visibly changes: the backgrounds, surfaces, text and status colours of every palette become
+the theme's (`#121212` and `#262626` in dark, `#FAFAFA` and `#ECECEC` in light), so `paper`'s
+cream, `frog`'s green and `pink`'s white go, and only the accent tells palettes apart. The dark
+blue is `#5B9FE0` rather than `#3574B3`, with dark text on it rather than white
+([Colour §7](../spec/color.md#7-values)).
 
 ### What the Material widgets will see
 
 `ColdfrontTheme` maps the roles onto Material 3 underneath, but not the way `ChoresTheme` does.
 `ChoresTheme` set `surface` to the palette's `surface`, `surfaceVariant` to `surface2`, and
 `secondary` and `tertiary` to `secondary` and `accent`. The library sets `surface` to `bg`,
-`surfaceVariant` to `chip` (the palette's `surface`), and leaves `secondary` and `tertiary` at
+`surfaceVariant` to `chip` (the theme's), and leaves `secondary` and `tertiary` at
 Material's baseline. So while the screens are still Material widgets, those that read `surface`,
 `secondary` or `tertiary` from Material's theme will change colour after the swap. Which ones do
 depends on each widget's Material defaults, and this guide has not gone through them one by one:
@@ -111,7 +114,7 @@ brand title's size and letter spacing).
 | --- | --- |
 | `import com.derekwinters.chores.tokens.DesignTokens` | `import com.derekwinters.coldfront.ui.chores.ChoresTokens` |
 | `DesignTokens.Space`, `.Radius`, `.Stroke`, `.Elevation`, `.Motion`, `.Size`, `.Icon`, `.Avatar`, `.Alpha`, `.Typography`, `.Component` | `ChoresTokens.Space` … `ChoresTokens.Component`: the same constant names, values and types |
-| `DesignTokens.ColorDark.*`, `.ColorLight.POINTS`, `.BRAND` | not carried: the colours come from `ColdfrontTheme.colors` (above), or `ColdfrontBrand.Chores.dark` / `.light` where a fixed set is meant |
+| `DesignTokens.ColorDark.*`, `.ColorLight.POINTS`, `.BRAND` | not carried: the colours come from `ColdfrontTheme.colors` (above), or `ColdfrontAccent.Blue.theme(darkTheme)` where a fixed set is meant outside composition |
 | `DesignTokens.FontWeight` | not read by the app, so not carried |
 
 `Tokens.kt` keeps its accessors and only changes where they read from, so nothing the app draws
@@ -136,6 +139,10 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 - **Cards the library's `Card` does not draw**: the selected `ThemeOptionCard` and theme admin
   row (a shadow around the selected one; the library is flat), and the unread notification row
   (an `accent` fill at an opacity, and its own shape). `Card` takes no colour, elevation or shape.
+- **Households' own themes.** The theme admin screens save palettes of any nine colours, which the
+  shared theme has no place for. Which accent and mode a saved custom theme maps to, or whether
+  the editor becomes an accent picker, is a decision for chores' owner, with the backend's
+  `/theme` API that stores them.
 - **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
   `ThemeOptionCard` and the theme admin screens stay the app's.
 
@@ -143,8 +150,9 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 
 1. **The dependency and the BOM.** Add coldfront-ui beside design-tokens and raise the Compose BOM
    to 2024.12.01; build and compare the snapshots before anything else changes.
-2. **The theme.** Replace `ChoresTheme`'s body with `ColdfrontTheme` over
-   `fromChoresPalette(…)`, or `ColdfrontBrand.Chores.dark` while no theme is resolved. Replace the
+2. **The theme.** Replace `ChoresTheme`'s body with `ColdfrontTheme(accent, darkTheme)` chosen
+   from the `ThemeOption` as above, or `ColdfrontTheme(darkTheme = true)` while no theme is
+   resolved. Replace the
    `LocalThemeOption` colour lookups and `pointsColor()` with `ColdfrontTheme.colors`, then delete
    `tokenDefaultColorScheme`, `pointsColor` and `LocalThemeOption` (the theme screens still need
    `ThemeOption` itself, and `parseHexColor` for their swatches). Re-record the snapshots and look

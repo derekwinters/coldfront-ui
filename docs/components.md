@@ -1,13 +1,13 @@
 # Components
 
-Every component the library has, with what it is for and how it looks in every brand, dark and
-light. The images are the committed Roborazzi reference images that every pull request is verified
+Every component the library has, with what it is for and how it looks in the shared theme, dark
+and light, in the default accent (every accent is on [Theming](theming.md#accents)). The images are the committed Roborazzi reference images that every pull request is verified
 against ([Android build](spec/build.md#2-pull-request-gates)), so the gallery shows what the
 code draws today, not a mock-up. Each component links to its specification, which has its full
 signature and behaviour.
 
 What every component shares: it reads colours, spacing and type only from
-[`ColdfrontTheme`](theming.md), so it takes the app's brand without being told; it is at least
+[`ColdfrontTheme`](theming.md), so it takes the theme and the app's accent without being told; it is at least
 48dp to touch whatever it draws; it is drawn at 0.38 opacity when disabled, with its size
 unchanged; and wherever what it draws is not a label a screen reader can read — an icon, a glyph, a
 toggle — it requires a non-blank description. An input is controlled: it draws the value it is
@@ -20,30 +20,8 @@ Four text buttons for the actions of a screen, and three icon buttons. Each shee
 enabled, then disabled, with `TextButton` once on `bg` and once on a `chip` panel, as in a
 dialog's content.
 
-=== "interval"
-
-    ![interval buttons, dark](screenshots/components/buttons/interval-dark.png)
-    ![interval buttons, light](screenshots/components/buttons/interval-light.png)
-
-=== "water"
-
-    ![water buttons, dark](screenshots/components/buttons/water-dark.png)
-    ![water buttons, light](screenshots/components/buttons/water-light.png)
-
-=== "stretch"
-
-    ![stretch buttons, dark](screenshots/components/buttons/stretch-dark.png)
-    ![stretch buttons, light](screenshots/components/buttons/stretch-light.png)
-
-=== "chores"
-
-    ![chores buttons, dark](screenshots/components/buttons/chores-dark.png)
-    ![chores buttons, light](screenshots/components/buttons/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary buttons, dark](screenshots/components/buttons/vocabulary-dark.png)
-    ![vocabulary buttons, light](screenshots/components/buttons/vocabulary-light.png)
+![buttons, dark](screenshots/components/buttons/dark.png)
+![buttons, light](screenshots/components/buttons/light.png)
 
 ### `PrimaryButton`
 
@@ -84,30 +62,8 @@ The screen's floating action, an `accent` square with rounded corners, flat; it 
 
 Controls that change a value the caller holds. Each sheet shows them enabled and disabled.
 
-=== "interval"
-
-    ![interval inputs, dark](screenshots/components/inputs/interval-dark.png)
-    ![interval inputs, light](screenshots/components/inputs/interval-light.png)
-
-=== "water"
-
-    ![water inputs, dark](screenshots/components/inputs/water-dark.png)
-    ![water inputs, light](screenshots/components/inputs/water-light.png)
-
-=== "stretch"
-
-    ![stretch inputs, dark](screenshots/components/inputs/stretch-dark.png)
-    ![stretch inputs, light](screenshots/components/inputs/stretch-light.png)
-
-=== "chores"
-
-    ![chores inputs, dark](screenshots/components/inputs/chores-dark.png)
-    ![chores inputs, light](screenshots/components/inputs/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary inputs, dark](screenshots/components/inputs/vocabulary-dark.png)
-    ![vocabulary inputs, light](screenshots/components/inputs/vocabulary-light.png)
+![inputs, dark](screenshots/components/inputs/dark.png)
+![inputs, light](screenshots/components/inputs/light.png)
 
 ### `Toggle`
 
@@ -154,30 +110,8 @@ in a dialog, put the picker in `AlertDialog`'s content, hold the date being chos
 state, and commit it in `onConfirm`. Each sheet shows the pickers enabled and disabled, and Simple
 Stretch's skip-a-day and reminder-time dialogs.
 
-=== "interval"
-
-    ![interval pickers, dark](screenshots/components/pickers/interval-dark.png)
-    ![interval pickers, light](screenshots/components/pickers/interval-light.png)
-
-=== "water"
-
-    ![water pickers, dark](screenshots/components/pickers/water-dark.png)
-    ![water pickers, light](screenshots/components/pickers/water-light.png)
-
-=== "stretch"
-
-    ![stretch pickers, dark](screenshots/components/pickers/stretch-dark.png)
-    ![stretch pickers, light](screenshots/components/pickers/stretch-light.png)
-
-=== "chores"
-
-    ![chores pickers, dark](screenshots/components/pickers/chores-dark.png)
-    ![chores pickers, light](screenshots/components/pickers/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary pickers, dark](screenshots/components/pickers/vocabulary-dark.png)
-    ![vocabulary pickers, light](screenshots/components/pickers/vocabulary-light.png)
+![pickers, dark](screenshots/components/pickers/dark.png)
+![pickers, light](screenshots/components/pickers/light.png)
 
 ```kotlin
 var pending by remember { mutableStateOf(LocalTime.of(10, 0)) }
@@ -212,30 +146,8 @@ disabled on `bg`, and beside them a dialog's panel, where they rest on `bg` as e
 Checked or selected is an `accent` fill with an `onAccent` mark; unchecked or unselected is the
 resting fill inside a `dim` outline.
 
-=== "interval"
-
-    ![interval selection, dark](screenshots/components/selection/interval-dark.png)
-    ![interval selection, light](screenshots/components/selection/interval-light.png)
-
-=== "water"
-
-    ![water selection, dark](screenshots/components/selection/water-dark.png)
-    ![water selection, light](screenshots/components/selection/water-light.png)
-
-=== "stretch"
-
-    ![stretch selection, dark](screenshots/components/selection/stretch-dark.png)
-    ![stretch selection, light](screenshots/components/selection/stretch-light.png)
-
-=== "chores"
-
-    ![chores selection, dark](screenshots/components/selection/chores-dark.png)
-    ![chores selection, light](screenshots/components/selection/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary selection, dark](screenshots/components/selection/vocabulary-dark.png)
-    ![vocabulary selection, light](screenshots/components/selection/vocabulary-light.png)
+![selection, dark](screenshots/components/selection/dark.png)
+![selection, light](screenshots/components/selection/light.png)
 
 ### `Checkbox`
 
@@ -260,30 +172,8 @@ A rule between rows and a surface that groups content, both flat and drawn only 
 divider is `line`, the card `chip`. Each sheet shows a list with dividers, and cards holding stats,
 a person to open, a divider, and inputs, which rest on `bg` inside a card as they do in a dialog.
 
-=== "interval"
-
-    ![interval surfaces, dark](screenshots/components/surfaces/interval-dark.png)
-    ![interval surfaces, light](screenshots/components/surfaces/interval-light.png)
-
-=== "water"
-
-    ![water surfaces, dark](screenshots/components/surfaces/water-dark.png)
-    ![water surfaces, light](screenshots/components/surfaces/water-light.png)
-
-=== "stretch"
-
-    ![stretch surfaces, dark](screenshots/components/surfaces/stretch-dark.png)
-    ![stretch surfaces, light](screenshots/components/surfaces/stretch-light.png)
-
-=== "chores"
-
-    ![chores surfaces, dark](screenshots/components/surfaces/chores-dark.png)
-    ![chores surfaces, light](screenshots/components/surfaces/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary surfaces, dark](screenshots/components/surfaces/vocabulary-dark.png)
-    ![vocabulary surfaces, light](screenshots/components/surfaces/vocabulary-light.png)
+![surfaces, dark](screenshots/components/surfaces/dark.png)
+![surfaces, light](screenshots/components/surfaces/light.png)
 
 ### `HorizontalDivider`
 
@@ -306,30 +196,8 @@ filter menus (a checklist, an empty one and a single choice) and its settings fi
 menu open and one in a card, where it rests on `bg`. The panels are drawn in the sheet under their
 triggers rather than in popup windows of their own.
 
-=== "interval"
-
-    ![interval menus, dark](screenshots/components/menus/interval-dark.png)
-    ![interval menus, light](screenshots/components/menus/interval-light.png)
-
-=== "water"
-
-    ![water menus, dark](screenshots/components/menus/water-dark.png)
-    ![water menus, light](screenshots/components/menus/water-light.png)
-
-=== "stretch"
-
-    ![stretch menus, dark](screenshots/components/menus/stretch-dark.png)
-    ![stretch menus, light](screenshots/components/menus/stretch-light.png)
-
-=== "chores"
-
-    ![chores menus, dark](screenshots/components/menus/chores-dark.png)
-    ![chores menus, light](screenshots/components/menus/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary menus, dark](screenshots/components/menus/vocabulary-dark.png)
-    ![vocabulary menus, light](screenshots/components/menus/vocabulary-light.png)
+![menus, dark](screenshots/components/menus/dark.png)
+![menus, light](screenshots/components/menus/light.png)
 
 ### `DropdownMenu`
 
@@ -362,30 +230,8 @@ the bar and pads nothing for it. Each sheet shows chores' bar with a count on Ch
 with Chores selected and more than 99 due, Simple Stretch's bar with its filled selected icon and a
 label too long for its item, and badges on status icon buttons, the last disabled.
 
-=== "interval"
-
-    ![interval navigation, dark](screenshots/components/navigation/interval-dark.png)
-    ![interval navigation, light](screenshots/components/navigation/interval-light.png)
-
-=== "water"
-
-    ![water navigation, dark](screenshots/components/navigation/water-dark.png)
-    ![water navigation, light](screenshots/components/navigation/water-light.png)
-
-=== "stretch"
-
-    ![stretch navigation, dark](screenshots/components/navigation/stretch-dark.png)
-    ![stretch navigation, light](screenshots/components/navigation/stretch-light.png)
-
-=== "chores"
-
-    ![chores navigation, dark](screenshots/components/navigation/chores-dark.png)
-    ![chores navigation, light](screenshots/components/navigation/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary navigation, dark](screenshots/components/navigation/vocabulary-dark.png)
-    ![vocabulary navigation, light](screenshots/components/navigation/vocabulary-light.png)
+![navigation, dark](screenshots/components/navigation/dark.png)
+![navigation, light](screenshots/components/navigation/light.png)
 
 ### `NavigationBarLayout`
 
@@ -408,30 +254,8 @@ A screen's root is one of the three layouts, which paint `bg` behind the system 
 content inside them; nothing else in an app handles the system-bar insets. Each sheet shows a list
 screen, a full-bleed screen and a form screen.
 
-=== "interval"
-
-    ![interval structure, dark](screenshots/components/structure/interval-dark.png)
-    ![interval structure, light](screenshots/components/structure/interval-light.png)
-
-=== "water"
-
-    ![water structure, dark](screenshots/components/structure/water-dark.png)
-    ![water structure, light](screenshots/components/structure/water-light.png)
-
-=== "stretch"
-
-    ![stretch structure, dark](screenshots/components/structure/stretch-dark.png)
-    ![stretch structure, light](screenshots/components/structure/stretch-light.png)
-
-=== "chores"
-
-    ![chores structure, dark](screenshots/components/structure/chores-dark.png)
-    ![chores structure, light](screenshots/components/structure/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary structure, dark](screenshots/components/structure/vocabulary-dark.png)
-    ![vocabulary structure, light](screenshots/components/structure/vocabulary-light.png)
+![structure, dark](screenshots/components/structure/dark.png)
+![structure, light](screenshots/components/structure/light.png)
 
 ### `ScreenHeader`
 
@@ -464,30 +288,8 @@ The dialog (the library's one modal overlay), the undo bar and the progress ring
 drawn in the sheet rather than in windows of their own, without the platform's dimming behind
 them.
 
-=== "interval"
-
-    ![interval feedback, dark](screenshots/components/feedback/interval-dark.png)
-    ![interval feedback, light](screenshots/components/feedback/interval-light.png)
-
-=== "water"
-
-    ![water feedback, dark](screenshots/components/feedback/water-dark.png)
-    ![water feedback, light](screenshots/components/feedback/water-light.png)
-
-=== "stretch"
-
-    ![stretch feedback, dark](screenshots/components/feedback/stretch-dark.png)
-    ![stretch feedback, light](screenshots/components/feedback/stretch-light.png)
-
-=== "chores"
-
-    ![chores feedback, dark](screenshots/components/feedback/chores-dark.png)
-    ![chores feedback, light](screenshots/components/feedback/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary feedback, dark](screenshots/components/feedback/vocabulary-dark.png)
-    ![vocabulary feedback, light](screenshots/components/feedback/vocabulary-light.png)
+![feedback, dark](screenshots/components/feedback/dark.png)
+![feedback, light](screenshots/components/feedback/light.png)
 
 ### `AlertDialog`
 
@@ -508,32 +310,10 @@ stroke. Announced as a percentage. Its arc is `accent`, or `recovery` or `neutra
 (`ArcRole.Recovery`, `ArcRole.Neutral`), for an app that tells phases apart by colour, as Interval
 Trainer's running screen does. [Spec](spec/components.md#16-progress-ring)
 
-=== "interval"
-
-    ![interval progress ring arcs, dark](screenshots/components/progress-ring/interval-dark.png)
-    ![interval progress ring arcs, light](screenshots/components/progress-ring/interval-light.png)
-    ![interval progress ring arcs at 176dp, dark](screenshots/components/progress-ring/interval-176-dark.png)
-    ![interval progress ring arcs at 176dp, light](screenshots/components/progress-ring/interval-176-light.png)
-
-=== "water"
-
-    ![water progress ring arcs, dark](screenshots/components/progress-ring/water-dark.png)
-    ![water progress ring arcs, light](screenshots/components/progress-ring/water-light.png)
-
-=== "stretch"
-
-    ![stretch progress ring arcs, dark](screenshots/components/progress-ring/stretch-dark.png)
-    ![stretch progress ring arcs, light](screenshots/components/progress-ring/stretch-light.png)
-
-=== "chores"
-
-    ![chores progress ring arcs, dark](screenshots/components/progress-ring/chores-dark.png)
-    ![chores progress ring arcs, light](screenshots/components/progress-ring/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary progress ring arcs, dark](screenshots/components/progress-ring/vocabulary-dark.png)
-    ![vocabulary progress ring arcs, light](screenshots/components/progress-ring/vocabulary-light.png)
+![progress ring arcs, dark](screenshots/components/progress-ring/dark.png)
+![progress ring arcs, light](screenshots/components/progress-ring/light.png)
+![progress ring arcs at 176dp, dark](screenshots/components/progress-ring/176-dark.png)
+![progress ring arcs at 176dp, light](screenshots/components/progress-ring/176-light.png)
 
 ## Progress
 
@@ -544,30 +324,8 @@ goals for a day and chores' points towards a goal in a card, and the spinner whe
 one: a loading screen, over a caption, in a card row, and beside a disabled button while a form
 saves. The spinners are drawn at the start of their turn.
 
-=== "interval"
-
-    ![interval progress, dark](screenshots/components/progress/interval-dark.png)
-    ![interval progress, light](screenshots/components/progress/interval-light.png)
-
-=== "water"
-
-    ![water progress, dark](screenshots/components/progress/water-dark.png)
-    ![water progress, light](screenshots/components/progress/water-light.png)
-
-=== "stretch"
-
-    ![stretch progress, dark](screenshots/components/progress/stretch-dark.png)
-    ![stretch progress, light](screenshots/components/progress/stretch-light.png)
-
-=== "chores"
-
-    ![chores progress, dark](screenshots/components/progress/chores-dark.png)
-    ![chores progress, light](screenshots/components/progress/chores-light.png)
-
-=== "vocabulary"
-
-    ![vocabulary progress, dark](screenshots/components/progress/vocabulary-dark.png)
-    ![vocabulary progress, light](screenshots/components/progress/vocabulary-light.png)
+![progress, dark](screenshots/components/progress/dark.png)
+![progress, light](screenshots/components/progress/light.png)
 
 ### `ProgressBar`
 
@@ -583,8 +341,7 @@ it needs no description. Given another size, it draws to fit with the same 4dp s
 ## Text
 
 Text is drawn in a role, never at a size ([Theming](theming.md#typography)). Typography is the same
-for every brand, so one brand's specimen shows it; each brand's `fg` and `dim` are on its swatch
-sheet.
+in every app; the theme's `fg` and `dim` are on its [swatch sheet](theming.md#dark-and-light).
 
 ![The type specimen, dark](screenshots/typography/specimen-dark.png)
 ![The type specimen, light](screenshots/typography/specimen-light.png)

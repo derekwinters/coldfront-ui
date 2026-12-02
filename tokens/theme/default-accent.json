@@ -1,0 +1,6 @@
+{
+  "default-accent": {
+    "$value": "{accent.blue}",
+    "$description": "The accent an app gets when it chooses none (docs/spec/color.md, COLOR-031). Changing the default is this one alias."
+  }
+}

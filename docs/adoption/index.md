@@ -1,20 +1,22 @@
 # Adoption guides
 
 One guide per app that uses coldfront-ui. Each is written from that app's own code as it stands
-today: which brand it takes, which of its own files and functions each part of the library
+today: which accent it chooses and what visibly changes, which of its own files and functions each part of the library
 replaces, what it uses that the library does not provide yet, and an order to migrate in that
 keeps the app shippable after every step. Installing is the same for every app and is not
 repeated in the guides: [Getting started](../getting-started.md) has the repository, the token
 and the dependency (Android), and the tarball (web).
 
-| App | Platform | Brand | Today | Guide |
+Every app draws the same theme; an app chooses only its accent ([Theming](../theming.md#accents)).
+
+| App | Platform | Accent | Today | Guide |
 | --- | --- | --- | --- | --- |
-| Simple Water | Compose | `water` | its own `:designsystem` module | [Simple Water](simple-water.md) |
-| Interval Trainer | Compose | `interval` | its own `:designsystem` module | [Interval Trainer](interval-trainer.md) |
-| Simple Stretch | Compose | `stretch` | Material 3 directly, with a `StretchTheme` | [Simple Stretch](simple-stretch.md) |
-| chores (Android) | Compose | `chores` | Material 3 with `ChoresTheme` and the design-tokens Maven artifact | [chores-web-android](chores-web-android.md) |
-| chores (web) | React | `chores` | the design-tokens npm tarball | [chores-web-frontend](chores-web-frontend.md) |
-| Vocabulary | Compose (new) | `vocabulary` | nothing yet | [Vocabulary](vocabulary.md) |
+| Simple Water | Compose | `blue` (the default) | its own `:designsystem` module | [Simple Water](simple-water.md) |
+| Interval Trainer | Compose | `green` | its own `:designsystem` module | [Interval Trainer](interval-trainer.md) |
+| Simple Stretch | Compose | `teal` | Material 3 directly, with a `StretchTheme` | [Simple Stretch](simple-stretch.md) |
+| chores (Android) | Compose | `blue` (the default), a household's palette choosing another | Material 3 with `ChoresTheme` and the design-tokens Maven artifact | [chores-web-android](chores-web-android.md) |
+| chores (web) | React | `blue` (the default), a household's palette choosing another | the design-tokens npm tarball | [chores-web-frontend](chores-web-frontend.md) |
+| Vocabulary | Compose (new) | `violet` | nothing yet | [Vocabulary](vocabulary.md) |
 
 ## What every Compose app does
 
@@ -24,7 +26,8 @@ The steps below are common to the five Android apps; each guide says where its a
    library is built at Kotlin 2.0, Compose BOM 2024.12.01, `minSdk` 26 and `compileSdk` 35
    ([compatibility floor](../spec/build.md#compatibility-floor)); its BOM is an `api` dependency,
    so an app on an older BOM resolves the library's.
-2. **Wrap the root in `ColdfrontTheme`** with the app's brand ([Theming](../theming.md)). It
+2. **Wrap the root in `ColdfrontTheme`**, with the app's accent if it chooses one
+   ([Theming](../theming.md)). It
    provides the colours, spacing and type, and sets Material 3 up underneath from the same roles,
    so a Material widget the app still uses keeps matching while screens move over.
 3. **Move screens to the [components](../components.md)** one at a time. The library's

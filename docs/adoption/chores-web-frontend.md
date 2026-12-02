@@ -1,22 +1,28 @@
 # chores-web-frontend
 
-**Brand:** `chores`
+**Accent:** `blue`
 
 The chores web client (React, Vite, MUI) takes its CSS custom properties, its token module and its
 six palettes from the design-tokens package, `@derekwinters/design-tokens` 0.4.0, installed from a
 GitHub Release tarball of `chores-web-design-tokens`. coldfront-ui supersedes that package and
 ships the same files under its `chores` subpath, the same apart from the generated-file banner
 and the divergences TOK-066 lists (decision 23 in #1,
-[Tokens §5](../spec/tokens.md#5-the-chores-brand)), so switching is a change of package and of
+[Tokens §5](../spec/tokens.md#5-chores-design-tokens-040-layer)), so switching is a change of package and of
 import paths. One thing renders differently, the light red (below); everything else is the same,
 and the app's visual baselines are the check.
 
-## What visibly changes
+That switch is the first of two steps. Since #72 every app draws the same theme, chores included,
+and the colours under the `chores` subpath are deprecated: they are design-tokens 0.4.0's palettes,
+kept only so the package switch changes nothing, and a later release removes them
+([Tokens §5](../spec/tokens.md#5-chores-design-tokens-040-layer)). The second step moves the app's
+colour onto the shared theme ([below](#the-shared-theme)).
+
+## What visibly changes in the package switch
 
 The light red is darker: `error` `#d32f2f` → `#cd2b2b`, in the `paper` palette of `themes.json`
 (the app's default, `DEFAULT_THEME_COLORS`) and in `color.light` of the token module. design-tokens'
 red reached 4.26:1 on `paper`'s background, short of the 4.5:1 text needs; `#cd2b2b` reaches 4.52:1
-(4.98:1 on `surface`), with the same hue (COLOR-014). In the `paper` theme that is everything drawn
+(4.98:1 on `surface`), with the same hue (decision 76 in #1). In the `paper` theme that is everything drawn
 in `var(--error)` or `rgba(var(--error-rgb), …)`: the chore list's "due" badge and delete links,
 form and action-panel error messages and their borders, error toasts, and the delete actions in
 user management and theme settings, and export/import's error notices. The dark theme, `tokens.css` (the dark set) and the other five
@@ -66,16 +72,47 @@ Comments name the old package too (`stylelint.config.mjs`, `NotificationBell.css
 `pages/Notifications.css`, the stories, `docs/visual-regression.md`); they are worth updating so
 the next reader finds the right repository.
 
-## Optional: the role variables
+## The shared theme
 
-coldfront-ui also ships chores as the shared colour roles, `@derekwinters/coldfront-ui/chores/colors.css`
-(`--color-bg`, `--color-accent`, …), the vocabulary every other app uses
-([Theming](../theming.md#on-the-web)). The app does not need them: its runtime theme writes the
-slot variables (`--bg`, `--surface`, `--primary`, …) that `chores/tokens.css` declares, and those
-are what its CSS reads. Moving to the roles would also mean `applyTheme` writing the role variables
-from a palette, which is a change of its own and not part of switching packages.
+The app's colours become the shared theme's, `@derekwinters/coldfront-ui/colors.css`
+(`--color-bg`, `--color-fg`, `--color-accent`, …), with `data-theme` choosing light or dark and
+`data-accent` the accent on `<html>` ([Theming](../theming.md#on-the-web)). chores' own accent is
+`blue`, the default (the launcher icon's blue, close to chores' dark primary `#3574B3`), so the app
+sets no `data-accent` unless a household chooses another.
+
+Today `applyTheme` (`src/utils/theme.js`) writes nine slot variables (`--bg`, `--surface`,
+`--primary`, …) from the household's palette and picks the text set by the background's
+brightness. With the shared theme a palette chooses a mode and an accent, nothing else
+([Colour §8](../spec/color.md#8-chores-palettes)):
+
+| Palette | Mode | Accent |
+| --- | --- | --- |
+| `dark` | dark | `blue` |
+| `light` | light | `blue` |
+| `paper` (the default, `DEFAULT_THEME_COLORS`) | light | `gold` |
+| `pink` | light | `pink` |
+| `frog` | dark | `green` |
+| `charcoal` | dark | `blue` (it has no hue) |
+
+The mode is what the palette's background already implies (the brightness rule `applyTheme` uses).
+What visibly changes: every palette's backgrounds, surfaces, text and status colours become the
+theme's (`#121212`/`#FAFAFA` backgrounds, grey surfaces), so `paper`'s cream, `frog`'s green and
+`pink`'s white backgrounds go, and only the accent tells the palettes apart. The app's CSS reads the
+slot names, so this step maps them onto the roles — `--bg` → `--color-bg`, `--surface` →
+`--color-chip`, `--surface2` → `--color-line`, `--primary` → `--color-accent`, `--secondary` →
+`--color-neutral`, `--accent` → `--color-recovery`, `--error` → `--color-destructive`, `--text` →
+`--color-fg`, `--text-muted` → `--color-dim` (decision 28's mapping) — either by renaming them in
+the stylesheets or by aliasing each slot to its role on `:root`.
 
 ## Gaps
+
+- **Households' own themes.** The theme editor (`ThemeSettings.jsx`) saves palettes of any nine
+  colours, which the shared theme has no place for. Which accent and mode a saved custom theme
+  maps to, or whether the editor becomes an accent picker, is a decision for chores' owner, with
+  the backend's `/theme` API that stores them.
+- **The `-rgb` triplets.** `applyTheme` keeps `--error-rgb`, `--success-rgb`, `--accent-rgb` and
+  `--warning-rgb` for `rgba(var(--*-rgb), alpha)`; `colors.css` declares hex values only, so the
+  app keeps computing those triplets from the role values.
 
 - **Node 20, on 0.1.0 only.** The app builds on Node 20 (`engines`, the `Dockerfile`'s
   `node:20-alpine`, CI's `20.x`). coldfront-ui 0.1.0's `package.json` declares
@@ -94,6 +131,10 @@ from a palette, which is a change of its own and not part of switching packages.
    bug to report against coldfront-ui, not a baseline to re-record.
 3. Update the comments and `docs/visual-regression.md`.
 4. Point the composite gallery job at coldfront-ui (below).
+5. **The shared theme** ([above](#the-shared-theme)): import `colors.css`, map the slot variables
+   onto the roles, and make `applyTheme` set `data-theme` and `data-accent` from the palette by the
+   table above. Re-record the visual baselines and look at every change: this is the step where the
+   app's look changes.
 
 ## The composite gallery job
 

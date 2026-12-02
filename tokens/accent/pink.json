@@ -1,0 +1,14 @@
+{
+  "accent": {
+    "pink": {
+      "$type": "color",
+      "$description": "chores' pink palette primary, #E91E8C. Both modes are adjusted (lightness only, hue kept) to reach 4.5:1 under on-accent.",
+      "dark": {
+        "$value": "#E9208D"
+      },
+      "light": {
+        "$value": "#DB1581"
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * The colour roles in composition. There is no default: read outside a [ColdfrontTheme], it fails
- * (COLOR-053) rather than quietly rendering some brand's colours.
+ * (COLOR-053) rather than quietly rendering some colours.
  */
 internal val LocalColdfrontColors: ProvidableCompositionLocal<ColdfrontColors> = staticCompositionLocalOf {
     error("ColdfrontTheme.colors was read outside a ColdfrontTheme: wrap the content in ColdfrontTheme { }")
@@ -18,7 +18,7 @@ internal val LocalColdfrontColors: ProvidableCompositionLocal<ColdfrontColors> =
 
 /**
  * The root theme (COLOR-050 to COLOR-060, docs/spec/color.md; TYPE-030 to TYPE-032,
- * docs/spec/typography.md). Wrap an app, or a screen, in `ColdfrontTheme(brand) { … }` and read
+ * docs/spec/typography.md). Wrap an app, or a screen, in `ColdfrontTheme { … }` and read
  * [colors], [spacing] and [typography] inside it, the way `MaterialTheme.colorScheme` is read. It
  * also maps the roles and the type styles onto Material 3 underneath, which stays an
  * implementation detail (decision 9 in #1).
@@ -41,23 +41,27 @@ public object ColdfrontTheme {
         get() = LocalColdfrontTypography.current
 
     /**
-     * A brand preset: its dark set when [darkTheme] is true, which by default follows the system's
-     * dark-mode setting (COLOR-051), and its light set otherwise.
+     * The shared theme, the same in every app, in [accent] (COLOR-050): its dark set when
+     * [darkTheme] is true, which by default follows the system's dark-mode setting (COLOR-051), and
+     * its light set otherwise. The accent is the only colour an app chooses.
      */
     @Composable
     public operator fun invoke(
-        brand: ColdfrontBrand,
+        accent: ColdfrontAccent = ColdfrontAccent.Default,
         darkTheme: Boolean = isSystemInDarkTheme(),
         spacing: Spacing = Spacing.Default,
         typography: ColdfrontTypography = ColdfrontTypography.Default,
         content: @Composable () -> Unit,
     ) {
-        invoke(colors = brand.colors(darkTheme), spacing = spacing, typography = typography, content = content)
+        invoke(colors = themeColors(accent, darkTheme), spacing = spacing, typography = typography, content = content)
     }
 
-    /** The given colours, unchanged: an app's own, or chores' runtime palette (COLOR-052). */
+    /**
+     * The given colours, unchanged (COLOR-052). Internal: an app chooses an accent, never its own
+     * colours; the library's tests draw with colours no accent uses.
+     */
     @Composable
-    public operator fun invoke(
+    internal operator fun invoke(
         colors: ColdfrontColors,
         spacing: Spacing = Spacing.Default,
         typography: ColdfrontTypography = ColdfrontTypography.Default,

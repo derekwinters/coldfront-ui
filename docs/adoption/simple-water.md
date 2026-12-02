@@ -1,11 +1,22 @@
 # Simple Water
 
-**Brand:** `water`
+**Accent:** `blue`
 
 Simple Water already builds its screens from a design system of its own, the `:designsystem`
 module (`com.derekwinters.water.designsystem`), which is one of the two modules coldfront-ui was
 merged from. Adopting the library is mostly a change of imports and of a few parameters, then
 deleting the module. The app is dark-only today.
+
+## Its accent
+
+Simple Water takes the default accent, `blue`: `ColdfrontTheme { … }` with no `accent`. The theme
+is the neutral set the app already ships, so its background, text, surfaces and every other role
+are unchanged. What visibly changes is the blue in dark mode: the app's `#1361A7` reaches only
+2.4:1 on `chip` and 2.9:1 on `bg`, so the accent is `#5B9FE0`, the launcher icon's own night blue
+(a lighter blue of the same hue), and the ink on it is the theme's `#121212` rather than `fg`, so
+primary buttons, toggles and selected chips are a lighter blue with dark text, and so are the
+history bars and the "Goal met" text (`HistoryScreen`, `HomeScreen`).
+The light mode keeps `#1361A7` ([Colour §7](../spec/color.md#7-values)).
 
 ## Add the dependency
 
@@ -19,7 +30,7 @@ now has `implementation(project(":designsystem"))`. The app is already at the li
 
 | Simple Water today | coldfront-ui |
 | --- | --- |
-| `AppTheme { … }` in `MainActivity.onCreate` | `ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true) { … }` |
+| `AppTheme { … }` in `MainActivity.onCreate` | `ColdfrontTheme(darkTheme = true) { … }` |
 | `AppTheme.colors`, `DesignSystemColors` (`AppTheme.kt`, `DesignSystemColors.kt`) | `ColdfrontTheme.colors`, `ColdfrontColors`: the same ten roles, plus `onAccent`, `success`, `warning` and `points` |
 | `AppTheme.spacing`, `Spacing` (`Spacing.kt`) | `ColdfrontTheme.spacing`, `Spacing`: the same six steps and values |
 | `AppTheme.numericTypography.large` / `.stat` / `.inline` (`NumericTypography.kt`) | `ColdfrontTheme.typography.numericLarge` / `.numericStat` / `.numericInline` |
@@ -27,8 +38,8 @@ now has `implementation(project(":designsystem"))`. The app is already at the li
 | `JetBrainsMono`, `res/font/jetbrains_mono_regular.ttf` | bundled in the library as `coldfront_jetbrains_mono_regular` |
 
 `darkTheme = true` keeps the app dark-only, which `MainActivity` also assumes: it calls
-`enableEdgeToEdge` with `SystemBarStyle.dark` for both bars. The `water` preset has a light set
-too ([Colour](../spec/color.md#water-simple-water)); following the system setting instead means
+`enableEdgeToEdge` with `SystemBarStyle.dark` for both bars. The theme has a light set
+too ([Colour](../spec/color.md#7-values)); following the system setting instead means
 dropping `darkTheme = true` and choosing the bar styles to match.
 
 `WaterNavHost` paints `AppTheme.colors.bg` behind the nav host in a `Box`; that becomes
@@ -38,7 +49,7 @@ dropping `darkTheme = true` and choosing the bar styles to match.
 
 The home-screen widget reads the theme outside composition: `widget/WaterWidget.kt` takes
 `DesignSystemColors.Default` and `Spacing.Default`, and `widget/CupBitmap.kt` takes
-`DesignSystemColors` as a parameter. Those become `ColdfrontBrand.Water.dark` (a plain
+`DesignSystemColors` as a parameter. Those become `ColdfrontAccent.Default.theme(darkTheme = true)` (a plain
 `ColdfrontColors` value, readable anywhere) and `Spacing.Default`. `WaterWidget.kt` also loads the
 font as `com.derekwinters.water.designsystem.R.font.jetbrains_mono_regular`; the library's copy is
 `com.derekwinters.coldfront.ui.R.font.coldfront_jetbrains_mono_regular`. The specification
@@ -75,7 +86,7 @@ The back button's description moves to the caller: the module's `ScreenHeader` l
 passes `ScreenHeaderBack("Back", onBack)` (or a translated string).
 
 `ComponentGallery.kt` and the `@Preview`s in the module have no counterpart: the
-[component gallery](../components.md) on this site shows every component in every brand.
+[component gallery](../components.md) on this site shows every component, and [Theming](../theming.md#accents) every accent.
 
 ## What will look different
 
@@ -104,12 +115,12 @@ contrast failures; the [decisions](../decisions.md) say why. On Simple Water's s
 ## Migration order
 
 1. Add the dependency beside `:designsystem` and switch `MainActivity` to
-   `ColdfrontTheme(ColdfrontBrand.Water, darkTheme = true)`. Both modules can be on the classpath
+   `ColdfrontTheme(darkTheme = true)`. Both modules can be on the classpath
    at once, since their packages differ; screens still on `:designsystem` read `AppTheme`'s
-   defaults, which are the same dark values.
+   defaults, which are the same dark values but for the lighter blue.
 2. Move the screens one at a time, smallest first: `RemindersScreen`, `HistoryScreen`,
    `FirstRunScreen`, `SettingsScreen`, `HomeScreen`.
-3. Move the widget (`WaterWidget.kt`, `CupBitmap.kt`) to `ColdfrontBrand.Water.dark`.
+3. Move the widget (`WaterWidget.kt`, `CupBitmap.kt`) to `ColdfrontAccent.Default.theme(darkTheme = true)`.
 4. Remove `:designsystem` from `settings.gradle.kts` and delete the module with its tests
    (`ColorSchemeMappingTest`, `DesignSystemColorsTest`) and its spec, `docs/spec/design-system.md`,
    replacing references to it with links to this site. Re-record the app's screenshots and look at
