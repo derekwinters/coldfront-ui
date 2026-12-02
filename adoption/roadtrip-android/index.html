@@ -1,0 +1,1562 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/adoption/roadtrip-android/">
+      
+      
+        <link rel="prev" href="../vocabulary/">
+      
+      
+        <link rel="next" href="../../spec/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Road Trip - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#road-trip" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Road Trip
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#its-accent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its accent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#its-accent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its accent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="road-trip">Road Trip<a class="headerlink" href="#road-trip" title="Permanent link">&para;</a></h1>
+<p><strong>Accent:</strong> <code>blue</code></p>
+<p>Road Trip (roadtrip-android) has no design system of its own: its screens are Material 3 widgets
+read straight from <code>MaterialTheme</code>, themed by <code>RoadTripTheme</code> in <code>ui/theme/Theme.kt</code>, whose two
+colour schemes are Material's baseline values written out by name (<code>ui/theme/Color.kt</code>, AND-018 and
+AND-019 in its spec). Everything sits inside one shell, <code>ui/AppShell.kt</code>: a
+<code>NavigationSuiteScaffold</code> over the five tabs (Journal, Map, Games, Checklist, Trip) and a
+<code>Scaffold</code> whose one <code>CenterAlignedTopAppBar</code> serves every screen. It supports light and dark
+already, and its user already chooses between them in Settings. Like Simple Stretch it has the most
+to move and the most the library does not provide yet, so its migration is in two phases: first the
+theme, then the screens, as the library's components cover them.</p>
+<h2 id="its-accent">Its accent<a class="headerlink" href="#its-accent" title="Permanent link">&para;</a></h2>
+<p>Road Trip takes the default accent, <code>blue</code>: <code>ColdfrontTheme { … }</code> with no <code>accent</code> (or
+<code>accent = ColdfrontAccent.Blue</code>). Its launcher icon is the map pin in <code>#1361A7</code> with a <code>#818589</code> dot
+(<code>res/drawable/ic_launcher_foreground.xml</code>, held there by <code>LauncherIconPaletteTest</code>), which is the
+default accent's light value as it is; the dark value is <code>#5B9FE0</code>, the icons' night blue
+(<a href="../../spec/color/#7-values">Colour §7</a>). Nothing in the app's theme is blue today: its primary is
+Material's baseline purple, so choosing an accent to match its theme would mean a violet, and
+matching its icon means the blue.</p>
+<p>That makes the accent the largest visible change. Material's purple goes everywhere <code>primary</code> was
+read: <code>#6750A4</code> with white ink in light becomes <code>#1361A7</code> with <code>#FAFAFA</code> ink, and <code>#D0BCFF</code> with
+<code>#381E72</code> ink in dark becomes <code>#5B9FE0</code> with <code>#121212</code> ink. That is the buttons and chips, the
+section headers (<code>SectionHeader</code>), the online icon, "Your turn" and "active", the checklist's
+entered states, the highlighted leg, and the boards' <code>3.dp</code> selected and on-turn borders
+(<code>Boards.kt</code>).</p>
+<p>Everything else becomes the shared theme. Dark <code>bg</code> goes from <code>#141218</code> to <code>#121212</code> and light from
+<code>#FEF7FF</code> to <code>#FAFAFA</code>; the purple-tinged surfaces, text and outlines become plain greys; and the
+error red becomes <code>destructive</code>, <code>#E53D39</code>/<code>#C62828</code> instead of <code>#F2B8B5</code>/<code>#B3261E</code>
+(<a href="../../spec/color/#7-values">Colour §7</a>).</p>
+<h2 id="add-the-dependency">Add the dependency<a class="headerlink" href="#add-the-dependency" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../getting-started/#android-gradle">Getting started</a>: the GitHub Packages repository goes
+in <code>settings.gradle.kts</code> beside <code>google()</code> and <code>mavenCentral()</code> (the app sets
+<code>FAIL_ON_PROJECT_REPOS</code>, so it cannot go anywhere else), and <code>:app</code> takes the dependency. The app is
+at the library's floor already (Kotlin 2.0.21, Compose BOM 2024.12.01, <code>minSdk</code> 26, <code>compileSdk</code>
+35). Keep the app's own <code>androidx.compose.material3</code> dependency while any screen still uses a
+Material widget: the library uses Material 3 internally and does not expose it. The <code>core</code> build
+is untouched: it holds no UI.</p>
+<h2 id="the-theme">The theme<a class="headerlink" href="#the-theme" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Road Trip today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RoadTripTheme(themeMode) { Surface { … } }</code> in <code>MainActivity.onCreate</code></td>
+<td><code>ColdfrontTheme(palette = …) { … }</code>, with the palette from the theme preference (below); the <code>Surface</code> goes, since every layout paints <code>bg</code></td>
+</tr>
+<tr>
+<td><code>AppLightColorScheme</code>, <code>AppDarkColorScheme</code> and the 72 values in <code>Color.kt</code> they are built from</td>
+<td>the shared theme with the <code>blue</code> accent (above); <code>Color.kt</code> keeps only the board palette</td>
+</tr>
+<tr>
+<td><code>colorSchemeFor(theme)</code></td>
+<td>done inside <code>ColdfrontTheme</code>; not part of the API</td>
+</tr>
+<tr>
+<td><code>MaterialTheme.colorScheme.primary</code>, <code>.onSurfaceVariant</code>, <code>.error</code>, …</td>
+<td><code>ColdfrontTheme.colors.accent</code>, <code>.dim</code>, <code>.destructive</code>, …</td>
+</tr>
+<tr>
+<td><code>MaterialTheme.typography.titleMedium</code>, <code>.bodyMedium</code>, <code>.labelSmall</code>, …</td>
+<td><code>AppText(text, role = …)</code> in a <a href="../../theming/#typography">text role</a></td>
+</tr>
+<tr>
+<td><code>BoardColors</code>, <code>LightBoardColors</code>, <code>DarkBoardColors</code>, <code>LocalBoardColors</code> (<code>BoardColors.kt</code>)</td>
+<td>stay the app's: board squares and piece inks are not roles. <code>RoadTripTheme</code>'s provider moves next to <code>ColdfrontTheme</code>, choosing by <code>palette.isDark(isSystemInDarkTheme())</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The theme preference is a palette.</strong> Settings already offers Light, Dark and System
+(<code>ThemeChoices</code>, ANDSET-007), one choice per device kept in DataStore, and resolves it with
+<code>ThemeResolver</code> (ANDSET-008). Those are three of the library's palettes: <code>ThemeMode.LIGHT</code> is
+<code>ColdfrontPalette.Light</code>, <code>DARK</code> is <code>ColdfrontPalette.Dark</code> and <code>SYSTEM</code> is
+<code>ColdfrontPalette.System</code>, the default, which follows the system between the two. So the root
+becomes <code>ColdfrontTheme(palette = themeMode.toPalette())</code>, and <code>ThemeResolver</code> is needed only for
+what the app draws outside the theme, the board palette, which <code>palette.isDark(systemDark)</code> answers
+the same way (<a href="../../theming/#letting-the-user-choose">Theming</a>). The app can stop there. It can
+also offer every palette (Frog, Navy, Paper and Pink beside the three) by storing
+<code>ColdfrontPalette.name</code> instead of its own <code>ThemeMode</code>, with a <code>SelectField</code> or <code>RadioGroup</code> of
+<code>ColdfrontPalette.entries</code> as the picker; that changes ANDSET-007's three options, so it is the
+owner's call, and nothing requires it.</p>
+<p><code>ColdfrontTheme</code> sets up <code>MaterialTheme</code> underneath from the same roles, so the Material widgets
+keep working after the first step. It maps only some of Material's slots: <code>primary</code>, <code>onPrimary</code>,
+<code>background</code>, <code>onBackground</code>, <code>surface</code>, <code>onSurface</code>, <code>surfaceVariant</code> (to <code>chip</code>),
+<code>onSurfaceVariant</code> (to <code>dim</code>), <code>outline</code> (to <code>line</code>), <code>error</code> and <code>onError</code>. The rest are
+Material's baseline values, which are what Road Trip's <code>Color.kt</code> holds already, so they keep their
+colours exactly; what changes is that they are now purple and pink beside a blue accent and grey
+surfaces. The app reads several of them:</p>
+<ul>
+<li><code>primaryContainer</code>: the spotted bingo cells (<code>BingoCellBox</code>), the last move on the tic-tac-toe,
+  ultimate and Four in a Row boards (<code>LastMoveShade.MARK_FILL</code>), and the last guessed hangman key;</li>
+<li><code>secondaryContainer</code>: the <code>Avatar</code> circle, the between-trips strip (<code>TripStrip</code> in
+  <code>AppShell.kt</code>) and a finished board's cells;</li>
+<li><code>tertiary</code> and <code>tertiaryContainer</code>: a board's winning cells and line, the staged-move shade
+  (<code>StagedMoveShade.STAGED_MOVE</code>), the journal's "syncing…" and Settings' GPS warning;</li>
+<li><code>errorContainer</code>: <code>OfflineBanner</code> and the map's error strip.</li>
+</ul>
+<p>And <code>outline</code> is now <code>line</code>, a divider's colour: the checklist's not-yet-entered state icon and the
+outlines of an ultimate board's sub-boards fade (<code>dim</code> is the role for an icon that must be
+seen).</p>
+<p>The Material type scale is replaced too: <code>headlineMedium</code> becomes the <code>Title</code> role (20sp, from
+Material's 28: "Who are you?" and "Enter server address" shrink), <code>bodyMedium</code> the <code>Body</code> role (16sp,
+from 14) and <code>labelSmall</code> the <code>Meta</code> role (13sp, from 11), so most text grows.</p>
+<p><strong>Edge to edge.</strong> <code>MainActivity</code> does not call <code>enableEdgeToEdge</code>; the shell's <code>Scaffold</code> keeps the
+content out of the system bars. The library's layouts paint <code>bg</code> behind the bars and inset their
+content themselves, so the activity calls <code>enableEdgeToEdge()</code> before <code>setContent</code> once the shell
+is on them, and nothing in the app pads for the bars.</p>
+<h2 id="the-components">The components<a class="headerlink" href="#the-components" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Road Trip today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NavigationSuiteScaffold</code> over the five <code>TopDestination</code>s (<code>AppShell</code>): a bottom bar on a phone, a navigation rail on a tablet (AND-004)</td>
+<td><code>NavigationBarLayout(destinations.map { NavigationBarItem(it.label, it.icon) }, selectedIndex = destinations.indexOfFirst { it.routePattern == currentRoute }.takeIf { it &gt;= 0 }, onSelect = { navigate(destinations[it]) }) { NavHost(…) }</code> (<a href="../../spec/components/#22-navigation-bar-and-badges">COMP-220</a>). Five tabs is the bar's most; a detail route (a board, Settings, trip history) selects none and keeps the bar, as today. It is a bottom bar at every width: the rail goes (a gap, below). The fade-through and shared-axis transitions (AND-011) stay the <code>NavHost</code>'s</td>
+</tr>
+<tr>
+<td>The shell's one <code>CenterAlignedTopAppBar</code>, titled by <code>titleFor(route)</code>, with <code>OnlineBadge</code> and a Settings <code>IconButton</code></td>
+<td>each screen's own header, from its layout: <code>ListLayout(title = "Journal", action = ScreenHeaderAction.Icon(Icons.Filled.Settings, "Settings") { … })</code>. The header takes one action and one line of title, so the "On the road: …" line and the online icon have no place in it (a gap, below)</td>
+</tr>
+<tr>
+<td><code>Scaffold</code> around the five tabs and the detail screens</td>
+<td>the layouts: <code>ListLayout</code> for a list of like items (Checklist, Trip, trip history, Games, Settings), <code>FormLayout</code> for one step (<code>ServerSetupScreen</code>, <code>FirstRunSetup</code>), and <code>FullBleedLayout</code> holding a <code>ScreenHeader</code> for a screen that is not a list (Map, a board, Replay, Bingo, the profile grid, and Journal with its composer under the list)</td>
+</tr>
+<tr>
+<td>No back button on the detail routes (the system back only)</td>
+<td>optionally <code>back = ScreenHeaderBack("Back") { navController.popBackStack() }</code> on Board, Replay, Bingo, trip history and Settings; the trip history's "All trips" <code>TextButton</code> becomes its back</td>
+</tr>
+<tr>
+<td><code>SectionHeader</code> (<code>ui/common/Ui.kt</code>: <code>titleMedium</code> in <code>primary</code>)</td>
+<td><code>AppText(text, role = TextRole.Section)</code>, the library's section label (13sp bold in <code>dim</code>), or <code>AppText(text, role = TextRole.BodyStrong, color = ColdfrontTheme.colors.accent)</code> to stay as it is; the app's choice</td>
+</tr>
+<tr>
+<td><code>SingleChoiceChips</code> (<code>ui/common/Ui.kt</code>, AND-013): a <code>FlowRow</code> of <code>FilterChip</code>s with a check on the selected one</td>
+<td><code>ChoiceChips(options.map(label), isSelected = { options[it] == selected }, onToggle = { onSelect(options[it]) })</code>: the theme (three), the role (Kid, Parent) and the game mode (two) fit one row; the six game types go in rows of <code>columns = 2</code> in the new-game dialog. Chips are equal widths and 48dp tall, the selected one an <code>accent</code> fill with no check, which AND-013 in the app's spec describes and has to change with it</td>
+</tr>
+<tr>
+<td><code>Switch</code> (Settings' tracker, <code>ConfigTuningForm</code>'s <code>SwitchRow</code>s, <code>ProfileAdminSection</code>'s open creation, the board's "Confirm move before making it", the new-game dialog's dictionary)</td>
+<td><code>Toggle(checked, onCheckedChange, contentDescription = …)</code>; a labelled row is a <code>StockListItem(label, trailingContent = { Toggle(…) })</code></td>
+</tr>
+<tr>
+<td><code>IconButton</code> (the journal's and lobby's Refresh, the journal's Post, the map's Move up, Move down and Remove, Edit in <code>ProfileAdminSection</code>, the profile picker's server address)</td>
+<td><code>StatusIconButton(icon, contentDescription, onClick)</code></td>
+</tr>
+<tr>
+<td><code>IconButton</code> for Step back, Play/Pause and Step forward (<code>ReplayScreen</code>)</td>
+<td><code>TransportIconButton</code></td>
+</tr>
+<tr>
+<td><code>FloatingActionButton</code> with <code>Add</code> (<code>GamesScreen</code>'s New game)</td>
+<td><code>FabIconButton(Icons.Filled.Add, "New game", …)</code> in <code>ListLayout</code>'s <code>bottomSlot</code>; the list's <code>FAB_CLEARANCE_DP</code> padding stays the app's</td>
+</tr>
+<tr>
+<td><code>Button</code> (Retry and Create profile on the profile picker, Continue on server setup)</td>
+<td><code>PrimaryButton</code>, or <code>FormLayout</code>'s one primary action</td>
+</tr>
+<tr>
+<td><code>TextButton</code> on a screen or a card: Open, Join, Accept, Spectate and Replay (<code>GameRow</code>), Load older entries, Past trips, Plan the next trip, the planned-trip card's three actions, End leg, Save server address, Save tuning, Switch profile, Add profile, Add family member, Confirm and Cancel on the board</td>
+<td><code>TextButton(text, onClick, enabled = …)</code>, with <code>fg</code> text rather than Material's <code>primary</code>. A screen's one main action can be a <code>PrimaryButton</code> instead, such as Save tuning or the board's Confirm</td>
+</tr>
+<tr>
+<td><code>TextButton</code> with an <code>Add</code> icon: Address / coordinates (<code>DestinationPanel</code>)</td>
+<td><code>TextButton("+ Address / coordinates", …)</code>: the library's text buttons are text only</td>
+</tr>
+<tr>
+<td><code>TextButton</code> as a dialog's <code>confirmButton</code> and <code>dismissButton</code> (every dialog in <code>TripDialogs.kt</code>, the stop-name, plate, resign, end-leg, server, member and profile dialogs)</td>
+<td><code>AlertDialog(title, confirmText, onConfirm, onDismissRequest, cancelText = …)</code>: the affirmative is a filled <code>PrimaryButton</code> and the dismissal (Cancel, Not yet, Keep it, Keep going) <code>dim</code> text. Delete plan and Remove (a spotted plate) take <code>isConfirmDestructive = true</code>; Save stays disabled while a name is blank with <code>confirmEnabled</code>. A dialog with a sentence and a field, such as <code>StartTripDialog</code>, puts both in <code>content</code>, since the dialog takes <code>text</code> or <code>content</code>, not both. The plate's detail dialog shows only Close when the plate cannot be removed: <code>confirmText = "Close"</code> with no <code>cancelText</code></td>
+</tr>
+<tr>
+<td><code>OutlinedTextField</code> for text (the composer, server address, stop name, trip name, approximate start, address search, destination name, latitude and longitude, word or phrase, member name, avatar)</td>
+<td><code>TextField(value, onValueChange, contentDescription)</code>. There is no floating <code>label</code>: it becomes the <code>contentDescription</code>, and the visible hint a <code>placeholder</code> ("Write something…", "http://…") or an <code>AppText</code> above the field. The server address keeps <code>keyboardType = KeyboardType.Uri</code>; latitude and longitude stay text fields, since <code>NumberField</code> keeps only digits and a coordinate has a sign and a point. <code>supportingText</code> (the composer's count, the hangman word's "Looks good") becomes an <code>AppText</code> in <code>Meta</code> under the field. Inside <code>AlertDialog</code> the field rests on <code>bg</code> (COMP-136)</td>
+</tr>
+<tr>
+<td><code>OutlinedTextField</code> for whole numbers (<code>ConfigTuningForm</code>'s ping interval and minimum city population)</td>
+<td><code>NumberField(value, onValueChange, contentDescription, suffix = "s")</code>; the radii and the stop duration are decimals and stay <code>TextField</code>s with <code>keyboardType = KeyboardType.Decimal</code>. The bounds check stays the app's (<code>ConfigBounds</code>)</td>
+</tr>
+<tr>
+<td>The planned start, free text ("~ early August", ANDTRIP-006)</td>
+<td>a <code>TextField</code>, as now: it is not a date, so <code>DatePicker</code> does not apply</td>
+</tr>
+<tr>
+<td><code>RadioButton</code> rows with an <code>Avatar</code> (the new-game dialog's "Challenge who?")</td>
+<td><code>RadioGroup(otherProfiles.map { it.name }, selectedIndex, onSelect)</code>; the options are text, so the avatars go</td>
+</tr>
+<tr>
+<td><code>Card</code> holding text (the journal's rows, the trip and trip-history summaries, <code>GameRow</code>, the bingo entry, a past trip's journal entries, the planned-trip card, the map's status overlay)</td>
+<td><code>Card(Modifier.fillMaxWidth()) { … }</code> without the 12dp or 16dp padding, which the card now applies (<code>spacing.md</code>); with <code>onClick</code> (a journal row that opens a target, a past trip) the whole card is one button. A journal stop's long press to copy its coordinates stays the app's <code>combinedClickable</code> on the card's modifier</td>
+</tr>
+<tr>
+<td><code>OutlinedCard</code> (<code>LegCard</code>)</td>
+<td><code>Card</code>: a <code>chip</code> fill instead of an outline. The highlighted leg's <code>2.dp</code> <code>primary</code> border has no counterpart (a gap, below)</td>
+</tr>
+<tr>
+<td><code>CircularProgressIndicator</code> (a board and a replay loading, the profile picker loading)</td>
+<td><code>LoadingSpinner()</code></td>
+</tr>
+<tr>
+<td>The checklist's state, city and stop rows: a clickable <code>Row</code> of an icon, the name and its dates</td>
+<td><code>StockListItem(headline, supportingText = …, trailingContent = { … })</code> with the app's <code>clickable</code>, or <code>combinedClickable</code> for a stop's "Name this stop", on its <code>modifier</code>. <code>StockListItem</code> has no leading slot, so the entered and not-entered icons and the stop's place icon move into the text or the trailing content</td>
+</tr>
+<tr>
+<td><code>ProfileAdminSection</code>'s rows: an <code>Avatar</code>, the name and an Edit <code>IconButton</code></td>
+<td><code>StockListItem(profile.name, supportingText = role, trailingContent = { StatusIconButton(Icons.Filled.Edit, "Edit ${profile.name}", …) })</code>; the avatar has no slot</td>
+</tr>
+<tr>
+<td><code>Text(…, color = MaterialTheme.colorScheme.error)</code> for an error (a failed load, a trip error, a bounds error)</td>
+<td><code>AppText(…, color = ColdfrontTheme.colors.destructive)</code></td>
+</tr>
+<tr>
+<td>Settings' GPS warning in <code>tertiary</code></td>
+<td><code>AppText(…, role = TextRole.Meta, color = ColdfrontTheme.colors.warning)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gaps">Gaps<a class="headerlink" href="#gaps" title="Permanent link">&para;</a></h2>
+<p>What Road Trip uses that the library has no component for. Each stays the app's, or a Material
+widget inside <code>ColdfrontTheme</code>, until the library has one.</p>
+<ul>
+<li><strong>The navigation rail.</strong> <code>NavigationSuiteScaffold</code> shows a rail on medium and expanded widths
+  (AND-004); <code>NavigationBarLayout</code> is a bottom bar at every width. Moving to it means amending
+  AND-004, or keeping the suite scaffold until the library has a rail.</li>
+<li><strong>The shell's top bar.</strong> <code>ScreenHeader</code> takes one line of title and one action. The shell's bar
+  has two lines (the active trip's "On the road: …" over the screen's title, ANDTRIP-009) and two
+  items (<code>OnlineBadge</code>, a status icon that is not a button, and Settings), and the journal and lobby
+  add a Refresh beside it. Where the trip's name and the online state go once each screen draws its
+  own header, or whether the bar stays the app's, with the library's <code>StatusIconButton</code>s in it, as
+  chores' does, is the owner's call.</li>
+<li><strong>The strips above the screens.</strong> <code>TripStrip</code> and the planned-trip card sit in the shell, above
+  the <code>NavHost</code>; the screen layouts each start at the top of the window with their own header, so
+  something drawn above them has to pad for the status bar itself. Each could move into the screens
+  instead (the journal's list, say), which changes ANDTRIP-001 and ANDTRIP-006.</li>
+<li><strong>The banners.</strong> <code>OfflineBanner</code> and the map's error strip are filled <code>errorContainer</code>, and
+  <code>TripStrip</code> <code>secondaryContainer</code>; no role carries either, and the library has no banner or warning
+  surface (Simple Stretch's warning card is the same gap).</li>
+<li><strong>Tabs.</strong> The lobby's Active and Finished (<code>PrimaryTabRow</code>, <code>GamesScreen</code>). Two <code>ChoiceChips</code> would
+  do the same job, looking like chips, not tabs.</li>
+<li><strong>Pull to refresh.</strong> <code>PullToRefreshBox</code> in <code>GamesScreen</code>; its Refresh button covers the same
+  action.</li>
+<li><strong>The slider.</strong> <code>ReplayScreen</code>'s scrubber is a Material <code>Slider</code>.</li>
+<li><strong>A grid.</strong> <code>ListLayout</code>'s content is a lazy list; the bingo card and the profile picker are
+  <code>LazyVerticalGrid</code>s, which a <code>FullBleedLayout</code> holds with a <code>ScreenHeader</code> above.</li>
+<li><strong>A list with a docked bottom bar.</strong> The journal's composer sits under its list; <code>ListLayout</code>'s
+  bottom slot draws over the list in a corner, for a FAB or an undo bar, so the journal is a
+  <code>FullBleedLayout</code> of a <code>ScreenHeader</code>, its <code>LazyColumn</code> and the composer.</li>
+<li><strong>Coloured and outlined cards.</strong> The bingo cells (<code>primaryContainer</code> when spotted,
+  <code>surfaceVariant</code> when not) and the highlighted leg's <code>primary</code> border: <code>Card</code> takes no colour,
+  outline or shape.</li>
+<li><strong>The avatar.</strong> <code>Avatar</code>, an emoji on a <code>secondaryContainer</code> circle, stays the app's, recoloured
+  from the theme's roles; <code>StockListItem</code> and <code>RadioGroup</code> have no place for it.</li>
+<li><strong>The boards.</strong> <code>Boards.kt</code> draws every board itself and stays the app's, with <code>BoardColors</code>. Its
+  highlights read Material slots that are no roles (<code>primaryContainer</code>, <code>secondaryContainer</code>,
+  <code>tertiary</code>, <code>tertiaryContainer</code>); the board palette, which exists for colours with no role, is
+  their natural home. The hangman keyboard's keys are <code>OutlinedButton</code>s, the last guess filled
+  <code>primaryContainer</code>; <code>SecondaryButton</code> is dashed and takes no fill, so the keys stay the app's.</li>
+<li><strong>The map.</strong> osmdroid's <code>MapView</code> in an <code>AndroidView</code>, its markers (<code>res/drawable/ic_map_*.xml</code>)
+  and its breadcrumb's paint are the app's own; the markers' green, red and blue are not the theme's.</li>
+<li><strong>A field's error.</strong> <code>TextField</code> has no <code>isError</code>; the hangman word's and the tuning form's
+  errors are <code>AppText</code> in <code>destructive</code> under the field.</li>
+</ul>
+<h2 id="migration-order">Migration order<a class="headerlink" href="#migration-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The theme.</strong> Replace <code>RoadTripTheme</code> with <code>ColdfrontTheme(palette = themeMode.toPalette())</code> in
+   <code>MainActivity</code>, providing <code>LocalBoardColors</code> beside it from <code>palette.isDark(isSystemInDarkTheme())</code>
+   so <code>NoRawColorLiteralsTest</code>'s AND-019 check still finds the system flag read only in the theme
+   package. Delete the colour schemes and their values from <code>Color.kt</code> and <code>Theme.kt</code>, and
+   <code>AppThemeTest</code>'s scheme tests; keep its board-palette tests. Amend AND-018 and AND-019 in the
+   app's spec: the theme is no longer Material's baseline.</li>
+<li><strong>Reads of the theme.</strong> Replace <code>MaterialTheme.colorScheme.*</code> with <code>ColdfrontTheme.colors.*</code> and
+   <code>Text(style = MaterialTheme.typography.*)</code> with <code>AppText</code> roles, screen by screen. This is where
+   the unmapped slots above get a role chosen for them, and the boards' highlights a place in
+   <code>BoardColors</code> (<code>BoardShadeColorsTest</code> moves with them).</li>
+<li><strong>The shell.</strong> Decide the top bar and the strips (the gaps above), then put <code>NavigationBarLayout</code>
+   around the <code>NavHost</code>, call <code>enableEdgeToEdge()</code>, and drop the <code>Scaffold</code>s, if AND-004 is amended;
+   otherwise this step waits for a rail. Do it before the screens, so each screen moved onto a
+   layout already ends at the bar.</li>
+<li><strong>The screens the library covers</strong>: <code>ServerSetupScreen</code> and <code>FirstRunSetup</code> (<code>FormLayout</code> and a
+   <code>TextField</code>), <code>SettingsScreen</code> with <code>ConfigTuningForm</code> and <code>ProfileAdminSection</code> (list rows,
+   toggles, fields and chips), <code>ChecklistScreen</code>, <code>TripScreen</code> and <code>TripsScreen</code> (list rows and
+   cards), and every dialog in <code>TripDialogs.kt</code>, each onto <code>ListLayout</code> or <code>AlertDialog</code>.</li>
+<li><strong>The rest</strong> — <code>JournalScreen</code> (its composer under the list), <code>MapScreen</code>, <code>GamesScreen</code> (its
+   tabs and pull to refresh stay), <code>CreateGameDialog</code>, <code>BoardScreen</code> (its toggle, spinner and buttons;
+   the boards stay), <code>ReplayScreen</code> (its transport buttons; the slider stays), <code>BingoScreen</code> and
+   <code>ProfilePickerScreen</code> (their grids, in <code>FullBleedLayout</code>) — as the gaps above are filled. Remove
+   the app's <code>material3</code> and <code>material3-adaptive-navigation-suite</code> dependencies when nothing imports
+   them, and <code>SingleChoiceChips</code>, <code>OfflineBanner</code> and <code>SectionHeader</code> from <code>ui/common/Ui.kt</code> when
+   nothing calls them.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

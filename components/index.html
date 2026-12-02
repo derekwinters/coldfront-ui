@@ -1,0 +1,2588 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/components/">
+      
+      
+        <link rel="prev" href="../theming/">
+      
+      
+        <link rel="next" href="../adoption/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Components - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#components" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Components
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Buttons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#primarybutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PrimaryButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#secondarybutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecondaryButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#destructivebutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DestructiveButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#textbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TextButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statusiconbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatusIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transporticonbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TransportIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fabiconbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FabIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#toggle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toggle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuestepper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueStepper
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#countstepper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CountStepper
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choicechips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ChoiceChips
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numberfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumberField
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#textfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TextField
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#durationscrollpicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DurationScrollPicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#date-and-time-pickers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Date and time pickers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Date and time pickers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#datepicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DatePicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#timepicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TimePicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checkbox-and-radio-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkbox and radio buttons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Checkbox and radio buttons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checkbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkbox
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checkboxrow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CheckboxRow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#radiogroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RadioGroup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#divider-and-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Divider and card
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Divider and card">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#horizontaldivider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HorizontalDivider
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Card
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#menus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Menus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dropdownmenu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DropdownMenu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dropdownmenuitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DropdownMenuItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#selectfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelectField
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Navigation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#navigationbarlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationBarLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#badge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Badge
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#screen-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screen structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Screen structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#screenheader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScreenHeader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stocklistitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StockListItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#listlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ListLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fullbleedlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FullBleedLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#formlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FormLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feedback
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feedback">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#alertdialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AlertDialog
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#undobar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UndoBar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#progressring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProgressRing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Progress">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#progressbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProgressBar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loadingspinner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingSpinner
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apptext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AppText
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numerictext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumericText
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Buttons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#primarybutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PrimaryButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#secondarybutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecondaryButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#destructivebutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DestructiveButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#textbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TextButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statusiconbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatusIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transporticonbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TransportIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fabiconbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FabIconButton
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#toggle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toggle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuestepper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueStepper
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#countstepper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CountStepper
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choicechips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ChoiceChips
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numberfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumberField
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#textfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TextField
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#durationscrollpicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DurationScrollPicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#date-and-time-pickers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Date and time pickers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Date and time pickers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#datepicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DatePicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#timepicker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TimePicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checkbox-and-radio-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkbox and radio buttons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Checkbox and radio buttons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checkbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checkbox
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checkboxrow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CheckboxRow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#radiogroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RadioGroup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#divider-and-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Divider and card
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Divider and card">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#horizontaldivider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HorizontalDivider
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Card
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#menus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Menus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dropdownmenu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DropdownMenu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dropdownmenuitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DropdownMenuItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#selectfield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelectField
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Navigation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#navigationbarlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationBarLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#badge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Badge
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#screen-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screen structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Screen structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#screenheader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScreenHeader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stocklistitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StockListItem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#listlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ListLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fullbleedlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FullBleedLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#formlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FormLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feedback
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feedback">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#alertdialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AlertDialog
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#undobar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UndoBar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#progressring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProgressRing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Progress">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#progressbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProgressBar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loadingspinner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingSpinner
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apptext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AppText
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numerictext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumericText
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h1>
+<p>Every component the library has, with what it is for and how it looks in the Dark and Light
+palettes, in the default accent (every palette and every accent is on
+<a href="../theming/#palettes">Theming</a>). The images are the committed Roborazzi reference images that every pull request is verified
+against (<a href="../spec/build/#2-pull-request-gates">Android build</a>), so the gallery shows what the
+code draws today, not a mock-up. Each component links to its specification, which has its full
+signature and behaviour.</p>
+<p>What every component shares: it reads colours, spacing and type only from
+<a href="../theming/"><code>ColdfrontTheme</code></a>, so it takes the app's palette and accent without being told; it is at least
+48dp to touch whatever it draws; it is drawn at 0.38 opacity when disabled, with its size
+unchanged; and wherever what it draws is not a label a screen reader can read — an icon, a glyph, a
+toggle — it requires a non-blank description. An input is controlled: it draws the value it is
+given and reports only what the user did. A dialog or a menu never closes itself: it reports, and
+the caller stops showing it (<a href="../spec/components/#invariants">Components</a>).</p>
+<h2 id="buttons">Buttons<a class="headerlink" href="#buttons" title="Permanent link">&para;</a></h2>
+<p>Four text buttons for the actions of a screen, and three icon buttons. Each sheet shows them
+enabled, then disabled, with <code>TextButton</code> once on <code>bg</code> and once on a <code>chip</code> panel, as in a
+dialog's content.</p>
+<p><img alt="buttons, dark" src="../screenshots/components/buttons/dark.png" />
+<img alt="buttons, light" src="../screenshots/components/buttons/light.png" /></p>
+<h3 id="primarybutton"><code>PrimaryButton</code><a class="headerlink" href="#primarybutton" title="Permanent link">&para;</a></h3>
+<p>The single primary action of a screen — Start, Save: <code>onAccent</code> text on an <code>accent</code> fill.
+<a href="../spec/components/#2-buttons">Spec</a></p>
+<h3 id="secondarybutton"><code>SecondaryButton</code><a class="headerlink" href="#secondarybutton" title="Permanent link">&para;</a></h3>
+<p>An optional or additive action — <code>+ Interval</code>, Skip, Custom…: <code>dim</code> text on <code>chip</code> with a dashed
+outline. <a href="../spec/components/#2-buttons">Spec</a></p>
+<h3 id="destructivebutton"><code>DestructiveButton</code><a class="headerlink" href="#destructivebutton" title="Permanent link">&para;</a></h3>
+<p>A confirmed or saved-state deletion, on a <code>destructive</code> fill. Deleting something undo restores is
+not destructive and uses a plain button. <a href="../spec/components/#2-buttons">Spec</a></p>
+<h3 id="textbutton"><code>TextButton</code><a class="headerlink" href="#textbutton" title="Permanent link">&para;</a></h3>
+<p>Any other labelled action — Clear filters, Mark as read, Previous and Next, Retry: <code>fg</code> text with
+no fill and no outline, on a screen or in a dialog's content. It takes no colour.
+<a href="../spec/components/#2-buttons">Spec</a></p>
+<h3 id="statusiconbutton"><code>StatusIconButton</code><a class="headerlink" href="#statusiconbutton" title="Permanent link">&para;</a></h3>
+<p>A small round icon action on <code>chip</code>, such as a screen's settings. It takes an optional <code>badge</code>, an
+unread count or a dot (<a href="#badge">Badge</a>). <a href="../spec/components/#3-icon-buttons">Spec</a></p>
+<h3 id="transporticonbutton"><code>TransportIconButton</code><a class="headerlink" href="#transporticonbutton" title="Permanent link">&para;</a></h3>
+<p>The running screen's larger round control — play, pause, skip. <a href="../spec/components/#3-icon-buttons">Spec</a></p>
+<h3 id="fabiconbutton"><code>FabIconButton</code><a class="headerlink" href="#fabiconbutton" title="Permanent link">&para;</a></h3>
+<p>The screen's floating action, an <code>accent</code> square with rounded corners, flat; it goes in
+<code>ListLayout</code>'s bottom slot. <a href="../spec/components/#3-icon-buttons">Spec</a></p>
+<h2 id="inputs">Inputs<a class="headerlink" href="#inputs" title="Permanent link">&para;</a></h2>
+<p>Controls that change a value the caller holds. Each sheet shows them enabled and disabled.</p>
+<p><img alt="inputs, dark" src="../screenshots/components/inputs/dark.png" />
+<img alt="inputs, light" src="../screenshots/components/inputs/light.png" /></p>
+<h3 id="toggle"><code>Toggle</code><a class="headerlink" href="#toggle" title="Permanent link">&para;</a></h3>
+<p>An on/off switch, drawn by the library rather than Material's <code>Switch</code>; announced as a switch with
+its state. <a href="../spec/components/#6-toggle">Spec</a></p>
+<h3 id="valuestepper"><code>ValueStepper</code><a class="headerlink" href="#valuestepper" title="Permanent link">&para;</a></h3>
+<p><code>−</code> and <code>+</code> around a label the caller formats, for a value that is not a plain count, such as a
+time of day in 30-minute steps. <a href="../spec/components/#7-steppers">Spec</a></p>
+<h3 id="countstepper"><code>CountStepper</code><a class="headerlink" href="#countstepper" title="Permanent link">&para;</a></h3>
+<p>A <code>ValueStepper</code> for a whole number in a range, with a step; each button disables itself at its end
+of the range. <a href="../spec/components/#7-steppers">Spec</a></p>
+<h3 id="choicechips"><code>ChoiceChips</code><a class="headerlink" href="#choicechips" title="Permanent link">&para;</a></h3>
+<p>A row, or rows, of equal-width chips, single- or multi-select — a day of the week, a unit.
+<a href="../spec/components/#8-choice-chips">Spec</a></p>
+<h3 id="numberfield"><code>NumberField</code><a class="headerlink" href="#numberfield" title="Permanent link">&para;</a></h3>
+<p>A numeric text field with an optional suffix (<code>kg</code>, <code>ml</code>) and the keyboard's action.
+<a href="../spec/components/#9-number-field">Spec</a></p>
+<h3 id="textfield"><code>TextField</code><a class="headerlink" href="#textfield" title="Permanent link">&para;</a></h3>
+<p>A free-text field — a name, an address, a few lines of instructions — on one line or several, with
+an optional placeholder, the keyboard it asks for and the keyboard's action. It never takes a
+password. <a href="../spec/components/#17-text-field">Spec</a></p>
+<h3 id="durationscrollpicker"><code>DurationScrollPicker</code><a class="headerlink" href="#durationscrollpicker" title="Permanent link">&para;</a></h3>
+<p>Minutes and seconds on two scrolling drums that clamp at their ends; each drum is one adjustable
+control to a screen reader. <a href="../spec/components/#10-duration-scroll-picker">Spec</a></p>
+<h2 id="date-and-time-pickers">Date and time pickers<a class="headerlink" href="#date-and-time-pickers" title="Permanent link">&para;</a></h2>
+<p>A date or a time of day on scrolling drums, the duration picker's: the date as day, month and year
+in the order the locale writes them, under the date written out in full, and the time as hour and
+minute, with AM and PM on a 12-hour clock. The pickers are content, not dialogs: to choose a date
+in a dialog, put the picker in <code>AlertDialog</code>'s content, hold the date being chosen in your own
+state, and commit it in <code>onConfirm</code>. Each sheet shows the pickers enabled and disabled, and Simple
+Stretch's skip-a-day and reminder-time dialogs.</p>
+<p><img alt="pickers, dark" src="../screenshots/components/pickers/dark.png" />
+<img alt="pickers, light" src="../screenshots/components/pickers/light.png" /></p>
+<div class="highlight"><pre><span></span><code><span class="kd">var</span><span class="w"> </span><span class="nv">pending</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">mutableStateOf</span><span class="p">(</span><span class="n">LocalTime</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="n">AlertDialog</span><span class="p">(</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Reminder time"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">confirmText</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"OK"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">onConfirm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">onConfirm</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="n">onDismissRequest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">onDismiss</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cancelText</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cancel"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">content</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">TimePicker</span><span class="p">(</span><span class="n">pending</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s">"Hour"</span><span class="p">,</span><span class="w"> </span><span class="s">"Minute"</span><span class="p">,</span><span class="w"> </span><span class="s">"AM or PM"</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<h3 id="datepicker"><code>DatePicker</code><a class="headerlink" href="#datepicker" title="Permanent link">&para;</a></h3>
+<p><code>DatePicker(date, onDateChange, dayDescription, monthDescription, yearDescription)</code> with an
+optional <code>minDate</code> and <code>maxDate</code> (Simple Stretch's "today and later" is <code>minDate = today</code>). A
+<code>LocalDate</code> in and out: no milliseconds and no time zone. A day past the end of a new month becomes
+its last, and a date past either end becomes that end.
+<a href="../spec/components/#23-date-and-time-pickers">Spec</a></p>
+<h3 id="timepicker"><code>TimePicker</code><a class="headerlink" href="#timepicker" title="Permanent link">&para;</a></h3>
+<p><code>TimePicker(time, onTimeChange, hourDescription, minuteDescription, periodDescription)</code>, a
+<code>LocalTime</code> to the minute. It follows the device's 12- or 24-hour setting unless you pass
+<code>is24Hour</code>. <a href="../spec/components/#23-date-and-time-pickers">Spec</a></p>
+<h2 id="checkbox-and-radio-buttons">Checkbox and radio buttons<a class="headerlink" href="#checkbox-and-radio-buttons" title="Permanent link">&para;</a></h2>
+<p>Controls for choosing: any number of things, or one of several. Each sheet shows them enabled and
+disabled on <code>bg</code>, and beside them a dialog's panel, where they rest on <code>bg</code> as every input does.
+Checked or selected is an <code>accent</code> fill with an <code>onAccent</code> mark; unchecked or unselected is the
+resting fill inside a <code>dim</code> outline.</p>
+<p><img alt="selection, dark" src="../screenshots/components/selection/dark.png" />
+<img alt="selection, light" src="../screenshots/components/selection/light.png" /></p>
+<h3 id="checkbox"><code>Checkbox</code><a class="headerlink" href="#checkbox" title="Permanent link">&para;</a></h3>
+<p>A checkbox on its own, named by its required <code>contentDescription</code>: the trailing content of a
+<code>StockListItem</code> whose headline and supporting text say what it checks.
+<a href="../spec/components/#18-checkbox-and-radio-buttons">Spec</a></p>
+<h3 id="checkboxrow"><code>CheckboxRow</code><a class="headerlink" href="#checkboxrow" title="Permanent link">&para;</a></h3>
+<p>A checkbox and its label, the whole row one tap target and one checkbox to a screen reader — a
+setting (Every other week), a person in a filter. <a href="../spec/components/#18-checkbox-and-radio-buttons">Spec</a></p>
+<h3 id="radiogroup"><code>RadioGroup</code><a class="headerlink" href="#radiogroup" title="Permanent link">&para;</a></h3>
+<p>One of several labelled options, or none, one to a row or in equal columns — a filter's state, a
+schedule type. For a few short options in a row, <code>ChoiceChips</code> is the other way to choose one.
+<a href="../spec/components/#18-checkbox-and-radio-buttons">Spec</a></p>
+<h2 id="divider-and-card">Divider and card<a class="headerlink" href="#divider-and-card" title="Permanent link">&para;</a></h2>
+<p>A rule between rows and a surface that groups content, both flat and drawn only in the roles: the
+divider is <code>line</code>, the card <code>chip</code>. Each sheet shows a list with dividers, and cards holding stats,
+a person to open, a divider, and inputs, which rest on <code>bg</code> inside a card as they do in a dialog.</p>
+<p><img alt="surfaces, dark" src="../screenshots/components/surfaces/dark.png" />
+<img alt="surfaces, light" src="../screenshots/components/surfaces/light.png" /></p>
+<h3 id="horizontaldivider"><code>HorizontalDivider</code><a class="headerlink" href="#horizontaldivider" title="Permanent link">&para;</a></h3>
+<p>A 1dp <code>line</code> rule as wide as it is allowed — under each list row, between settings sections. It
+takes no space of its own: pad it with its <code>modifier</code>. <a href="../spec/components/#19-divider-and-card">Spec</a></p>
+<h3 id="card"><code>Card</code><a class="headerlink" href="#card" title="Permanent link">&para;</a></h3>
+<p>A <code>chip</code> surface with 12dp corners that pads what it holds by <code>spacing.md</code> — a stat, a log entry,
+a reminder time. With <code>onClick</code> the whole card is one button, read by its text; a button inside it
+keeps its own tap. It has no elevation and no colour to choose. <a href="../spec/components/#19-divider-and-card">Spec</a></p>
+<h2 id="menus">Menus<a class="headerlink" href="#menus" title="Permanent link">&para;</a></h2>
+<p>A menu of actions or filters opened from a trigger, and a field that chooses one value from a
+list. The menu is the library's one anchored overlay: a flat <code>chip</code> panel with a <code>dim</code> outline
+that opens under what opened it. Like the dialog it never closes itself: it reports a tap outside
+or the back gesture, and the caller stops showing it. Each sheet shows chores' user menu, its
+filter menus (a checklist, an empty one and a single choice) and its settings fields, one with its
+menu open and one in a card, where it rests on <code>bg</code>. The panels are drawn in the sheet under their
+triggers rather than in popup windows of their own.</p>
+<p><img alt="menus, dark" src="../screenshots/components/menus/dark.png" />
+<img alt="menus, light" src="../screenshots/components/menus/light.png" /></p>
+<h3 id="dropdownmenu"><code>DropdownMenu</code><a class="headerlink" href="#dropdownmenu" title="Permanent link">&para;</a></h3>
+<p>A popup anchored to the layout it is placed in: put the trigger and the menu in one <code>Box</code>. It
+opens below the trigger, or wherever the window has room, 112 to 280dp wide, and scrolls when it
+is taller than the window allows. It is shown while <code>expanded</code> is true.
+<a href="../spec/components/#21-dropdown-menu-and-select-field">Spec</a></p>
+<h3 id="dropdownmenuitem"><code>DropdownMenuItem</code><a class="headerlink" href="#dropdownmenuitem" title="Permanent link">&para;</a></h3>
+<p>A 48dp row of text with an optional leading icon, or a check for a checklist (<code>checked</code>), which a
+screen reader reads as a checkbox. A tap calls <code>onClick</code> and leaves the menu open: close it in the
+callback when the choice is made. <a href="../spec/components/#21-dropdown-menu-and-select-field">Spec</a></p>
+<h3 id="selectfield"><code>SelectField</code><a class="headerlink" href="#selectfield" title="Permanent link">&para;</a></h3>
+<p>A field showing the chosen option with a drop-down arrow; a tap opens a menu as wide as the field
+with the chosen option checked, and a choice reports its index and closes it. Use it for one value
+from a list too long for chips or radio buttons, such as a timezone or an hour.
+<a href="../spec/components/#21-dropdown-menu-and-select-field">Spec</a></p>
+<h2 id="navigation">Navigation<a class="headerlink" href="#navigation" title="Permanent link">&para;</a></h2>
+<p>A bottom navigation bar between an app's three to five top-level screens, and badges, a count or
+a dot, on its items and on a status icon button. The bar is drawn by a layout around the app's
+navigation host, so it stays still while the screens change; it is <code>chip</code> with an <code>accent</code>
+indicator behind the selected item's icon. The layout insets the bar for the system navigation bar
+and consumes that inset for the screens inside, so each screen, one of the screen layouts, ends at
+the bar and pads nothing for it. Each sheet shows chores' bar with a count on Chores, the same bar
+with Chores selected and more than 99 due, Simple Stretch's bar with its filled selected icon and a
+label too long for its item, and badges on status icon buttons, the last disabled.</p>
+<p><img alt="navigation, dark" src="../screenshots/components/navigation/dark.png" />
+<img alt="navigation, light" src="../screenshots/components/navigation/light.png" /></p>
+<h3 id="navigationbarlayout"><code>NavigationBarLayout</code><a class="headerlink" href="#navigationbarlayout" title="Permanent link">&para;</a></h3>
+<p><code>NavigationBarLayout(items, selectedIndex, onSelect) { NavHost(…) }</code>: each <code>NavigationBarItem</code>
+has a label, an icon, an optional icon for when it is selected and an optional badge. A tap reports
+the item's index, the selected one's too, and the bar shows whatever <code>selectedIndex</code> the caller
+passes, or none for <code>null</code>. <code>barVisible = false</code> hides the bar on screens opened from a tab, and
+the content keeps its state. <a href="../spec/components/#22-navigation-bar-and-badges">Spec</a></p>
+<h3 id="badge"><code>Badge</code><a class="headerlink" href="#badge" title="Permanent link">&para;</a></h3>
+<p><code>Badge.Count(count, contentDescription)</code> draws the count, or 99+, on a <code>destructive</code> pill;
+<code>Badge.Dot(contentDescription)</code> a 6dp dot. A screen reader says the description, never the bare
+number. Pass one as a <code>NavigationBarItem</code>'s <code>badge</code> or a <code>StatusIconButton</code>'s; with nothing to
+count, pass none. <a href="../spec/components/#22-navigation-bar-and-badges">Spec</a></p>
+<h2 id="screen-structure">Screen structure<a class="headerlink" href="#screen-structure" title="Permanent link">&para;</a></h2>
+<p>A screen's root is one of the three layouts, which paint <code>bg</code> behind the system bars and keep the
+content inside them; nothing else in an app handles the system-bar insets. Each sheet shows a list
+screen, a full-bleed screen and a form screen.</p>
+<p><img alt="structure, dark" src="../screenshots/components/structure/dark.png" />
+<img alt="structure, light" src="../screenshots/components/structure/light.png" /></p>
+<h3 id="screenheader"><code>ScreenHeader</code><a class="headerlink" href="#screenheader" title="Permanent link">&para;</a></h3>
+<p>The 72dp row at the top of a list or form screen: an optional back button, the title, and an
+optional icon or text action. <a href="../spec/components/#11-screen-header">Spec</a></p>
+<h3 id="stocklistitem"><code>StockListItem</code><a class="headerlink" href="#stocklistitem" title="Permanent link">&para;</a></h3>
+<p>A list row: a headline, optional supporting text and optional trailing content such as a <code>Toggle</code>
+or a value. <a href="../spec/components/#12-stock-list-item">Spec</a></p>
+<h3 id="listlayout"><code>ListLayout</code><a class="headerlink" href="#listlayout" title="Permanent link">&para;</a></h3>
+<p>A header over a scrolling list, with an optional bottom slot for a FAB — for a collection of like
+items. <a href="../spec/components/#13-screen-layouts">Spec</a></p>
+<h3 id="fullbleedlayout"><code>FullBleedLayout</code><a class="headerlink" href="#fullbleedlayout" title="Permanent link">&para;</a></h3>
+<p>A free composition with no header and no list — for a screen that is one focal element, such as a
+running countdown. <a href="../spec/components/#13-screen-layouts">Spec</a></p>
+<h3 id="formlayout"><code>FormLayout</code><a class="headerlink" href="#formlayout" title="Permanent link">&para;</a></h3>
+<p>An optional header, content centred, and one primary action at the bottom — for a screen that asks
+the user to read or confirm something and take one next step. <a href="../spec/components/#13-screen-layouts">Spec</a></p>
+<h2 id="feedback">Feedback<a class="headerlink" href="#feedback" title="Permanent link">&para;</a></h2>
+<p>The dialog (the library's one modal overlay), the undo bar and the progress ring. The dialog panels are
+drawn in the sheet rather than in windows of their own, without the platform's dimming behind
+them.</p>
+<p><img alt="feedback, dark" src="../screenshots/components/feedback/dark.png" />
+<img alt="feedback, light" src="../screenshots/components/feedback/light.png" /></p>
+<h3 id="alertdialog"><code>AlertDialog</code><a class="headerlink" href="#alertdialog" title="Permanent link">&para;</a></h3>
+<p>A confirmation: a title, a sentence or content, Cancel and a filled affirmative, destructive when
+it deletes. It never closes itself. An input in its content rests on <code>bg</code>, so a field or a chip
+shows its box on the panel. <a href="../spec/components/#14-alert-dialog">Spec</a></p>
+<h3 id="undobar"><code>UndoBar</code><a class="headerlink" href="#undobar" title="Permanent link">&para;</a></h3>
+<p>A message with one action, after something undo can restore; it goes in <code>ListLayout</code>'s bottom slot.
+<a href="../spec/components/#15-undo-bar">Spec</a></p>
+<h3 id="progressring"><code>ProgressRing</code><a class="headerlink" href="#progressring" title="Permanent link">&para;</a></h3>
+<p>Progress as a ring with content in the middle, and optionally an outer ring for an ideal pace, with
+ticks. It is 220dp across unless it is given another size, which it draws to fit with the same
+stroke. Announced as a percentage. Its arc is <code>accent</code>, or <code>recovery</code> or <code>neutral</code> with <code>arcRole</code>
+(<code>ArcRole.Recovery</code>, <code>ArcRole.Neutral</code>), for an app that tells phases apart by colour, as Interval
+Trainer's running screen does. <a href="../spec/components/#16-progress-ring">Spec</a></p>
+<p><img alt="progress ring arcs, dark" src="../screenshots/components/progress-ring/dark.png" />
+<img alt="progress ring arcs, light" src="../screenshots/components/progress-ring/light.png" />
+<img alt="progress ring arcs at 176dp, dark" src="../screenshots/components/progress-ring/176-dark.png" />
+<img alt="progress ring arcs at 176dp, light" src="../screenshots/components/progress-ring/176-light.png" /></p>
+<h2 id="progress">Progress<a class="headerlink" href="#progress" title="Permanent link">&para;</a></h2>
+<p>A bar for progress towards a goal, and a spinner for waiting of unknown length. Both are <code>accent</code> on
+a track in the fill an input rests on, <code>chip</code> on a screen and <code>bg</code> in a card or a dialog, and take
+no colour: a status such as "behind" goes in text beside them. Each sheet shows Simple Stretch's
+goals for a day and chores' points towards a goal in a card, and the spinner where chores shows
+one: a loading screen, over a caption, in a card row, and beside a disabled button while a form
+saves. The spinners are drawn at the start of their turn.</p>
+<p><img alt="progress, dark" src="../screenshots/components/progress/dark.png" />
+<img alt="progress, light" src="../screenshots/components/progress/light.png" /></p>
+<h3 id="progressbar"><code>ProgressBar</code><a class="headerlink" href="#progressbar" title="Permanent link">&para;</a></h3>
+<p>A 4dp bar as wide as it is allowed, filled from the start by a fraction from 0 to 1, announced as a
+percentage. <a href="../spec/components/#20-progress-bar-and-loading-spinner">Spec</a></p>
+<h3 id="loadingspinner"><code>LoadingSpinner</code><a class="headerlink" href="#loadingspinner" title="Permanent link">&para;</a></h3>
+<p>A 40dp ring whose quarter arc turns once a second while something loads, announced as in progress;
+it needs no description. Given another size, it draws to fit with the same 4dp stroke.
+<a href="../spec/components/#20-progress-bar-and-loading-spinner">Spec</a></p>
+<h2 id="text">Text<a class="headerlink" href="#text" title="Permanent link">&para;</a></h2>
+<p>Text is drawn in a role, never at a size (<a href="../theming/#typography">Theming</a>). Typography is the same
+in every app; the theme's <code>fg</code> and <code>dim</code> are on its <a href="../theming/#dark-and-light">swatch sheet</a>.</p>
+<p><img alt="The type specimen, dark" src="../screenshots/typography/specimen-dark.png" />
+<img alt="The type specimen, light" src="../screenshots/typography/specimen-light.png" /></p>
+<h3 id="apptext"><code>AppText</code><a class="headerlink" href="#apptext" title="Permanent link">&para;</a></h3>
+<p>Words, in one of the five text roles — <code>Title</code>, <code>Body</code>, <code>BodyStrong</code>, <code>Meta</code>, <code>Section</code> — and the
+role's colour. <a href="../spec/typography/#5-apptext-and-numerictext">Spec</a></p>
+<h3 id="numerictext"><code>NumericText</code><a class="headerlink" href="#numerictext" title="Permanent link">&para;</a></h3>
+<p>A value — a volume, a weight, a count, a time — in one of the three numeric roles, <code>Large</code>, <code>Stat</code>
+and <code>Inline</code>: JetBrains Mono, tabular figures. <a href="../spec/typography/#5-apptext-and-numerictext">Spec</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

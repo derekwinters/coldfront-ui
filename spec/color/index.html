@@ -1,0 +1,2272 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/spec/color/">
+      
+      
+        <link rel="prev" href="../tokens/">
+      
+      
+        <link rel="next" href="../typography/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Colour - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#colour-color" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Colour
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-palettes-and-the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The palettes and the accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-coldfrontaccent-and-coldfrontpalette" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ColdfrontAccent and ColdfrontPalette
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-contrast" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Contrast
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-coldfronttheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. ColdfrontTheme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Values
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Values">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dark-and-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark and Light
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-other-palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The other palettes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The accents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-chores-palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. chores' palettes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-swatch-sheets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Swatch sheets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-palettes-and-the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The palettes and the accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-coldfrontaccent-and-coldfrontpalette" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ColdfrontAccent and ColdfrontPalette
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-contrast" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Contrast
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-coldfronttheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. ColdfrontTheme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Values
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Values">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dark-and-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark and Light
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-other-palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The other palettes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The accents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-chores-palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. chores' palettes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-swatch-sheets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Swatch sheets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="colour-color">Colour (<code>COLOR</code>)<a class="headerlink" href="#colour-color" title="Permanent link">&para;</a></h1>
+<p>The colour roles every app shares, the curated palettes that give them their values, the curated
+accents, and <code>ColdfrontTheme</code>, the root composable that provides them. Every app draws from the
+same set: the same palettes, each the same in every app, and the same accents (#72, replacing the
+per-app brand presets of decision 7 in #1). By default an app follows the system between the
+<strong>Dark</strong> and <strong>Light</strong> palettes in the default accent, so with no choice it looks exactly like every
+other app. What an app may choose, or let its user choose (#75), is a <strong>palette</strong> from a short,
+contrast-checked set (Dark, Light, Frog, Navy, Paper, Pink, grounded in chores' household themes)
+and an <strong>accent</strong> from another; any palette goes with any accent. Dark is the default and light is
+first-class (decision 8): Dark and Light are the system's pair, and each other palette is one or
+the other.</p>
+<p>The values live in the token source (<code>tokens/theme/</code> and <code>tokens/accent/</code>, see
+<a href="../tokens/">Tokens</a>); the build generates them into the web package and into the Kotlin the theme
+is made of. This page is the contract for both.</p>
+<hr />
+<h2 id="invariants">Invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Invariant — a palette is the same in every app.</strong> Every role but <code>accent</code> has one value per
+palette, written once in <code>tokens/theme/&lt;palette&gt;.json</code>, and every app that draws the palette gets
+exactly those values. There is no per-app palette.</p>
+<p><strong>Invariant — an app chooses a palette and an accent, nothing else.</strong> The public API takes a
+palette and an accent from the curated sets (and the system's mode, for the palette that follows
+it); no public entry takes an app's own <code>ColdfrontColors</code>, a <code>Color</code> for a role, or a runtime
+palette. A colour outside the curated sets never reaches the theme.</p>
+<p><strong>Invariant — the choice is the app's.</strong> <code>ColdfrontTheme</code> draws the palette and the accent it is
+given. It does not store, restore or change them: an app that lets its user choose holds the
+choice in its own state and settings and passes it in, as every input holds its value.</p>
+<p><strong>Invariant — the palette and the accent are independent.</strong> Every accent goes with every
+palette: an accent's colour depends only on whether the palette is dark or light, never on which
+palette it is, and no palette carries, forces or forbids an accent. There is no per-palette or
+per-accent exception.</p>
+<p><strong>Invariant — a palette or an accent that fails a pairing cannot be added.</strong> The contrast tests
+(§5, and the component pairings of <a href="../components/">Components</a>) run over every palette with every
+accent, with no list of known gaps. A palette or an accent is added only by passing all of them;
+where a pairing fails, the palette's surfaces move, never the rule.</p>
+<p><strong>Invariant — a component reads colour from the theme, never a literal.</strong> A component reads
+<code>ColdfrontTheme.colors.&lt;role&gt;</code>; it does not name a hex value or an accent.</p>
+<p><strong>Invariant — a value is written once, in its token file.</strong> The palettes and the accents are
+generated from <code>tokens/theme/</code> and <code>tokens/accent/</code>; their values are never repeated by hand in
+Kotlin, CSS or JavaScript. The default accent is one alias, so changing it is a one-line change.</p>
+<p><strong>Invariant — a palette differs in its surfaces.</strong> A palette's character is its surfaces (<code>bg</code>,
+<code>chip</code>, <code>line</code>, and <code>onAccent</code>, which is its <code>bg</code>). Its inks and status colours (<code>fg</code>, <code>dim</code>,
+<code>recovery</code>, <code>neutral</code>, <code>destructive</code>, <code>ideal</code>, <code>success</code>, <code>warning</code>, <code>points</code>) are the Dark or
+Light palette's, by its mode, so a role means the same colour in every palette of a mode; one moves
+only in lightness, and only where the palette's surfaces make it fail §5 (COLOR-017).</p>
+<p><strong>Invariant — Material 3 stays an implementation detail</strong> (decision 9 in #1). <code>ColdfrontTheme</code>
+maps the roles onto a Material <code>ColorScheme</code> internally; no public signature names a Material
+type, so an app builds from these roles, not from <code>MaterialTheme.colorScheme</code>.</p>
+<p><strong>Invariant — an accent keeps its app's hue.</strong> An accent starts from a colour an app ships. Where
+that colour fails §5 in a mode, its HSL hue and saturation are kept and only its lightness moves,
+the least that passes; it is never swapped for another colour, and a pairing is never met by
+changing which role is drawn on it. The tables mark it <em>adjusted</em> with the app's value beside it.</p>
+</blockquote>
+<h2 id="1-the-roles">1. The roles<a class="headerlink" href="#1-the-roles" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>COLOR-001</strong> <code>ColdfrontColors</code> is a value (a data class) of exactly fourteen <code>Color</code> roles, in
+  this order: <code>bg</code>, <code>fg</code>, <code>dim</code>, <code>line</code>, <code>chip</code>, <code>accent</code>, <code>onAccent</code>, <code>recovery</code>, <code>neutral</code>,
+  <code>destructive</code>, <code>ideal</code>, <code>success</code>, <code>warning</code>, <code>points</code>. No role has a default value.</li>
+<li><strong>COLOR-002</strong> The roles are the shared vocabulary of TOK-032: the thirteen roles of decision 7
+  plus <code>on-accent</code>, the ink drawn on an <code>accent</code> fill (primary-button text). Kotlin names a token
+  role in lower camel case (<code>on-accent</code> is <code>onAccent</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bg</code></td>
+<td>The screen background.</td>
+</tr>
+<tr>
+<td><code>fg</code></td>
+<td>Primary text and icons on <code>bg</code>.</td>
+</tr>
+<tr>
+<td><code>dim</code></td>
+<td>Secondary text and icons: captions, hints, inactive labels.</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>Dividers, outlines and track strokes.</td>
+</tr>
+<tr>
+<td><code>chip</code></td>
+<td>Raised fills on <code>bg</code>: chips, fields, cards and steppers.</td>
+</tr>
+<tr>
+<td><code>accent</code></td>
+<td>The chosen accent: primary actions, selection and the active state.</td>
+</tr>
+<tr>
+<td><code>onAccent</code></td>
+<td>Text and icons drawn on an <code>accent</code> fill.</td>
+</tr>
+<tr>
+<td><code>recovery</code></td>
+<td>A second emphasis beside <code>accent</code>, such as a rest or recovery phase.</td>
+</tr>
+<tr>
+<td><code>neutral</code></td>
+<td>A neutral state that is neither <code>accent</code> nor <code>recovery</code>.</td>
+</tr>
+<tr>
+<td><code>destructive</code></td>
+<td>Destructive actions and errors.</td>
+</tr>
+<tr>
+<td><code>ideal</code></td>
+<td>A target or ideal marker, such as the outer ring of a progress ring.</td>
+</tr>
+<tr>
+<td><code>success</code></td>
+<td>A successful outcome.</td>
+</tr>
+<tr>
+<td><code>warning</code></td>
+<td>A caution that needs attention but is not an error.</td>
+</tr>
+<tr>
+<td><code>points</code></td>
+<td>Rewards and points.</td>
+</tr>
+</tbody>
+</table>
+<p><code>onAccent</code> is part of the palette, not of an accent: it is the palette's <code>bg</code> (<code>#121212</code> in Dark,
+<code>#FAFAFA</code> in Light), and every accent is chosen to carry it. Dark accents are light tones and light
+accents dark ones, so a primary button reads the same way whatever the accent and the palette.</p>
+<p><code>recovery</code> stays in the palette too. Its one use is the progress ring's <code>Recovery</code> arc
+(Interval Trainer's rest phase, COMP-155): a phase colour with a meaning of its own, like
+<code>success</code> and <code>warning</code>, not a second brand colour, so it does not follow the accent.</p>
+<h2 id="2-the-palettes-and-the-accents">2. The palettes and the accents<a class="headerlink" href="#2-the-palettes-and-the-accents" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>COLOR-010</strong> <code>tokens/theme/&lt;palette&gt;.json</code>, one file per palette named in lower case, each
+  define <code>color.&lt;role&gt;</code> for exactly the roles of TOK-032 but <code>accent</code>, each a literal <code>#RRGGBB</code> in
+  upper case; <code>dark.json</code> and <code>light.json</code> are two of them.
+  <code>tokens/accent/&lt;name&gt;.json</code> defines <code>accent.&lt;name&gt;.dark</code> and <code>accent.&lt;name&gt;.light</code>, each a literal
+  <code>#RRGGBB</code> in upper case, one file per accent, named in lower case.
+  <code>tokens/theme/default-accent.json</code> names the default accent with one alias,
+  <code>"default-accent": { "$value": "{accent.&lt;name&gt;}" }</code>.</li>
+<li><strong>COLOR-011</strong> The build fails, naming the file, the palette and the role, when a palette leaves a
+  role out, names a role the vocabulary does not have, defines <code>accent</code> (which comes from
+  <code>tokens/accent/</code>), or gives a value that is not <code>#RRGGBB</code>; when <code>dark.json</code> or <code>light.json</code> is
+  missing;
+  when an accent file's group is not named after the file, leaves a mode out or gives a value that
+  is not <code>#RRGGBB</code>; and when the default alias names no accent.</li>
+<li><strong>COLOR-012</strong> The Dark and Light palettes are the neutral set Interval Trainer, Simple Water and
+  Vocabulary already shared: their <code>DesignSystemColors.Default</code> in dark, and the light mirror this
+  library derived for them (§7). In every palette <code>onAccent</code> is that palette's <code>bg</code>.</li>
+<li><strong>COLOR-013</strong> The accents are <code>blue</code>, <code>gold</code>, <code>green</code>, <code>pink</code>, <code>teal</code> and <code>violet</code>, with the
+  values of §7. They are named by hue, not by app: an app picks the one it wants.</li>
+<li><strong>COLOR-014</strong> Each accent starts from a colour an app ships (§7). In a mode where that colour
+  passes §5 it is used as it is; where it fails, its HSL hue (within 1°) and saturation are kept and
+  its lightness is moved the least that passes, in steps no coarser than 0.005.</li>
+<li><strong>COLOR-015</strong> The palettes are <code>dark</code>, <code>light</code>, <code>frog</code>, <code>navy</code>, <code>paper</code> and <code>pink</code>, with the values
+  of §7.</li>
+<li><strong>COLOR-016</strong> A palette is dark when its <code>bg</code>'s relative luminance is below 0.5 and light
+  otherwise (the rule COLOR-060 and chores' clients already use). <code>dark</code>, <code>frog</code> and <code>navy</code> are
+  dark; <code>light</code>, <code>paper</code> and <code>pink</code> are light. An accent draws its dark value in a dark palette and
+  its light value in a light one.</li>
+<li><strong>COLOR-017</strong> A palette other than Dark and Light starts from a chores palette (§8): its three
+  surfaces, ordered from the mode's extreme inwards (darkest first in a dark palette, lightest first
+  in a light one), are <code>bg</code>, <code>chip</code> and <code>line</code>, and every other role is the Dark or Light palette's,
+  by its mode. A starting value that passes §5 with every accent is used as it is; one that fails
+  keeps its HSL hue and saturation and takes the least lightness move that passes, in steps of
+  0.005 (towards the mode's extreme for a surface), each channel rounded to <code>#RRGGBB</code>. (Near black
+  and white the rounding moves the hue a few degrees, so COLOR-014's 1° cannot hold there.) The tables mark a
+  moved value <em>adjusted</em>, with the value it started from.</li>
+</ul>
+<h2 id="3-the-outputs">3. The outputs<a class="headerlink" href="#3-the-outputs" title="Permanent link">&para;</a></h2>
+<p>The palettes' order, wherever they are listed, is <code>dark</code>, <code>light</code>, then the others in name order.</p>
+<ul>
+<li><strong>COLOR-020</strong> <code>dist/web/colors.css</code> declares one custom property per role, <code>--color-&lt;role&gt;</code>:
+  the Dark palette with the default accent under <code>:root, [data-theme="dark"]</code> (the default,
+  decision 8), then every other palette with the default accent in its mode under
+  <code>[data-theme="&lt;palette&gt;"]</code>, then, per accent in name order, <code>[data-accent="&lt;name&gt;"]</code> setting only
+  <code>--color-accent</code> to its dark value and one rule with a selector
+  <code>[data-theme="&lt;palette&gt;"][data-accent="&lt;name&gt;"]</code> for each light palette setting it to its light
+  value. An app puts <code>data-accent</code> on the same element as <code>data-theme</code> (the root); the accent rules
+  come last, and the light ones are more specific, so the pair always wins over the palette's
+  default.</li>
+<li><strong>COLOR-021</strong> <code>dist/web/colors.js</code> is an ES module exporting <code>dark</code> and <code>light</code>, each the complete
+  set with the default accent, by token names (<code>"on-accent"</code>) in vocabulary order; <code>themes</code>, every
+  palette by name in palette order as <code>{ mode, colors }</code>, <code>mode</code> <code>"dark"</code> or <code>"light"</code> (COLOR-016)
+  and <code>colors</code> its complete set with the default accent in that mode; <code>accents</code>, each accent's
+  <code>{ dark, light }</code> by name in name order; and <code>defaultAccent</code>, the default's name; and all five as
+  the default export.</li>
+<li><strong>COLOR-022</strong> The package exports <code>./colors</code> and <code>./colors.css</code>.</li>
+<li><strong>COLOR-023</strong> The build writes
+  <code>coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/GeneratedThemeColors.kt</code>: a
+  do-not-edit banner; one <code>internal val Theme&lt;Palette&gt;: ColdfrontColors</code> per palette in palette
+  order (<code>ThemeDark</code>, <code>ThemeLight</code>, <code>ThemeFrog</code>, …), each with every role as a named argument,
+  <code>Color(0xFFRRGGBB)</code>, and the default accent in the palette's mode as <code>accent</code>; one
+  <code>internal val Accent&lt;Name&gt;&lt;Mode&gt;: Color</code> per accent and mode in name order (<code>AccentBlueDark</code>);
+  and <code>internal const val DEFAULT_ACCENT: String</code>, the default's entry name (<code>"Blue"</code>). It is
+  committed, and CI fails a pull request whose copy is stale (as TOK-051).</li>
+</ul>
+<h2 id="4-coldfrontaccent-and-coldfrontpalette">4. <code>ColdfrontAccent</code> and <code>ColdfrontPalette</code><a class="headerlink" href="#4-coldfrontaccent-and-coldfrontpalette" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>COLOR-030</strong> <code>ColdfrontAccent</code> has exactly the entries <code>Blue</code>, <code>Gold</code>, <code>Green</code>, <code>Pink</code>, <code>Teal</code>
+  and <code>Violet</code>, one per file under <code>tokens/accent/</code>, in name order. Each carries <code>dark</code> and
+  <code>light</code>, the generated colours of its accent, and <code>color(darkTheme)</code> returns <code>dark</code> when
+  <code>darkTheme</code> is true and <code>light</code> otherwise.</li>
+<li><strong>COLOR-031</strong> <code>ColdfrontAccent.Default</code> is the accent <code>tokens/theme/default-accent.json</code> names:
+  <code>Blue</code>.</li>
+<li><strong>COLOR-032</strong> The colours for an accent, a palette and the system's mode are the palette's set
+  (for <code>System</code>, Dark when the system is dark and Light otherwise) with <code>accent</code> replaced by the
+  accent's colour for the palette's mode (COLOR-016); every other role is the same for every
+  accent. <code>ColdfrontAccent.theme(darkTheme, palette)</code>, <code>palette</code> defaulting to
+  <code>ColdfrontPalette.Default</code>, returns them as a plain <code>ColdfrontColors</code> value, for code that draws
+  outside composition (an app widget); it is the only public way to obtain one.</li>
+<li><strong>COLOR-033</strong> In every dark palette <code>bg</code> is darker (lower relative luminance) than <code>fg</code>, and in
+  every light palette <code>bg</code> is lighter than <code>fg</code>.</li>
+<li><strong>COLOR-035</strong> <code>ColdfrontPalette</code> has exactly the entries <code>System</code>, <code>Dark</code>, <code>Light</code>, then one per
+  other file under <code>tokens/theme/</code> in name order (<code>Frog</code>, <code>Navy</code>, <code>Paper</code>, <code>Pink</code>). <code>System</code> follows
+  the system: it is the Dark palette when the system is dark and the Light palette otherwise.</li>
+<li><strong>COLOR-036</strong> <code>ColdfrontPalette.Default</code> is <code>System</code>, so an app that chooses nothing follows the
+  system between Dark and Light, as in 0.4.0.</li>
+<li><strong>COLOR-037</strong> Each entry carries <code>displayName</code>, a non-blank English name for a picker:
+  <code>"System default"</code> for <code>System</code> and the entry's name for the others. The names are unique.</li>
+<li><strong>COLOR-038</strong> <code>palette.isDark(systemDark)</code> is true when the palette is dark (COLOR-016): the
+  system's setting for <code>System</code>, and the palette's own mode for every other entry, whatever
+  <code>systemDark</code> is.</li>
+</ul>
+<p><strong>A picker is built from the existing components.</strong> The choice is an app's state, so an app that
+offers it lists <code>ColdfrontPalette.entries</code> (or <code>ColdfrontAccent.entries</code>) in a <code>RadioGroup</code> or a
+<code>SelectField</code> by their <code>displayName</code> (or name), passes the chosen entry to <code>ColdfrontTheme</code>, and
+saves <code>entry.name</code> in its own settings. No component is added for it.</p>
+<p><strong>The default is the icons' blue.</strong> Every app's launcher icon is drawn in <code>#1361A7</code> (Interval
+Trainer, Simple Water, Simple Stretch, chores-web-android and roadtrip, in their
+<code>ic_launcher_foreground</code> resources), and Interval Trainer's night icon in <code>#5B9FE0</code>. The default
+accent is that blue: <code>#1361A7</code> in light, where it passes every pairing as it is, and <code>#5B9FE0</code>, the
+icon's own night colour, in dark, where <code>#1361A7</code> reaches only 2.4:1 on <code>chip</code>. An app that
+chooses nothing is drawn in the colour of its icon (the owner's choice, #72).</p>
+<h2 id="5-contrast">5. Contrast<a class="headerlink" href="#5-contrast" title="Permanent link">&para;</a></h2>
+<p>WCAG 2 contrast ratios, <code>(L1 + 0.05) / (L2 + 0.05)</code> of the relative luminances, for every palette
+with every accent (36 sets). Held both on the token sources (Vitest) and on the Kotlin values.</p>
+<ul>
+<li><strong>COLOR-040</strong> Body text: <code>fg</code> on <code>bg</code> is at least 4.5:1.</li>
+<li><strong>COLOR-041</strong> Primary-button text: <code>onAccent</code> on <code>accent</code> is at least 4.5:1.</li>
+<li><strong>COLOR-042</strong> Secondary text: <code>dim</code> on <code>bg</code> is at least 3:1.</li>
+<li><strong>COLOR-043</strong> Destructive-button text: whichever of <code>fg</code> and <code>bg</code> contrasts more with
+  <code>destructive</code> (the ink <code>DestructiveButton</code> draws, COMP-006, and <code>onError</code>, COLOR-060) is at
+  least 4.5:1 on it.</li>
+<li><strong>COLOR-044</strong> <code>accent</code> drawn as a shape — a selected navigation indicator, a checked toggle,
+  checkbox or radio, a selected chip, a progress bar, spinner or ring arc — is at least 3:1 on <code>bg</code>
+  and on <code>chip</code>, the two surfaces it is drawn on (a screen, and a card, dialog or bar).</li>
+</ul>
+<p>Every other pairing a component draws is held over every palette and accent as well (COMP-008,
+COMP-135, COMP-137, COMP-140, COMP-155, COMP-178, COMP-186, COMP-196, COMP-211, COMP-230,
+COMP-247), with no known gaps: the per-app presets' gaps (Simple Water's dark blue below 3:1 on
+<code>chip</code>, chores' dark <code>neutral</code> arc) went with the presets.</p>
+<p>With <code>onAccent</code> the palette's <code>bg</code>, COLOR-041 is the tightest rule on a palette's surfaces: the
+darkest dark accents (<code>pink</code> <code>#E9208D</code>, <code>gold</code> <code>#9D7717</code>) carry a dark palette's <code>bg</code> at 4.5:1 only
+while it is about as dark as <code>#121212</code>, and the lightest light accent (<code>pink</code> <code>#DB1581</code>) a light
+palette's only while it is about as light as <code>#F9F9F9</code>. So every dark palette is near-black with its
+tint in <code>chip</code> and <code>line</code>, and every light palette near-white, and that is where the chores palettes
+it starts from were moved (§7).</p>
+<h2 id="6-coldfronttheme">6. <code>ColdfrontTheme</code><a class="headerlink" href="#6-coldfronttheme" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>COLOR-050</strong> <code>ColdfrontTheme(accent, darkTheme, spacing, typography, palette) { … }</code> provides
+  the colours of COLOR-032 for <code>accent</code>, <code>palette</code> and <code>darkTheme</code>, and <code>spacing</code>, to its content,
+  read as <code>ColdfrontTheme.colors</code> and <code>ColdfrontTheme.spacing</code> (<code>ColdfrontTheme.spacing</code> is
+  <code>LocalSpacing.current</code>, TOK-010). <code>accent</code> defaults to <code>ColdfrontAccent.Default</code>, <code>palette</code> to
+  <code>ColdfrontPalette.Default</code> and <code>spacing</code> to <code>Spacing.Default</code>. <code>typography</code> is
+  <a href="../typography/">Typography</a>'s TYPE-030. <code>palette</code> comes after the 0.4.0 parameters, so a 0.4.0
+  call compiles and draws as before.</li>
+<li><strong>COLOR-051</strong> <code>darkTheme</code> defaults to the system's dark-mode setting (<code>isSystemInDarkTheme()</code>).
+  It chooses between Dark and Light when <code>palette</code> is <code>System</code>; any other palette has its own mode
+  and draws the same whatever <code>darkTheme</code> is.</li>
+<li><strong>COLOR-052</strong> No public <code>ColdfrontTheme</code> entry takes colours: every public one takes a
+  <code>ColdfrontAccent</code> and a <code>ColdfrontPalette</code>. The entry that provides a given <code>ColdfrontColors</code>
+  unchanged is <code>internal</code>, for the library's own tests.</li>
+<li><strong>COLOR-053</strong> Reading <code>ColdfrontTheme.colors</code> outside any <code>ColdfrontTheme</code> fails with an error
+  that says so, rather than quietly rendering some colours.</li>
+<li><strong>COLOR-054</strong> A <code>ColdfrontTheme</code> nested inside another provides its own colours to its content.</li>
+<li><strong>COLOR-060</strong> Inside <code>ColdfrontTheme</code>, <code>MaterialTheme.colorScheme</code> is the roles mapped onto
+  Material 3, from Material's dark baseline when <code>bg</code> is dark (relative luminance below 0.5) and
+  its light baseline otherwise: <code>primary</code> ← <code>accent</code>, <code>onPrimary</code> ← <code>onAccent</code>, <code>background</code> and
+  <code>surface</code> ← <code>bg</code>, <code>onBackground</code> and <code>onSurface</code> ← <code>fg</code>, <code>surfaceVariant</code> ← <code>chip</code>,
+  <code>onSurfaceVariant</code> ← <code>dim</code>, <code>outline</code> ← <code>line</code>, <code>error</code> ← <code>destructive</code>, and <code>onError</code> ←
+  whichever of <code>fg</code> and <code>bg</code> contrasts more with <code>destructive</code>. This mirrors Simple Water's and
+  Interval Trainer's <code>ColorSchemeMapping.kt</code> (their <code>DS-051</code>), with a light variant.</li>
+</ul>
+<h2 id="7-values">7. Values<a class="headerlink" href="#7-values" title="Permanent link">&para;</a></h2>
+<h3 id="dark-and-light">Dark and Light<a class="headerlink" href="#dark-and-light" title="Permanent link">&para;</a></h3>
+<p>The neutral set of Interval Trainer's and Simple Water's <code>DesignSystemColors.Default</code> (Vocabulary's
+placeholder copied it), with the light mirror and the roles those apps lack derived as decision 30
+in #1 derived them: keep the hue and take the lightness that holds §5 on the light <code>bg</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Dark</th>
+<th>Light</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bg</code></td>
+<td><code>#121212</code></td>
+<td><code>#FAFAFA</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>fg</code></td>
+<td><code>#F5F5F5</code></td>
+<td><code>#121212</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>dim</code></td>
+<td><code>#9AA0A6</code></td>
+<td><code>#5F6368</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td><code>#3C3C3C</code></td>
+<td><code>#D6D6D6</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>chip</code></td>
+<td><code>#262626</code></td>
+<td><code>#ECECEC</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>onAccent</code></td>
+<td><code>#121212</code> (<code>bg</code>)</td>
+<td><code>#FAFAFA</code> (<code>bg</code>)</td>
+</tr>
+<tr>
+<td><code>recovery</code></td>
+<td><code>#F5C518</code></td>
+<td><code>#A78300</code> <em>derived</em> (3.02:1 on <code>chip</code>, decision 91)</td>
+</tr>
+<tr>
+<td><code>neutral</code></td>
+<td><code>#8A93A3</code></td>
+<td><code>#6B7482</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>destructive</code></td>
+<td><code>#E53D39</code> <em>adjusted</em> (app: <code>#E53935</code>, decision 76)</td>
+<td><code>#C62828</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>ideal</code></td>
+<td><code>#818589</code> (Simple Water's brand grey)</td>
+<td><code>#6E7276</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>success</code></td>
+<td><code>#4CAF50</code> <em>derived</em></td>
+<td><code>#2E7D32</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>warning</code></td>
+<td><code>#FFA726</code> <em>derived</em></td>
+<td><code>#B26A00</code> <em>derived</em></td>
+</tr>
+<tr>
+<td><code>points</code></td>
+<td><code>#C9A84C</code> (chores' gold)</td>
+<td><code>#8B6914</code> <em>derived</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-other-palettes">The other palettes<a class="headerlink" href="#the-other-palettes" title="Permanent link">&para;</a></h3>
+<p>Each starts from a chores palette (§8) and moves only where §5 requires (COLOR-017). Their inks
+and status colours are the Dark or Light palette's above, unmoved: on these surfaces every one of
+them already passes. The last column is the pairing closest to its minimum, over every
+accent and every pairing of §5 and <a href="../components/">Components</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Palette</th>
+<th>Mode</th>
+<th><code>bg</code> (= <code>onAccent</code>)</th>
+<th><code>chip</code></th>
+<th><code>line</code></th>
+<th>From chores'</th>
+<th>Lowest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frog</code></td>
+<td>dark</td>
+<td><code>#07140C</code> <em>adjusted</em> (<code>#1B4D2E</code>)</td>
+<td><code>#183A22</code> <em>adjusted</em> (<code>#2D6A3E</code>)</td>
+<td><code>#3D8B52</code></td>
+<td><code>frog</code></td>
+<td>4.54:1, <code>onAccent</code> on <code>pink</code> (4.5)</td>
+</tr>
+<tr>
+<td><code>navy</code></td>
+<td>dark</td>
+<td><code>#080C14</code></td>
+<td><code>#16202E</code></td>
+<td><code>#1E2D40</code></td>
+<td><code>dark</code></td>
+<td>4.71:1, <code>onAccent</code> on <code>pink</code> (4.5)</td>
+</tr>
+<tr>
+<td><code>paper</code></td>
+<td>light</td>
+<td><code>#FBF9F5</code> <em>adjusted</em> (<code>#FAF8F3</code>)</td>
+<td><code>#F5F0E9</code></td>
+<td><code>#F0EDE6</code></td>
+<td><code>paper</code></td>
+<td>4.50:1, <code>onAccent</code> on <code>pink</code> (4.5)</td>
+</tr>
+<tr>
+<td><code>pink</code></td>
+<td>light</td>
+<td><code>#FFFFFF</code></td>
+<td><code>#FFF0F5</code></td>
+<td><code>#FFE0EA</code></td>
+<td><code>pink</code></td>
+<td>4.73:1, <code>onAccent</code> on <code>pink</code> (4.5)</td>
+</tr>
+</tbody>
+</table>
+<p>For comparison, Dark's lowest is 4.51:1 (<code>onAccent</code> on <code>pink</code>) and Light's 3.02:1 (<code>recovery</code> on
+<code>chip</code>). <code>frog</code>'s surfaces moved the most: its green <code>#1B4D2E</code> is too light to carry the ink of four of
+the six dark accents (all but <code>green</code> and <code>teal</code>), so it keeps its hue as a near-black green with a
+green <code>chip</code>, and its bright <code>line</code> needed no move. <code>paper</code>'s ordering puts its lightest surface (<code>surface</code>) as <code>bg</code> and its page colour
+(<code>background</code>) as <code>line</code> (COLOR-017), as the Light palette is ordered.</p>
+<h3 id="the-accents">The accents<a class="headerlink" href="#the-accents" title="Permanent link">&para;</a></h3>
+<p>Each accent with the app colour it starts from and its ratios in Dark and Light: <code>onAccent</code> on
+<code>accent</code> (COLOR-041), and <code>accent</code> on <code>bg</code> and on <code>chip</code> (COLOR-044). Dark <code>bg</code>/<code>chip</code> are
+<code>#121212</code>/<code>#262626</code>; light <code>#FAFAFA</code>/<code>#ECECEC</code>. The other palettes' ratios are within the lowest
+column above.</p>
+<table>
+<thead>
+<tr>
+<th>Accent</th>
+<th>Mode</th>
+<th>Value</th>
+<th>From</th>
+<th><code>onAccent</code> on it</th>
+<th>On <code>bg</code></th>
+<th>On <code>chip</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blue</code> (default)</td>
+<td>dark</td>
+<td><code>#5B9FE0</code></td>
+<td>the launcher icon's night blue, as it is</td>
+<td>6.67:1</td>
+<td>6.67:1</td>
+<td>5.39:1</td>
+</tr>
+<tr>
+<td><code>blue</code> (default)</td>
+<td>light</td>
+<td><code>#1361A7</code></td>
+<td>the launcher icon's blue and Simple Water's accent, as it is</td>
+<td>6.11:1</td>
+<td>6.11:1</td>
+<td>5.39:1</td>
+</tr>
+<tr>
+<td><code>gold</code></td>
+<td>dark</td>
+<td><code>#9D7717</code></td>
+<td><em>adjusted</em> from chores' light primary <code>#8B6914</code> (3.68:1)</td>
+<td>4.54:1</td>
+<td>4.54:1</td>
+<td>3.66:1</td>
+</tr>
+<tr>
+<td><code>gold</code></td>
+<td>light</td>
+<td><code>#8B6914</code></td>
+<td>chores' light primary, as it is</td>
+<td>4.87:1</td>
+<td>4.87:1</td>
+<td>4.31:1</td>
+</tr>
+<tr>
+<td><code>green</code></td>
+<td>dark</td>
+<td><code>#2ECC71</code></td>
+<td>Interval Trainer's work green, as it is</td>
+<td>8.91:1</td>
+<td>8.91:1</td>
+<td>7.20:1</td>
+</tr>
+<tr>
+<td><code>green</code></td>
+<td>light</td>
+<td><code>#1B7F44</code></td>
+<td>its derived light value, as it is</td>
+<td>4.83:1</td>
+<td>4.83:1</td>
+<td>4.27:1</td>
+</tr>
+<tr>
+<td><code>pink</code></td>
+<td>dark</td>
+<td><code>#E9208D</code></td>
+<td><em>adjusted</em> from chores' pink primary <code>#E91E8C</code> (4.49:1)</td>
+<td>4.51:1</td>
+<td>4.51:1</td>
+<td>3.64:1</td>
+</tr>
+<tr>
+<td><code>pink</code></td>
+<td>light</td>
+<td><code>#DB1581</code></td>
+<td><em>adjusted</em> from chores' pink primary <code>#E91E8C</code> (4.00:1)</td>
+<td>4.54:1</td>
+<td>4.54:1</td>
+<td>4.01:1</td>
+</tr>
+<tr>
+<td><code>teal</code></td>
+<td>dark</td>
+<td><code>#7FD8C1</code></td>
+<td>Simple Stretch's primary, as it is</td>
+<td>11.15:1</td>
+<td>11.15:1</td>
+<td>9.00:1</td>
+</tr>
+<tr>
+<td><code>teal</code></td>
+<td>light</td>
+<td><code>#2E7D6B</code></td>
+<td>Simple Stretch's primary, as it is</td>
+<td>4.72:1</td>
+<td>4.72:1</td>
+<td>4.17:1</td>
+</tr>
+<tr>
+<td><code>violet</code></td>
+<td>dark</td>
+<td><code>#9B8AFB</code></td>
+<td>Vocabulary's placeholder, as it is</td>
+<td>6.62:1</td>
+<td>6.62:1</td>
+<td>5.35:1</td>
+</tr>
+<tr>
+<td><code>violet</code></td>
+<td>light</td>
+<td><code>#5B3FD0</code></td>
+<td>Vocabulary's placeholder, as it is</td>
+<td>6.56:1</td>
+<td>6.56:1</td>
+<td>5.80:1</td>
+</tr>
+</tbody>
+</table>
+<p>chores ships two primaries: blue (<code>#3574B3</code> dark, <code>#0066cc</code> in its <code>light</code> palette), within 2° of
+the icon blue and so drawn as <code>blue</code>, and gold (<code>#8B6914</code>, its light set and <code>paper</code> palette),
+<code>gold</code>. Its <code>pink</code> palette's primary is <code>pink</code>, and its <code>frog</code> palette's green is close to <code>green</code>.
+<code>gold</code> light is the same value as <code>points</code> light, and <code>gold</code> sits near <code>recovery</code> in hue: an app
+that draws points or a recovery phase beside its accent (Interval Trainer) should not choose it.</p>
+<h2 id="8-chores-palettes">8. chores' palettes<a class="headerlink" href="#8-chores-palettes" title="Permanent link">&para;</a></h2>
+<p>chores lets a household pick one of six palettes (<code>dark</code>, <code>light</code>, <code>charcoal</code>, <code>paper</code>, <code>pink</code>,
+<code>frog</code>) or make its own, and the backend's <code>/theme</code> API returns the chosen palette's nine colours.
+The library's palettes are made from them (COLOR-017), so each chores palette is a library palette
+and an accent:</p>
+<table>
+<thead>
+<tr>
+<th>chores palette</th>
+<th>Palette</th>
+<th>Accent</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dark</code></td>
+<td><code>Navy</code></td>
+<td><code>Blue</code></td>
+<td>its navy surfaces as they are; its primary <code>#3574B3</code> is within 2° of the icon blue</td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td><code>Light</code></td>
+<td><code>Blue</code></td>
+<td>its surfaces (<code>#F5F5F5</code>, <code>#FFFFFF</code>, <code>#EEEEEE</code>), ordered as COLOR-017 says, are <code>#FFFFFF</code>, <code>#F5F5F5</code>, <code>#EEEEEE</code> (its <code>#F5F5F5</code> page carries the light <code>pink</code> at only 4.3:1): a near-white grey too close to Light to be a palette of its own</td>
+</tr>
+<tr>
+<td><code>charcoal</code></td>
+<td><code>Dark</code></td>
+<td><code>Blue</code></td>
+<td>its <code>bg</code> <code>#1A1A1A</code> must move to <code>#121212</code> to carry the dark accents, which leaves it Dark with a <code>chip</code> 1.1:1 from Dark's; its grey primary has no hue</td>
+</tr>
+<tr>
+<td><code>paper</code></td>
+<td><code>Paper</code></td>
+<td><code>Gold</code></td>
+<td>its gold primary <code>#8B6914</code> is <code>gold</code>'s light value</td>
+</tr>
+<tr>
+<td><code>pink</code></td>
+<td><code>Pink</code></td>
+<td><code>Pink</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frog</code></td>
+<td><code>Frog</code></td>
+<td><code>Green</code></td>
+<td>its green primary <code>#5A9E6F</code> is closest to <code>green</code></td>
+</tr>
+</tbody>
+</table>
+<p>The accent column is chores' mapping, not the palette's: any palette goes with any accent, and an
+app that offers both choices offers them separately. A household's own palette has no place in the
+curated set; how chores migrates its saved themes is that app's change, described in its adoption
+guides. chores' own per-palette status colours (its <code>charcoal</code> greys for <code>success</code>, <code>warning</code> and
+<code>error</code>, its <code>pink</code> and <code>frog</code> reds that fail 4.5:1, TOK-067) are not carried: a role means the
+same colour in every palette of a mode. <code>ColdfrontColors.fromChoresPalette</code> (formerly COLOR-070)
+stays removed.</p>
+<h2 id="9-swatch-sheets">9. Swatch sheets<a class="headerlink" href="#9-swatch-sheets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>COLOR-080</strong> A swatch sheet per mode, in the default accent — the sheet's background is <code>bg</code>; a
+  row per role with a swatch, its name in <code>fg</code> and its value in <code>dim</code>; and a primary-button sample,
+  <code>onAccent</code> text on an <code>accent</code> fill — rendered inside <code>ColdfrontTheme(darkTheme = …)</code> and reading
+  <code>ColdfrontTheme.colors</code>, is a committed screenshot, verified on every pull request.</li>
+<li><strong>COLOR-081</strong> An accents sheet per mode — on <code>bg</code>, one row per accent, each drawn inside its own
+  <code>ColdfrontTheme(accent, darkTheme)</code>: the accent's name (the default marked) and value, a
+  <code>PrimaryButton</code>, a <code>FabIconButton</code>, a checked <code>Toggle</code> and <code>Checkbox</code>, a selected chip and a
+  <code>ProgressBar</code> — is a committed screenshot, verified on every pull request.</li>
+<li><strong>COLOR-082</strong> A palettes sheet — one row per palette but <code>System</code>, in palette order, each drawn
+  inside its own <code>ColdfrontTheme(palette = …)</code> in the default accent on its own <code>bg</code>: the
+  palette's name and <code>bg</code> value, a <code>PrimaryButton</code>, a <code>SecondaryButton</code>, a checked <code>Toggle</code> and
+  <code>Checkbox</code>, a selected and an unselected chip, a <code>ProgressBar</code> and a <code>Card</code> holding <code>fg</code> and <code>dim</code>
+  text — is a committed screenshot, verified on every pull request.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dark</th>
+<th>Light</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dark and Light</td>
+<td><img alt="Dark's roles" src="../../screenshots/color/dark.png" /></td>
+<td><img alt="Light's roles" src="../../screenshots/color/light.png" /></td>
+</tr>
+<tr>
+<td>The accents</td>
+<td><img alt="Every accent, dark" src="../../screenshots/color/accents-dark.png" /></td>
+<td><img alt="Every accent, light" src="../../screenshots/color/accents-light.png" /></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Every palette" src="../../screenshots/color/palettes.png" /></p>
+<hr />
+<h2 id="traceability">Traceability<a class="headerlink" href="#traceability" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COLOR-001</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontColorsTest.kt::holdsTheFourteenRolesInOrder</code>, <code>::isAValue</code></td>
+</tr>
+<tr>
+<td>COLOR-002</td>
+<td><code>test/sources.test.js</code> › <em>TOK-032</em>; <code>test/theme.test.js</code> › <em>COLOR-023</em></td>
+</tr>
+<tr>
+<td>COLOR-010</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-010</em></td>
+</tr>
+<tr>
+<td>COLOR-011</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-011</em></td>
+</tr>
+<tr>
+<td>COLOR-012</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-012</em>; <code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontAccentTest.kt::theThemeIsTheSharedNeutralSet</code></td>
+</tr>
+<tr>
+<td>COLOR-013</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-013</em>; <code>ColdfrontAccentTest.kt::accentsCarryTheirValues</code></td>
+</tr>
+<tr>
+<td>COLOR-014</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-014</em></td>
+</tr>
+<tr>
+<td>COLOR-015</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-015</em>; <code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontPaletteTest.kt::palettesCarryTheirSurfaces</code></td>
+</tr>
+<tr>
+<td>COLOR-016</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-016</em>; <code>ColdfrontPaletteTest.kt::anAccentDrawsThePalettesMode</code></td>
+</tr>
+<tr>
+<td>COLOR-017</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-017</em></td>
+</tr>
+<tr>
+<td>COLOR-020</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-020</em></td>
+</tr>
+<tr>
+<td>COLOR-021</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-021</em></td>
+</tr>
+<tr>
+<td>COLOR-022</td>
+<td><code>test/package.test.js</code> › <em>TOK-042</em></td>
+</tr>
+<tr>
+<td>COLOR-023</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-023</em>; <code>.github/workflows/tokens.yml</code> step <em>Require the generated Kotlin to be current</em></td>
+</tr>
+<tr>
+<td>COLOR-030</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontAccentTest.kt::hasTheSixAccentsInNameOrder</code>, <code>::colorPicksTheMode</code>; <code>test/theme.test.js</code> › <em>COLOR-030</em></td>
+</tr>
+<tr>
+<td>COLOR-031</td>
+<td><code>ColdfrontAccentTest.kt::theDefaultIsBlue</code>; <code>test/theme.test.js</code> › <em>COLOR-010</em> (the alias)</td>
+</tr>
+<tr>
+<td>COLOR-032</td>
+<td><code>ColdfrontAccentTest.kt::anAccentChangesOnlyTheAccent</code>; <code>ColdfrontPaletteTest.kt::themeTakesThePalette</code>, <code>::systemFollowsTheSystem</code></td>
+</tr>
+<tr>
+<td>COLOR-033</td>
+<td><code>ColdfrontAccentTest.kt::theDarkThemeIsDarkAndTheLightThemeIsLight</code>; <code>test/theme.test.js</code> › <em>COLOR-033</em></td>
+</tr>
+<tr>
+<td>COLOR-035</td>
+<td><code>ColdfrontPaletteTest.kt::hasSystemDarkLightThenTheOthersInNameOrder</code>, <code>::systemFollowsTheSystem</code>; <code>test/theme.test.js</code> › <em>COLOR-035</em></td>
+</tr>
+<tr>
+<td>COLOR-036</td>
+<td><code>ColdfrontPaletteTest.kt::theDefaultIsSystem</code></td>
+</tr>
+<tr>
+<td>COLOR-037</td>
+<td><code>ColdfrontPaletteTest.kt::everyPaletteHasADisplayName</code></td>
+</tr>
+<tr>
+<td>COLOR-038</td>
+<td><code>ColdfrontPaletteTest.kt::isDarkFollowsTheSystemOnlyForSystem</code></td>
+</tr>
+<tr>
+<td>COLOR-040</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-040</em>; <code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ContrastTest.kt::bodyTextReachesFourAndAHalf</code></td>
+</tr>
+<tr>
+<td>COLOR-041</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-041</em>; <code>ContrastTest.kt::primaryButtonTextReachesFourAndAHalf</code></td>
+</tr>
+<tr>
+<td>COLOR-042</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-042</em>; <code>ContrastTest.kt::secondaryTextReachesThree</code></td>
+</tr>
+<tr>
+<td>COLOR-043</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-043</em>; <code>ContrastTest.kt::destructiveButtonTextReachesFourAndAHalf</code>, <code>FeedbackContrastTest.kt::theDestructiveAffirmativeReachesFourAndAHalf</code></td>
+</tr>
+<tr>
+<td>COLOR-044</td>
+<td><code>test/theme.test.js</code> › <em>COLOR-044</em>; <code>ContrastTest.kt::accentReachesThreeOnBgAndOnChip</code></td>
+</tr>
+<tr>
+<td>COLOR-050</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColdfrontThemeTest.kt::providesTheAccentsThemeAndSpacing</code>, <code>::spacingDefaultsToTheDefaultScale</code>, <code>::theAccentDefaultsToTheDefault</code>, <code>::providesThePalette</code>, <code>::thePaletteDefaultsToSystem</code></td>
+</tr>
+<tr>
+<td>COLOR-051</td>
+<td><code>ColdfrontThemeTest.kt::followsTheSystemLightSetting</code>, <code>::followsTheSystemDarkSetting</code>, <code>::aPaletteOtherThanSystemIgnoresDarkTheme</code></td>
+</tr>
+<tr>
+<td>COLOR-052</td>
+<td><code>ColdfrontThemeTest.kt::noPublicEntryTakesColours</code>, <code>::providesAppColorsUnchanged</code></td>
+</tr>
+<tr>
+<td>COLOR-053</td>
+<td><code>ColdfrontThemeTest.kt::colorsOutsideTheThemeFail</code></td>
+</tr>
+<tr>
+<td>COLOR-054</td>
+<td><code>ColdfrontThemeTest.kt::aNestedThemeWins</code></td>
+</tr>
+<tr>
+<td>COLOR-060</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ColorSchemeMappingTest.kt</code> (every test); <code>ColdfrontThemeTest.kt::providesTheMappedMaterialScheme</code></td>
+</tr>
+<tr>
+<td>COLOR-080</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SwatchScreenshotTest.kt</code> (one test per mode; Roborazzi, <code>docs/screenshots/color/&lt;mode&gt;.png</code>)</td>
+</tr>
+<tr>
+<td>COLOR-081</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AccentScreenshotTest.kt</code> (one test per mode; Roborazzi, <code>docs/screenshots/color/accents-&lt;mode&gt;.png</code>)</td>
+</tr>
+<tr>
+<td>COLOR-082</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PaletteScreenshotTest.kt</code> (Roborazzi, <code>docs/screenshots/color/palettes.png</code>)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1741 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/spec/tokens/">
+      
+      
+        <link rel="prev" href="../build/">
+      
+      
+        <link rel="next" href="../color/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Tokens - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tokens-tok" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tokens
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adoption/roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-spacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Spacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invariants-of-the-token-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants of the token source
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-token-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The token source
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-web-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The web output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-kotlin-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The Kotlin output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chores-design-tokens-040-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. chores' design-tokens 0.4.0 layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-the-palettes-and-the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. The palettes and the accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-spacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Spacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invariants-of-the-token-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants of the token source
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-token-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The token source
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-web-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The web output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-kotlin-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The Kotlin output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chores-design-tokens-040-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. chores' design-tokens 0.4.0 layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-the-palettes-and-the-accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. The palettes and the accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="tokens-tok">Tokens (<code>TOK</code>)<a class="headerlink" href="#tokens-tok" title="Permanent link">&para;</a></h1>
+<p>The design tokens: named values every component and every app builds from, instead of literal
+numbers. One source, under <code>tokens/</code>, builds both outputs: the Kotlin constants the Android
+library reads, and the web token package <code>@derekwinters/coldfront-ui</code> (CSS custom properties, an
+ESM module, and the chores palettes as JSON).</p>
+<p>Section 1 is the spacing scale as the Android library exposes it: each token family is a Kotlin
+type in <code>com.derekwinters.coldfront.ui</code>, read from composition through a <code>CompositionLocal</code>.
+Sections 2 to 7 are the token source and its build, and section 8 is chores' Kotlin constants. The
+shared theme, the accents, their outputs and <code>ColdfrontTheme</code> are <a href="../color/">Colour</a>; the
+typography tokens and the type roles are <a href="../typography/">Typography</a>.</p>
+<hr />
+<h2 id="invariants">Invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Invariant — a token is read from composition, never copied.</strong> A component reads the spacing
+scale through <code>LocalSpacing.current</code>; it does not import a default or repeat a literal <code>dp</code>
+value. An app that provides its own <code>Spacing</code> therefore reaches every component.</p>
+<p><strong>Invariant — the scale is the whole vocabulary.</strong> Padding and gaps come from the six named
+steps below. A component that needs a value outside the scale is a change to this page, not a
+literal in the component.</p>
+</blockquote>
+<h2 id="1-spacing">1. Spacing<a class="headerlink" href="#1-spacing" title="Permanent link">&para;</a></h2>
+<p>The 4dp-base spacing scale, merged unchanged from the <code>Spacing</code> type that Simple Water and
+Interval Trainer each carry (their <code>DS-040</code>).</p>
+<ul>
+<li><strong>TOK-001</strong> <code>Spacing()</code> holds six steps with these defaults: <code>xs</code> 4dp, <code>sm</code> 8dp, <code>md</code> 12dp,
+  <code>lg</code> 16dp, <code>xl</code> 20dp, <code>xxl</code> 24dp. <code>Spacing.Default</code> is that default scale.</li>
+<li><strong>TOK-002</strong> Every default step is a positive multiple of 4dp, and the steps strictly increase
+  from <code>xs</code> to <code>xxl</code>.</li>
+<li><strong>TOK-003</strong> <code>Spacing</code> is a value: two scales with the same steps are equal, and <code>copy</code> changes
+  one step and keeps the rest.</li>
+<li><strong>TOK-010</strong> <code>LocalSpacing</code> is the <code>CompositionLocal</code> the scale is read from. With no provider
+  above it, <code>LocalSpacing.current</code> is <code>Spacing.Default</code>.</li>
+<li><strong>TOK-011</strong> A <code>Spacing</code> provided with <code>CompositionLocalProvider(LocalSpacing provides …)</code> is the
+  one <code>LocalSpacing.current</code> returns below it.</li>
+<li><strong>TOK-020</strong> A specimen of the scale, read from <code>LocalSpacing</code> — one row per step with its name,
+  a square the size of the step, a bar four times its width and its value — is a committed
+  screenshot, verified on every pull request:</li>
+</ul>
+<p><img alt="The spacing scale specimen: six bars, xs 4dp to xxl 24dp" src="../../screenshots/tokens/spacing-scale.png" /></p>
+<p><code>ColdfrontTheme</code> provides the scale alongside the colour roles (COLOR-050), so an app sets it once
+at its root. The six default steps are not written in <code>Spacing.kt</code>: they are the shared <code>spacing</code>
+tokens (TOK-031), read from the generated Kotlin (TOK-050).</p>
+<hr />
+<h2 id="invariants-of-the-token-source">Invariants of the token source<a class="headerlink" href="#invariants-of-the-token-source" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Invariant — a value lives in one place.</strong> Every token value is written once, in a DTCG source
+file under <code>tokens/</code>. The Kotlin constants and the web files are generated from it; a value
+copied by hand into Kotlin, CSS or JavaScript is a second source that will drift.</p>
+<p><strong>Invariant — generated output is never edited by hand.</strong> <code>GeneratedTokens.kt</code> is committed so
+the Gradle build needs no Node, but it is rebuilt, never edited: a token change is a change to
+<code>tokens/</code> and a rebuild, in the same commit (TOK-051 fails a pull request otherwise).</p>
+<p><strong>Invariant — generated Kotlin is <code>internal</code>.</strong> The library's public API stays hand-written
+(<code>Spacing</code>, <code>ColdfrontColors</code>, <code>ColdfrontTypography</code>), so renaming a token never silently changes the public
+API, and explicit API mode keeps reviewing what is public. The one exception is chores'
+constants (§8): <code>ChoresTokens</code> is public and generated, and its names are pinned instead, to
+design-tokens 0.4.0's (TOK-081) and to the ones chores-web-android reads (TOK-083).</p>
+<p><strong>Invariant — the theme and chores' layer never change each other's output.</strong> The theme and
+chores' design-tokens 0.4.0 layer are built on their own, from their own folders, so changing
+one cannot rename or revalue a custom property the other's consumers read.</p>
+</blockquote>
+<h2 id="2-the-token-source">2. The token source<a class="headerlink" href="#2-the-token-source" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>TOK-030</strong> Token sources are <a href="https://www.designtokens.org/">DTCG</a> JSON (<code>$value</code>, <code>$type</code>,
+  <code>$description</code>, <code>{alias}</code> references) under <code>tokens/</code>. <code>tokens/shared/</code> holds the shared scales
+  and the role vocabulary; <code>tokens/theme/</code> the curated palettes every app shares and the default
+  accent's alias; <code>tokens/accent/</code> the curated accents (<a href="../color/">Colour</a>, COLOR-010); and
+  <code>tokens/chores/</code> chores' design-tokens 0.4.0 tree and palettes (§5). There is no other source
+  folder.</li>
+<li><strong>TOK-031</strong> The shared spacing scale is <code>spacing.xs</code> 4, <code>spacing.sm</code> 8, <code>spacing.md</code> 12,
+  <code>spacing.lg</code> 16, <code>spacing.xl</code> 20 and <code>spacing.xxl</code> 24, each of <code>$type</code> <code>dimension</code> (dp on
+  Android, px on the web): the scale of TOK-001, which the Compose library uses.</li>
+<li><strong>TOK-032</strong> The shared colour-role vocabulary, <code>tokens/shared/color-roles.json</code>, names exactly
+  the roles of decision 7 in #1 plus <code>on-accent</code> (COLOR-002): <code>bg</code>, <code>fg</code>, <code>dim</code>, <code>line</code>, <code>chip</code>,
+  <code>accent</code>, <code>on-accent</code>, <code>recovery</code>, <code>neutral</code>, <code>destructive</code>, <code>ideal</code>, <code>success</code>, <code>warning</code> and
+  <code>points</code>, each with a <code>$description</code> and no <code>$value</code>. Values belong to the theme and the
+  accents (§6), so the shared tier names the roles and defines none of them, and the build emits
+  nothing for them.</li>
+<li><strong>TOK-033</strong> Every <code>{alias}</code> in a token set resolves within the same set (the shared tier,
+  chores' design-tokens tree, or the palettes with the accents, where <code>default-accent</code> names an
+  accent's group, which holds a dark and a light value).</li>
+</ul>
+<h2 id="3-the-web-output">3. The web output<a class="headerlink" href="#3-the-web-output" title="Permanent link">&para;</a></h2>
+<p>The package is <code>@derekwinters/coldfront-ui</code>. <code>npm run build</code> writes it under <code>dist/</code> (not
+committed). The package root carries the shared tokens and the theme's colours; chores'
+design-tokens 0.4.0 layer is under <code>./chores</code>.</p>
+<ul>
+<li><strong>TOK-040</strong> <code>dist/web/tokens.css</code> declares one custom property on <code>:root</code> per shared token,
+  named by its path joined with hyphens, a dimension in px: <code>--spacing-xs: 4px</code> …
+  <code>--spacing-xxl: 24px</code>. The typography tokens beside them are TYPE-002, and the control tokens
+  COMP-002.</li>
+<li><strong>TOK-041</strong> <code>dist/web/tokens.js</code> is an ES module exporting each shared top-level group as a
+  named export of plain values (<code>spacing.xs === 4</code>), and all of them as the default export: today
+  <code>spacing</code>, <code>font</code> and <code>typography</code> (TYPE-003), and <code>size</code>, <code>radius</code>, <code>border</code> and <code>opacity</code>
+  (<a href="../components/">Components</a>, COMP-002).</li>
+<li><strong>TOK-042</strong> The package exports <code>.</code> (<code>dist/web/tokens.js</code>), <code>./tokens.css</code>, <code>./colors</code> and
+  <code>./colors.css</code> (COLOR-022), and for chores <code>./chores</code> (its <code>tokens.js</code>), <code>./chores/tokens.css</code>
+  and <code>./chores/themes.json</code>; it ships only <code>dist/</code>.</li>
+</ul>
+<h2 id="4-the-kotlin-output">4. The Kotlin output<a class="headerlink" href="#4-the-kotlin-output" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>TOK-050</strong> The build writes
+  <code>coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/GeneratedTokens.kt</code>: package
+  <code>com.derekwinters.coldfront.ui</code>, a do-not-edit banner, and one top-level <code>internal const val</code>
+  per shared token, named by its path in upper snake case, an <code>Int</code> for a whole number and a
+  <code>Float</code> otherwise (<code>SPACING_XS: Int = 4</code>). A shared token whose value is not a number fails the
+  build rather than being dropped, except a <code>fontFamily</code> token, which is left out (TYPE-004: on
+  Android a face is a bundled font resource, not a name). <code>Spacing</code>'s and <code>ColdfrontTypography</code>'s
+  defaults are these constants.</li>
+<li><strong>TOK-051</strong> The committed <code>GeneratedTokens.kt</code> is exactly what the build generates from the
+  committed sources; CI fails a pull request whose generated Kotlin is stale.</li>
+</ul>
+<p>Top-level constants, rather than an <code>object</code>, because a <code>const val</code> is inlined where it is read:
+an object holding only constants is never initialised, and its initialiser would be a line no
+test reaches under the 100% coverage gate (BUILD-011).</p>
+<h2 id="5-chores-design-tokens-040-layer">5. chores' design-tokens 0.4.0 layer<a class="headerlink" href="#5-chores-design-tokens-040-layer" title="Permanent link">&para;</a></h2>
+<p>Decision 1 in #1 absorbs <code>chores-web-design-tokens</code> here. Its token tree and its six runtime
+palettes were copied from design-tokens 0.4.0, into <code>tokens/chores/design-tokens/</code> and
+<code>tokens/chores/themes/</code>, and its build keeps
+design-tokens' naming, so chores-web-frontend can switch packages by changing import paths alone
+(that migration is later work in that repository). coldfront-ui now owns those tokens, so a value
+may change here, but only as the divergence table of TOK-066 lists it: everything else stays
+design-tokens 0.4.0's. The test fixture <code>test/fixtures/design-tokens-0.4.0/</code> is design-tokens' own
+build output at its <code>v0.4.0</code> tag, and is never edited.</p>
+<blockquote>
+<p><strong>Invariant — parity is checked against the untouched fixture.</strong> The parity tests apply
+TOK-066's table to design-tokens 0.4.0's own output and compare; a divergence is never made by
+editing the fixture, and never left out of the table.</p>
+<p><strong>Deprecated — chores' colours here are not the theme.</strong> Since #72 every app, chores included,
+takes its colours from the shared theme and an accent (<a href="../color/">Colour</a>): <code>./colors.css</code> on the
+web and <code>ColdfrontTheme(accent)</code> on Android. The colours in <code>./chores/tokens.css</code>,
+<code>./chores</code> (<code>tokens.js</code>) and <code>./chores/themes.json</code> are design-tokens 0.4.0's chores palettes,
+kept unchanged only so chores-web-frontend can first switch packages by changing import paths;
+its non-colour tokens are still its own. A later breaking release removes the colours from this
+layer once chores reads the theme; nothing new is built on them.</p>
+</blockquote>
+<ul>
+<li><strong>TOK-060</strong> <code>dist/web/chores/tokens.css</code> declares exactly the custom properties of
+  design-tokens 0.4.0's <code>tokens.css</code>, in the same order, each with the same value but for TOK-066's
+  divergences, and is otherwise the same file apart from the generator's name in the banner.</li>
+<li><strong>TOK-061</strong> <code>dist/web/chores/tokens.js</code> exports exactly what design-tokens 0.4.0's
+  <code>tokens.js</code> exports, named and default, deep-equal but for TOK-066's divergences, and is
+  otherwise the same file apart from the banner.</li>
+<li><strong>TOK-062</strong> <code>dist/web/chores/themes.json</code> equals design-tokens 0.4.0's <code>themes.json</code> but for
+  TOK-066's divergences: the six palettes <code>dark</code>, <code>light</code>, <code>charcoal</code>, <code>paper</code>, <code>pink</code>, <code>frog</code> in
+  that order, keyed by the backend <code>/theme</code> API field names (role <code>background</code> is field <code>bg</code>).</li>
+<li><strong>TOK-063</strong> Each palette source in <code>tokens/chores/themes/</code> defines exactly the nine
+  runtime roles (<code>background</code>, <code>surface</code>, <code>surface2</code>, <code>primary</code>, <code>secondary</code>, <code>accent</code>,
+  <code>success</code>, <code>warning</code>, <code>error</code>). A palette file beyond the six built-ins is emitted after them,
+  in name order.</li>
+<li><strong>TOK-064</strong> chores' component tokens alias foundation tokens; a raw value appears only on
+  design-tokens' documented exception list (<code>chore-row.padding-inner-with-bar</code>,
+  <code>pill-badge.padding-x</code>, <code>modal.padding</code>, <code>form-field.padding-y</code> and the elevation level
+  indices).</li>
+<li><strong>TOK-065</strong> design-tokens' decisions of record still hold: no border colour token, <code>points</code>
+  the same in the light and dark sets, no <code>info</code> slot.</li>
+<li><strong>TOK-066</strong> chores' web output differs from design-tokens 0.4.0 in exactly the values of this
+  table, each changed at its source in <code>tokens/chores/</code>. Every listed value is 0.4.0's
+  before and coldfront-ui's after; a value not listed is 0.4.0's.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Token</th>
+<th>design-tokens 0.4.0</th>
+<th>coldfront-ui</th>
+<th>Source</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokens.js</code></td>
+<td><code>color.light.error</code></td>
+<td><code>#d32f2f</code></td>
+<td><code>#cd2b2b</code></td>
+<td><code>design-tokens/color/base.json</code> › <code>base.color.red-700</code></td>
+<td>4.5:1 on chores' light background (decision 76 in #1), hue kept, lightness moved under 0.02</td>
+</tr>
+<tr>
+<td><code>themes.json</code></td>
+<td><code>paper.error</code></td>
+<td><code>#d32f2f</code></td>
+<td><code>#cd2b2b</code></td>
+<td><code>themes/paper.json</code> › <code>error</code></td>
+<td>the same: <code>paper</code> is chores' light set as a palette, and chores-web-frontend's default</td>
+</tr>
+</tbody>
+</table>
+<p><code>tokens.css</code> declares only the dark set, so it has no divergence. The other palettes keep their
+  own <code>error</code>: <code>light</code> (<code>#cc0000</code>) and <code>charcoal</code> (<code>#999999</code>) already meet TOK-067, and <code>pink</code>'s
+  and <code>frog</code>'s are gaps (below).
+- <strong>TOK-067</strong> In chores' web output, <code>error</code> is at least 4.5:1 on <code>background</code> and on <code>surface</code>
+  for chores' own colour sets: <code>tokens.js</code> <code>color.dark</code> and <code>color.light</code>, and <code>themes.json</code>'s
+  <code>dark</code>, <code>light</code>, <code>charcoal</code> and <code>paper</code> palettes (where <code>background</code> is <code>bg</code>). Both are surfaces
+  chores-web-frontend draws <code>error</code> text on.</p>
+<p><strong>Gaps.</strong> <code>pink</code> and <code>frog</code> draw <code>error</code> <code>#ef5350</code> at 3.49:1 and 2.80:1 on their <code>bg</code> (3.16:1 and
+1.86:1 on <code>surface</code>). They are household palettes with a light, saturated background, and moving
+their red to 4.5:1 would be far beyond the 0.02 lightness move decision 77 allowed: a colour change
+for chores' owner, not a contrast adjustment. With the shared theme (#72) these palettes no longer
+colour any component; the gap stays only in the deprecated layer.</p>
+<p><strong>Two spacing scales.</strong> chores keeps its own <code>space</code> scale (<code>xs</code> 4, <code>sm</code> 8, <code>md</code> 12, <code>lg</code> 16,
+<code>xl</code> 24, plus <code>none</code>, <code>2xs</code> and <code>2xl</code>…<code>5xl</code>), which disagrees with the shared <code>spacing</code> scale at
+<code>xl</code> (24, not 20) and has no <code>xxl</code>. Both stay as they are: the shared scale is what the Compose
+library has shipped since #19, and chores' values are what chores-web-frontend renders today.
+Neither is rewritten to match the other here; a reconciliation would be a <code>fix:</code> to one of them,
+decided in #1 first.</p>
+<p><strong>chores' Kotlin.</strong> design-tokens also emitted <code>DesignTokens.kt</code>
+(<code>com.derekwinters.chores.tokens</code>) for chores-web-android, which reads its spacing, radii, sizes,
+elevation, motion, alpha and component tiers. Its colours become the shared theme's with an accent
+(<a href="../color/">Colour</a>); everything else is <code>ChoresTokens</code> (§8).</p>
+<h2 id="6-the-palettes-and-the-accents">6. The palettes and the accents<a class="headerlink" href="#6-the-palettes-and-the-accents" title="Permanent link">&para;</a></h2>
+<p>The palettes' roles are <code>tokens/theme/&lt;palette&gt;.json</code> (<code>dark.json</code>, <code>light.json</code>, <code>frog.json</code>,
+<code>navy.json</code>, <code>paper.json</code>, <code>pink.json</code>); the accents are <code>tokens/accent/&lt;name&gt;.json</code>; the default
+accent is the one alias in <code>tokens/theme/default-accent.json</code>. They are built on their own into
+<code>dist/web/colors.{css,js}</code> and into <code>GeneratedThemeColors.kt</code>. Their contract (COLOR-010 …
+COLOR-023), the values and <code>ColdfrontTheme</code> are on <a href="../color/">Colour</a>.</p>
+<p>There are no per-app colour sets. To add a palette: add <code>tokens/theme/&lt;palette&gt;.json</code> with every
+role but <code>accent</code> (its surfaces from the colours it starts from and every other role Dark's or
+Light's, moved only as COLOR-017 allows), add its entry to <code>ColdfrontPalette</code> in name order after
+<code>Light</code>, run <code>npm run build</code>, list it on the colour page, and record why in #1. To add an accent: add <code>tokens/accent/&lt;name&gt;.json</code> with a dark and
+a light value (an app's colour, adjusted only as COLOR-014 allows), add its entry to
+<code>ColdfrontAccent</code> in name order, run <code>npm run build</code>, list it on the colour page, and record why in</p>
+<h1 id="1-the-contrast-tests-run-over-every-palette-with-every-accent-and-every-pairing-so-a-palette-or">1. The contrast tests run over every palette with every accent and every pairing, so a palette or<a class="headerlink" href="#1-the-contrast-tests-run-over-every-palette-with-every-accent-and-every-pairing-so-a-palette-or" title="Permanent link">&para;</a></h1>
+<p>an accent that fails one cannot be added. To change the default, change the alias.</p>
+<h2 id="7-package-release-and-ci">7. Package, release and CI<a class="headerlink" href="#7-package-release-and-ci" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>TOK-070</strong> <code>package.json</code> names the package <code>@derekwinters/coldfront-ui</code>, is not private, is
+  an ES module (<code>"type": "module"</code>), and its <code>version</code> equals <code>version.txt</code>.</li>
+<li><strong>TOK-071</strong> release-please writes the release version into <code>package.json</code> (<code>$.version</code>) as an
+  extra file, so the npm package and the Android library always carry the same version
+  (decision 5 in #1).</li>
+<li><strong>TOK-072</strong> <code>.github/workflows/tokens.yml</code> runs on every pull request and on <code>main</code>: <code>npm ci</code>,
+  the Vitest suite with coverage, <code>npm run build</code>, and a check that the build left the committed
+  generated Kotlin unchanged.</li>
+<li><strong>TOK-073</strong> Line, statement, function and branch coverage of the token build code (<code>src/</code>) is
+  100%; Vitest fails below it (decision 13 in #1).</li>
+<li><strong>TOK-074</strong> The token build needs Node 22 or newer (Style Dictionary and Vitest require it).
+  <code>package.json</code> declares that as <code>devEngines.runtime</code> (<code>node</code>, <code>&gt;=22</code>, <code>onFail: error</code>), so npm
+  refuses to install or run this repository's scripts on an older Node, and not as <code>engines</code>,
+  which npm would check in every app that installs the package (PUB-013). The workflows that build
+  the tokens, <code>tokens.yml</code> and <code>publish.yml</code>, set up Node 22.</li>
+</ul>
+<h2 id="8-chores-kotlin-constants">8. chores' Kotlin constants<a class="headerlink" href="#8-chores-kotlin-constants" title="Permanent link">&para;</a></h2>
+<p>chores-web-android reads 56 constants of design-tokens' <code>DesignTokens.kt</code> that are not colours,
+from eleven of its objects: <code>Space</code> (all nine steps), <code>Radius</code>, <code>Stroke</code>, <code>Elevation</code>, <code>Motion</code>,
+<code>Size</code>, <code>Icon</code>, <code>Avatar</code>, <code>Alpha</code>, <code>Typography</code> (the brand title) and <code>Component</code> (the pill
+badge, chore row, card, top bar and notification tokens). Its <code>ui/theme/Tokens.kt</code> turns them
+into <code>Dp</code> and shapes and holds no values of its own. coldfront-ui generates the same objects from
+chores' token tree, so the app drops design-tokens by changing its imports, and draws nothing
+differently (decision 1 in #1: coldfront-ui supersedes design-tokens; #39).</p>
+<blockquote>
+<p><strong>Invariant — chores' constants are design-tokens', not a second vocabulary.</strong> <code>ChoresTokens</code>
+carries chores' own values under design-tokens' names for chores-web-android's own screens. The
+library's components never read it: they read <code>ColdfrontTheme</code> and the shared control tokens,
+like every other app's. <code>ColdfrontTheme.spacing</code> stays the shared scale; chores' <code>space</code> scale
+is not offered through the theme.</p>
+<p><strong>Invariant — a value lives in one place, here too.</strong> <code>ChoresTokens.kt</code> is generated from
+<code>tokens/chores/design-tokens/</code>, the tree chores' web output is built from, and never
+written by hand; a chores value changes in the tree and reaches both outputs.</p>
+</blockquote>
+<ul>
+<li><strong>TOK-080</strong> The build writes
+  <code>coldfront-ui/src/main/kotlin/com/derekwinters/coldfront/ui/chores/ChoresTokens.kt</code> from chores'
+  design-tokens tree (<code>tokens/chores/design-tokens/</code>): package <code>com.derekwinters.coldfront.ui.chores</code>, a do-not-edit banner, and
+  one <code>public object ChoresTokens</code> holding exactly the <code>public object</code>s <code>Space</code>, <code>Radius</code>,
+  <code>Stroke</code>, <code>Elevation</code>, <code>Motion</code>, <code>Size</code>, <code>Icon</code>, <code>Avatar</code>, <code>Alpha</code>, <code>Typography</code> and
+  <code>Component</code>, in that order. It holds no colour (chores' colours are the shared theme's) and no
+  <code>FontWeight</code>, which chores-web-android does not read (the type roles carry their own weights).</li>
+<li><strong>TOK-081</strong> Each of those objects declares exactly the constants of the object of the same name
+  in design-tokens 0.4.0's <code>DesignTokens.kt</code> (<code>test/fixtures/design-tokens-0.4.0/DesignTokens.kt</code>,
+  design-tokens' own Android output at its <code>v0.4.0</code> tag), in the same order, with the same name
+  and the same literal, each a <code>public const val</code> typed <code>Int</code> for a whole-number literal and
+  <code>Float</code> for an <code>f</code> literal, as design-tokens' inferred types were. A string value (<code>radius.circle</code>
+  <code>50%</code>, a web-only elevation or a text transform) has no constant, as in design-tokens.</li>
+<li><strong>TOK-082</strong> The committed <code>ChoresTokens.kt</code> is exactly what the build generates from the
+  committed sources; CI fails a pull request whose generated Kotlin is stale (<code>tokens.yml</code>, as for
+  TOK-051).</li>
+<li><strong>TOK-083</strong> The 56 constants chores-web-android reads are public in the library under
+  <code>ChoresTokens</code>, with design-tokens 0.4.0's names, values and types, so each of its call sites
+  compiles and draws as before with <code>ChoresTokens</code> in place of <code>DesignTokens</code>. Removing or renaming
+  one is a breaking change (decision 5 in #1).</li>
+<li><strong>TOK-084</strong> No Kotlin source of the library other than <code>ChoresTokens.kt</code> refers to
+  <code>ChoresTokens</code>.</li>
+</ul>
+<hr />
+<h2 id="traceability">Traceability<a class="headerlink" href="#traceability" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TOK-001</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingTest.kt::defaultStepsAreTheFourDpScale</code></td>
+</tr>
+<tr>
+<td>TOK-002</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingTest.kt::defaultStepsArePositiveMultiplesOfFourAndStrictlyIncrease</code></td>
+</tr>
+<tr>
+<td>TOK-003</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingTest.kt::scalesWithTheSameStepsAreEqual</code>, <code>::copyChangesOnlyTheNamedStep</code></td>
+</tr>
+<tr>
+<td>TOK-010</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LocalSpacingTest.kt::withoutAProviderTheDefaultScaleIsRead</code></td>
+</tr>
+<tr>
+<td>TOK-011</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/LocalSpacingTest.kt::aProvidedScaleIsReadBelowItsProvider</code></td>
+</tr>
+<tr>
+<td>TOK-020</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingScreenshotTest.kt::spacingScale</code> (Roborazzi, <code>docs/screenshots/tokens/spacing-scale.png</code>)</td>
+</tr>
+<tr>
+<td>TOK-030</td>
+<td><code>test/sources.test.js</code> › <em>TOK-030</em></td>
+</tr>
+<tr>
+<td>TOK-031</td>
+<td><code>test/sources.test.js</code> › <em>TOK-031</em>; <code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SpacingTest.kt::defaultStepsAreTheFourDpScale</code></td>
+</tr>
+<tr>
+<td>TOK-032</td>
+<td><code>test/sources.test.js</code> › <em>TOK-032</em></td>
+</tr>
+<tr>
+<td>TOK-033</td>
+<td><code>test/sources.test.js</code> › <em>TOK-033</em></td>
+</tr>
+<tr>
+<td>TOK-040</td>
+<td><code>test/shared.test.js</code> › <em>TOK-040</em></td>
+</tr>
+<tr>
+<td>TOK-041</td>
+<td><code>test/shared.test.js</code> › <em>TOK-041</em></td>
+</tr>
+<tr>
+<td>TOK-042</td>
+<td><code>test/package.test.js</code> › <em>TOK-042</em></td>
+</tr>
+<tr>
+<td>TOK-050</td>
+<td><code>test/shared.test.js</code> › <em>TOK-050</em></td>
+</tr>
+<tr>
+<td>TOK-051</td>
+<td><code>test/shared.test.js</code> › <em>TOK-051</em>; <code>.github/workflows/tokens.yml</code> step <em>Require the generated Kotlin to be current</em></td>
+</tr>
+<tr>
+<td>TOK-060</td>
+<td><code>test/chores.test.js</code> › <em>TOK-060</em></td>
+</tr>
+<tr>
+<td>TOK-061</td>
+<td><code>test/chores.test.js</code> › <em>TOK-061</em></td>
+</tr>
+<tr>
+<td>TOK-062</td>
+<td><code>test/chores.test.js</code> › <em>TOK-062</em></td>
+</tr>
+<tr>
+<td>TOK-063</td>
+<td><code>test/chores.test.js</code> › <em>TOK-063</em></td>
+</tr>
+<tr>
+<td>TOK-064</td>
+<td><code>test/chores.test.js</code> › <em>TOK-064</em></td>
+</tr>
+<tr>
+<td>TOK-065</td>
+<td><code>test/chores.test.js</code> › <em>TOK-065</em></td>
+</tr>
+<tr>
+<td>TOK-066</td>
+<td><code>test/chores.test.js</code> › <em>TOK-066</em></td>
+</tr>
+<tr>
+<td>TOK-067</td>
+<td><code>test/chores.test.js</code> › <em>TOK-067</em></td>
+</tr>
+<tr>
+<td>TOK-070</td>
+<td><code>test/package.test.js</code> › <em>TOK-070</em></td>
+</tr>
+<tr>
+<td>TOK-071</td>
+<td><code>test/package.test.js</code> › <em>TOK-071</em></td>
+</tr>
+<tr>
+<td>TOK-072</td>
+<td><code>test/package.test.js</code> › <em>TOK-072</em></td>
+</tr>
+<tr>
+<td>TOK-073</td>
+<td><code>vitest.config.js</code> (<code>coverage.thresholds</code>), run by <code>.github/workflows/tokens.yml</code></td>
+</tr>
+<tr>
+<td>TOK-074</td>
+<td><code>test/package.test.js</code> › <em>TOK-074</em></td>
+</tr>
+<tr>
+<td>TOK-080</td>
+<td><code>test/chores-kotlin.test.js</code> › <em>TOK-080</em></td>
+</tr>
+<tr>
+<td>TOK-081</td>
+<td><code>test/chores-kotlin.test.js</code> › <em>TOK-081</em></td>
+</tr>
+<tr>
+<td>TOK-082</td>
+<td><code>test/chores-kotlin.test.js</code> › <em>TOK-082</em>; <code>.github/workflows/tokens.yml</code> step <em>Require the generated Kotlin to be current</em></td>
+</tr>
+<tr>
+<td>TOK-083</td>
+<td><code>coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/chores/ChoresTokensTest.kt::theConstantsChoresWebAndroidReadsKeepDesignTokensValues</code>, <code>::everyObjectIsDesignTokensObject</code></td>
+</tr>
+<tr>
+<td>TOK-084</td>
+<td><code>test/chores-kotlin.test.js</code> › <em>TOK-084</em></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

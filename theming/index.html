@@ -1,0 +1,1564 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/theming/">
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../components/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Theming - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#theming" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Theming
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coldfronttheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColdfrontTheme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dark-and-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark and light
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Palettes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Palettes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#letting-the-user-choose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Letting the user choose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typography" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Typography
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the web
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adoption/roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coldfronttheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColdfrontTheme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dark-and-light" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dark and light
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#palettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Palettes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Palettes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#letting-the-user-choose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Letting the user choose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typography" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Typography
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the web
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="theming">Theming<a class="headerlink" href="#theming" title="Permanent link">&para;</a></h1>
+<p>Every app draws from the same vocabulary — fourteen colour roles, five text roles and three
+numeric roles, a six-step spacing scale — and a curated set of <strong>palettes</strong> gives the colour roles
+their values, each palette the same in every app. What an app chooses, or lets its user choose, is
+a palette and an <strong>accent</strong>, each from a short, contrast-checked set; with no choice it follows the
+system between Dark and Light in the default accent, the blue of the apps' launcher icons. This page
+is how to set that up; the specification pages it links to hold the exact behaviour and every
+value.</p>
+<h2 id="coldfronttheme"><code>ColdfrontTheme</code><a class="headerlink" href="#coldfronttheme" title="Permanent link">&para;</a></h2>
+<p>Wrap the app, or each activity's content, in <code>ColdfrontTheme</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">setContent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ColdfrontTheme</span><span class="w"> </span><span class="p">{</span><span class="w">                     </span><span class="c1">// the default accent; Dark or Light follows the system</span>
+<span class="w">        </span><span class="n">AppNavHost</span><span class="p">()</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Inside it, read the theme the way <code>MaterialTheme.colorScheme</code> is read:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">colors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontTheme</span><span class="p">.</span><span class="na">colors</span><span class="w">          </span><span class="c1">// ColdfrontColors: bg, fg, dim, line, chip, accent, …</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">spacing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontTheme</span><span class="p">.</span><span class="na">spacing</span><span class="w">        </span><span class="c1">// Spacing: xs 4dp … xxl 24dp</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">typography</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontTheme</span><span class="p">.</span><span class="na">typography</span><span class="w">  </span><span class="c1">// ColdfrontTypography: the eight text and numeric styles</span>
+</code></pre></div>
+<p>A component reads every colour, gap and type style from here, so a theme further down the tree —
+a preview in another palette or accent, a screen forced dark — reaches everything inside it. Reading
+<code>ColdfrontTheme.colors</code> outside any <code>ColdfrontTheme</code> fails with an error that says so, rather than
+painting another app's colours (<a href="../spec/color/#6-coldfronttheme">Colour §6</a>).</p>
+<p>Material 3 is set up underneath from the same roles, so a stock Material widget an app still uses
+matches; but Material is not part of the library's API, and a screen built from these roles and
+components does not need it.</p>
+<h2 id="dark-and-light">Dark and light<a class="headerlink" href="#dark-and-light" title="Permanent link">&para;</a></h2>
+<p>The Dark and Light palettes are the system's pair. Dark is the default look of the apps and light
+is first-class: by default <code>ColdfrontTheme</code> follows the system setting between them, and
+<code>darkTheme</code> overrides it.</p>
+<div class="highlight"><pre><span></span><code><span class="n">ColdfrontTheme</span><span class="p">(</span><span class="n">darkTheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">settings</span><span class="p">.</span><span class="na">forceDark</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="n">isSystemInDarkTheme</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Every value, and where it came from, is listed in <a href="../spec/color/#7-values">Colour §7</a>. Their
+roles, drawn in the default accent:</p>
+<p><img alt="The theme's roles, dark" src="../screenshots/color/dark.png" />
+<img alt="The theme's roles, light" src="../screenshots/color/light.png" /></p>
+<h2 id="palettes">Palettes<a class="headerlink" href="#palettes" title="Permanent link">&para;</a></h2>
+<p>A palette is every colour role but the accent: the surfaces (<code>bg</code>, <code>chip</code>, <code>line</code>) that give it
+its character, and the inks and status colours, which are Dark's in every dark palette and Light's
+in every light one, so <code>destructive</code> or <code>success</code> means the same colour wherever it appears. Beside
+Dark and Light there are four more, made from chores' household themes:</p>
+<table>
+<thead>
+<tr>
+<th>Palette</th>
+<th>Mode</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ColdfrontPalette.System</code> (the default)</td>
+<td>the system's</td>
+<td>Dark or Light, as the system is set</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Dark</code></td>
+<td>dark</td>
+<td>the neutral set the apps shared</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Light</code></td>
+<td>light</td>
+<td>its light mirror</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Frog</code></td>
+<td>dark</td>
+<td>chores' <code>frog</code>: a near-black green with green fills</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Navy</code></td>
+<td>dark</td>
+<td>chores' <code>dark</code>: navy</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Paper</code></td>
+<td>light</td>
+<td>chores' <code>paper</code>: warm white with cream fills</td>
+</tr>
+<tr>
+<td><code>ColdfrontPalette.Pink</code></td>
+<td>light</td>
+<td>chores' <code>pink</code>: white with pink fills</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">ColdfrontTheme</span><span class="p">(</span><span class="n">palette</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontPalette</span><span class="p">.</span><span class="na">Navy</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>darkTheme</code> only chooses between Dark and Light for <code>System</code>; any other palette is dark or light of
+its own. Every palette goes with every accent, and each was moved, in lightness only, as far as it
+had to so that every accent and every component passes in it
+(<a href="../spec/color/#7-values">Colour §7</a>). Every palette, drawn in the default accent:</p>
+<p><img alt="Every palette" src="../screenshots/color/palettes.png" /></p>
+<h3 id="letting-the-user-choose">Letting the user choose<a class="headerlink" href="#letting-the-user-choose" title="Permanent link">&para;</a></h3>
+<p>The choice is the app's, like any input's value: the library draws the palette and the accent it
+is given and stores nothing. An app that offers a choice keeps it in its own state and settings and
+builds the picker from the existing components, by <code>displayName</code> (an English name; show your own
+translation if you have one):</p>
+<div class="highlight"><pre><span></span><code><span class="kd">var</span><span class="w"> </span><span class="nv">palette</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">rememberSaveable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">mutableStateOf</span><span class="p">(</span><span class="n">savedPalette</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="n">ColdfrontTheme</span><span class="p">(</span><span class="n">accent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">accent</span><span class="p">,</span><span class="w"> </span><span class="n">palette</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">palette</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">SelectField</span><span class="p">(</span>
+<span class="w">        </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontPalette</span><span class="p">.</span><span class="na">entries</span><span class="p">.</span><span class="na">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">displayName</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="n">selectedIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">palette</span><span class="p">.</span><span class="na">ordinal</span><span class="p">,</span>
+<span class="w">        </span><span class="n">onSelect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">palette</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontPalette</span><span class="p">.</span><span class="na">entries</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="n">settings</span><span class="p">.</span><span class="na">savePalette</span><span class="p">(</span><span class="n">palette</span><span class="p">.</span><span class="na">name</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="n">contentDescription</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Theme"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A <code>RadioGroup</code> over the same list works as well, and <code>ColdfrontAccent.entries</code> the same way for the
+accent. Save <code>entry.name</code> and read it back with
+<code>ColdfrontPalette.entries.firstOrNull { it.name == saved } ?: ColdfrontPalette.Default</code>, so a name
+the app no longer knows falls back to the default. <code>palette.isDark(systemDark)</code>
+says whether the chosen palette is dark, for anything the app draws outside the theme, such as the
+system bars' icons.</p>
+<h2 id="accents">Accents<a class="headerlink" href="#accents" title="Permanent link">&para;</a></h2>
+<p>An app may choose one accent; everything else stays the palette's. The accent fills primary
+buttons, the FAB, checked toggles, checkboxes and radio buttons, selected chips, the selected
+navigation indicator and progress.</p>
+<table>
+<thead>
+<tr>
+<th>Accent</th>
+<th>Starts from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ColdfrontAccent.Blue</code> (the default)</td>
+<td>the launcher icons' blue, <code>#1361A7</code> (<code>#5B9FE0</code> at night)</td>
+</tr>
+<tr>
+<td><code>ColdfrontAccent.Gold</code></td>
+<td>chores' light primary</td>
+</tr>
+<tr>
+<td><code>ColdfrontAccent.Green</code></td>
+<td>Interval Trainer's work green</td>
+</tr>
+<tr>
+<td><code>ColdfrontAccent.Pink</code></td>
+<td>chores' pink palette</td>
+</tr>
+<tr>
+<td><code>ColdfrontAccent.Teal</code></td>
+<td>Simple Stretch's primary</td>
+</tr>
+<tr>
+<td><code>ColdfrontAccent.Violet</code></td>
+<td>Vocabulary's placeholder violet</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">ColdfrontTheme</span><span class="p">(</span><span class="n">accent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontAccent</span><span class="p">.</span><span class="na">Green</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Each accent has a dark and a light value, used in dark and light palettes, and every one of them
+reaches the contrast every component needs in every palette — 4.5:1 for <code>onAccent</code> text on it, 3:1
+for it on <code>bg</code> and on <code>chip</code> — so no choice can make a control unreadable
+(<a href="../spec/color/#5-contrast">Colour §5</a>). There is no way to pass a colour of your own: a new accent
+or palette is added to the set, where the tests check it. Every accent, drawn in Dark and Light:</p>
+<p><img alt="Every accent, dark" src="../screenshots/color/accents-dark.png" />
+<img alt="Every accent, light" src="../screenshots/color/accents-light.png" /></p>
+<p><code>ColdfrontAccent.color(darkTheme)</code> gives an accent's colour, for an app that lets its user pick
+one and shows the choices, and <code>ColdfrontAccent.theme(darkTheme, palette)</code> the whole set as a plain
+value, for drawing outside composition (an app widget).</p>
+<h2 id="colours">Colours<a class="headerlink" href="#colours" title="Permanent link">&para;</a></h2>
+<p>The roles are semantic: a screen asks for "the accent" (<code>accent</code>) or "secondary text" (<code>dim</code>),
+never for a hex value. What each of the fourteen roles is for is the table in
+<a href="../spec/color/#1-the-roles">Colour §1</a>; the contrast every palette and accent are held to is
+<a href="../spec/color/#5-contrast">Colour §5</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">Box</span><span class="p">(</span><span class="n">Modifier</span><span class="p">.</span><span class="na">background</span><span class="p">(</span><span class="n">ColdfrontTheme</span><span class="p">.</span><span class="na">colors</span><span class="p">.</span><span class="na">chip</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">AppText</span><span class="p">(</span><span class="s">"Goal met"</span><span class="p">,</span><span class="w"> </span><span class="n">color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontTheme</span><span class="p">.</span><span class="na">colors</span><span class="p">.</span><span class="na">accent</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="typography">Typography<a class="headerlink" href="#typography" title="Permanent link">&para;</a></h2>
+<p>Text is drawn in a role, never at a font size. Words use one of the five <code>TextRole</code>s with
+<code>AppText</code>, values — a volume, a weight, a count, a time — one of the three <code>NumericRole</code>s with
+<code>NumericText</code>, in the bundled JetBrains Mono with tabular figures, so digits do not shift as they
+change. A role brings its colour too: <code>fg</code>, or <code>dim</code> for <code>Meta</code> and <code>Section</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">AppText</span><span class="p">(</span><span class="s">"Today"</span><span class="p">,</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TextRole</span><span class="p">.</span><span class="na">Title</span><span class="p">)</span>
+<span class="n">AppText</span><span class="p">(</span><span class="s">"Last drink 40 min ago"</span><span class="p">,</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TextRole</span><span class="p">.</span><span class="na">Meta</span><span class="p">)</span>
+<span class="n">NumericText</span><span class="p">(</span><span class="s">"1,470"</span><span class="p">,</span><span class="w"> </span><span class="n">NumericRole</span><span class="p">.</span><span class="na">Large</span><span class="p">)</span>
+</code></pre></div>
+<p>The sizes, line heights and weights are the table in <a href="../spec/typography/#1-the-tokens">Typography §1</a>.
+Typography is the same for every app, so it has a default even outside <code>ColdfrontTheme</code>; an app
+that needs to change a style passes its own, a <code>copy</code> of the default:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ColdfrontTheme</span><span class="p">(</span><span class="n">typography</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColdfrontTypography</span><span class="p">.</span><span class="na">Default</span><span class="p">.</span><span class="na">copy</span><span class="p">(</span><span class="n">numericLarge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">biggerClock</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><img alt="The type specimen, dark" src="../screenshots/typography/specimen-dark.png" />
+<img alt="The type specimen, light" src="../screenshots/typography/specimen-light.png" /></p>
+<h2 id="spacing">Spacing<a class="headerlink" href="#spacing" title="Permanent link">&para;</a></h2>
+<p>Padding and gaps come from the six steps of <code>ColdfrontTheme.spacing</code> — <code>xs</code> 4dp, <code>sm</code> 8dp, <code>md</code>
+12dp, <code>lg</code> 16dp, <code>xl</code> 20dp, <code>xxl</code> 24dp — never a literal <code>dp</code>
+(<a href="../spec/tokens/#1-spacing">Tokens §1</a>). An app can pass its own <code>Spacing</code> to <code>ColdfrontTheme</code>,
+and every component follows it.</p>
+<p><img alt="The spacing scale" src="../screenshots/tokens/spacing-scale.png" /></p>
+<p>Sizes that are not spacing — touch targets, button and icon sizes, corner radii, strokes, the
+disabled opacity — are the control tokens, fixed in the library so every app's controls match
+(<a href="../spec/components/#1-the-control-tokens">Components §1</a>).</p>
+<h2 id="on-the-web">On the web<a class="headerlink" href="#on-the-web" title="Permanent link">&para;</a></h2>
+<p>The web package carries the same roles and values as CSS custom properties. Import <code>colors.css</code>
+and use <code>var(--color-&lt;role&gt;)</code>; Dark is on <code>:root</code> (and <code>data-theme="dark"</code>), <code>data-theme</code> with a
+palette's name (<code>light</code>, <code>frog</code>, <code>navy</code>, <code>paper</code>, <code>pink</code>) switches to it, and <code>data-accent="&lt;name&gt;"</code>
+on the same element chooses an accent. Following the system is the app's: set <code>data-theme="light"</code>
+when <code>prefers-color-scheme</code> is light.</p>
+<div class="highlight"><pre><span></span><code><span class="p">@</span><span class="k">import</span><span class="w"> </span><span class="s2">"@derekwinters/coldfront-ui/colors.css"</span><span class="p">;</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--color-bg</span><span class="p">);</span><span class="w"> </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--color-fg</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">html</span> <span class="na">data-theme</span><span class="o">=</span><span class="s">"paper"</span> <span class="na">data-accent</span><span class="o">=</span><span class="s">"gold"</span><span class="p">&gt;</span>
+</code></pre></div>
+<p><code>@derekwinters/coldfront-ui/colors</code> exports the same values to JavaScript: <code>dark</code> and <code>light</code>
+(with the default accent), <code>themes</code> (every palette's <code>mode</code> and <code>colors</code>, in the default accent),
+<code>accents</code> and <code>defaultAccent</code>. The type roles are
+<code>--typography-&lt;role&gt;-&lt;property&gt;</code> and the spacing scale <code>--spacing-&lt;step&gt;</code>, from
+<code>@derekwinters/coldfront-ui/tokens.css</code>; installing the package is in
+<a href="../getting-started/#web-npm">Getting started</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
