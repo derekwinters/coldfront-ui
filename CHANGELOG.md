@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/derekwinters/coldfront-ui/compare/v0.5.0...v0.5.1) (2026-12-02)
+
+
+### Documentation
+
+* add an adoption guide for roadtrip-android ([#79](https://github.com/derekwinters/coldfront-ui/issues/79)) ([ab7b5ba](https://github.com/derekwinters/coldfront-ui/commit/ab7b5baab152b71f619c4b125b96c21f19dbae89))
+
 ## [0.5.0](https://github.com/derekwinters/coldfront-ui/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 
