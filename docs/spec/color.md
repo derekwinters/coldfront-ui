@@ -285,7 +285,7 @@ in #1 derived them: keep the hue and take the lightness that holds §5 on the li
 
 Each starts from a chores palette (§8) and moves only where §5 requires (COLOR-017). Their inks
 and status colours are the Dark or Light palette's above, unmoved: on these surfaces every one of
-them already passes. The last column is the palette's lowest ratio against its rule, over every
+them already passes. The last column is the pairing closest to its minimum, over every
 accent and every pairing of §5 and [Components](components.md).
 
 | Palette | Mode | `bg` (= `onAccent`) | `chip` | `line` | From chores' | Lowest |
@@ -293,12 +293,12 @@ accent and every pairing of §5 and [Components](components.md).
 | `frog` | dark | `#07140C` *adjusted* (`#1B4D2E`) | `#183A22` *adjusted* (`#2D6A3E`) | `#3D8B52` | `frog` | 4.54:1, `onAccent` on `pink` (4.5) |
 | `navy` | dark | `#080C14` | `#16202E` | `#1E2D40` | `dark` | 4.71:1, `onAccent` on `pink` (4.5) |
 | `paper` | light | `#FBF9F5` *adjusted* (`#FAF8F3`) | `#F5F0E9` | `#F0EDE6` | `paper` | 4.50:1, `onAccent` on `pink` (4.5) |
-| `pink` | light | `#FFFFFF` | `#FFF0F5` | `#FFE0EA` | `pink` | 3.23:1, `recovery` on `chip` (3) |
+| `pink` | light | `#FFFFFF` | `#FFF0F5` | `#FFE0EA` | `pink` | 4.73:1, `onAccent` on `pink` (4.5) |
 
 For comparison, Dark's lowest is 4.51:1 (`onAccent` on `pink`) and Light's 3.02:1 (`recovery` on
-`chip`). `frog`'s surfaces moved the most: its green `#1B4D2E` is far too light to carry any dark
-accent's ink, so it keeps its hue as a near-black green with a green `chip`, and its bright `line`
-needed no move. `paper`'s ordering puts its lightest surface (`surface`) as `bg` and its page colour
+`chip`). `frog`'s surfaces moved the most: its green `#1B4D2E` is too light to carry the ink of four of
+the six dark accents (all but `green` and `teal`), so it keeps its hue as a near-black green with a
+green `chip`, and its bright `line` needed no move. `paper`'s ordering puts its lightest surface (`surface`) as `bg` and its page colour
 (`background`) as `line` (COLOR-017), as the Light palette is ordered.
 
 ### The accents
