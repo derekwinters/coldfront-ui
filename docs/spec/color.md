@@ -130,9 +130,10 @@ accents dark ones, so a primary button reads the same way whatever the accent an
 - **COLOR-017** A palette other than Dark and Light starts from a chores palette (§8): its three
   surfaces, ordered from the mode's extreme inwards (darkest first in a dark palette, lightest first
   in a light one), are `bg`, `chip` and `line`, and every other role is the Dark or Light palette's,
-  by its mode. A starting value that fails §5 with some accent keeps its HSL hue (within 1°) and
-  saturation and moves its lightness the least that passes, towards the mode's extreme for a
-  surface, in steps no coarser than 0.005; every other value is used as it is. The tables mark a
+  by its mode. A starting value that passes §5 with every accent is used as it is; one that fails
+  keeps its HSL hue and saturation and takes the least lightness move that passes, in steps of
+  0.005 (towards the mode's extreme for a surface), each channel rounded to `#RRGGBB`. (Near black
+  and white the rounding moves the hue a few degrees, so COLOR-014's 1° cannot hold there.) The tables mark a
   moved value *adjusted*, with the value it started from.
 
 ## 3. The outputs

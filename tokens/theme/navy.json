@@ -1,0 +1,45 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "The Navy palette (docs/spec/color.md \u00a77), from chores' dark: its navy surfaces darkest first, as they are. Every other role is Dark's; on-accent is bg.",
+    "bg": {
+      "$value": "#080C14"
+    },
+    "fg": {
+      "$value": "#F5F5F5"
+    },
+    "dim": {
+      "$value": "#9AA0A6"
+    },
+    "line": {
+      "$value": "#1E2D40"
+    },
+    "chip": {
+      "$value": "#16202E"
+    },
+    "on-accent": {
+      "$value": "#080C14"
+    },
+    "recovery": {
+      "$value": "#F5C518"
+    },
+    "neutral": {
+      "$value": "#8A93A3"
+    },
+    "destructive": {
+      "$value": "#E53D39"
+    },
+    "ideal": {
+      "$value": "#818589"
+    },
+    "success": {
+      "$value": "#4CAF50"
+    },
+    "warning": {
+      "$value": "#FFA726"
+    },
+    "points": {
+      "$value": "#C9A84C"
+    }
+  }
+}

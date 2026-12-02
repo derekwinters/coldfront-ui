@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WCAG contrast of the navigation bar's and the badge's drawing in every accent and mode
+ * WCAG contrast of the navigation bar's and the badge's drawing in every palette and accent
  * (docs/spec/components.md, COMP-230), with [wcagContrast] as the oracle: labels and a count's
  * digits are text (4.5:1); icons, the indicator and the badge are non-text graphics (3:1).
  */

@@ -3,15 +3,16 @@ package com.derekwinters.coldfront.ui
 import androidx.compose.ui.graphics.Color
 
 /**
- * The curated accents (COLOR-030, docs/spec/color.md): the one colour an app may choose. Every other
- * role is the shared theme's, the same in every app. Each accent's dark and light values are
- * generated from `tokens/accent/<name>.json` into `GeneratedThemeColors.kt`, and every one of them
- * passes every pairing the components draw (COLOR-044), so no choice makes a control unreadable.
+ * The curated accents (COLOR-030, docs/spec/color.md): the colour that fills primary actions and
+ * selection. Every other role is the [ColdfrontPalette]'s, the same in every app, and every accent
+ * goes with every palette. Each accent's dark and light values are generated from
+ * `tokens/accent/<name>.json` into `GeneratedThemeColors.kt`, and every one of them passes every
+ * pairing the components draw in every palette (COLOR-044), so no choice makes a control unreadable.
  */
 public enum class ColdfrontAccent(
-    /** The accent in the dark theme. */
+    /** The accent in a dark palette. */
     public val dark: Color,
-    /** The accent in the light theme. */
+    /** The accent in a light palette. */
     public val light: Color,
 ) {
     /** The launcher icons' blue: `#1361A7`, and their night `#5B9FE0` in dark. The default. */
@@ -37,11 +38,12 @@ public enum class ColdfrontAccent(
     public fun color(darkTheme: Boolean): Color = if (darkTheme) dark else light
 
     /**
-     * The shared theme in this accent (COLOR-032): the theme's set for the mode with `accent`
-     * replaced, as a plain value for code that draws outside composition, such as an app widget.
+     * [palette] in this accent (COLOR-032): the palette's set (for [ColdfrontPalette.System], Dark
+     * when [darkTheme] is true and Light otherwise) with `accent` replaced by this accent in the
+     * palette's mode, as a plain value for code that draws outside composition, such as an app widget.
      */
-    public fun theme(darkTheme: Boolean): ColdfrontColors =
-        (if (darkTheme) ThemeDark else ThemeLight).copy(accent = color(darkTheme))
+    public fun theme(darkTheme: Boolean, palette: ColdfrontPalette = ColdfrontPalette.Default): ColdfrontColors =
+        palette.colors(darkTheme).let { set -> set.copy(accent = color(set.isDark)) }
 
     public companion object {
         /** The accent an app gets when it chooses none (COLOR-031), named by one token alias. */
@@ -49,5 +51,9 @@ public enum class ColdfrontAccent(
     }
 }
 
-/** The colours [ColdfrontTheme] provides for [accent] and [darkTheme] (COLOR-032). */
-internal fun themeColors(accent: ColdfrontAccent, darkTheme: Boolean): ColdfrontColors = accent.theme(darkTheme)
+/** The colours [ColdfrontTheme] provides for [accent], [palette] and [darkTheme] (COLOR-032). */
+internal fun themeColors(
+    accent: ColdfrontAccent,
+    darkTheme: Boolean,
+    palette: ColdfrontPalette = ColdfrontPalette.Default,
+): ColdfrontColors = accent.theme(darkTheme, palette)

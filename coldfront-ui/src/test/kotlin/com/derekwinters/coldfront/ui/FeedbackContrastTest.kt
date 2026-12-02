@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WCAG contrast of the dialog's and the undo bar's text in every accent and mode
+ * WCAG contrast of the dialog's and the undo bar's text in every palette and accent
  * (docs/spec/components.md, COMP-135, COMP-137 and COMP-140), and of the progress ring's arc on its
  * track (COMP-155), with [wcagContrast] as the oracle.
  */

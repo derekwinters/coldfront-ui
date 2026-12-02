@@ -3,7 +3,7 @@ package com.derekwinters.coldfront.ui
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** WCAG contrast of every accent in both modes (docs/spec/color.md, COLOR-040 to COLOR-043). */
+/** WCAG contrast of every accent in every palette (docs/spec/color.md, COLOR-040 to COLOR-044). */
 class ContrastTest {
 
     private fun assertEveryTheme(minimum: Double, what: String, pair: (ColdfrontColors) -> Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color>) {

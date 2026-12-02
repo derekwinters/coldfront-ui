@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "The shared dark theme (docs/spec/color.md \u00a77): every role but accent, the same in every app. The neutral set Interval Trainer, Simple Water and Vocabulary shared; on-accent is bg, the ink every accent carries.",
+    "$description": "The Dark palette (docs/spec/color.md \u00a77): every role but accent, the same in every app, and the system's dark choice. The neutral set Interval Trainer, Simple Water and Vocabulary shared; on-accent is bg, the ink every accent carries.",
     "bg": {
       "$value": "#121212"
     },

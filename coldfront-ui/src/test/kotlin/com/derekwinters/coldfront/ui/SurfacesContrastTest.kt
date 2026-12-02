@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Contrast on and around a card and a divider in every accent and mode (docs/spec/components.md,
+ * Contrast on and around a card and a divider in every palette and accent (docs/spec/components.md,
  * COMP-186), with [wcagContrast] as the oracle. The text a card holds is held to 4.5:1; the card's
  * edge (`chip` on `bg`) and the divider (`line` on `bg`) only have to be there, not reach 3:1.
  */

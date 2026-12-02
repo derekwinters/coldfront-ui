@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "The shared light theme (docs/spec/color.md \u00a77): every role but accent, the same in every app. The mirror of the dark set at the lightness that holds the contrast rules on #FAFAFA; on-accent is bg, the ink every accent carries.",
+    "$description": "The Light palette (docs/spec/color.md \u00a77): every role but accent, the same in every app, and the system's light choice. The mirror of the dark set at the lightness that holds the contrast rules on #FAFAFA; on-accent is bg, the ink every accent carries.",
     "bg": {
       "$value": "#FAFAFA"
     },

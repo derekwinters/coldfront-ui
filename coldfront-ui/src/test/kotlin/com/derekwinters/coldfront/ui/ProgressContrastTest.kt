@@ -15,7 +15,7 @@ class ProgressContrastTest {
         "bg" to { it.bg },
     )
 
-    // COMP-196: accent on chip and on bg, in every accent and mode, with no known gap.
+    // COMP-196: accent on chip and on bg, in every palette and accent, with no known gap.
     @Test
     fun theIndicatorReachesThreeOnChipAndBg() =
         everyTheme.forEach { (name, colors) ->

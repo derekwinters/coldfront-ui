@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WCAG contrast of `TextButton`'s label in every accent and mode (docs/spec/components.md,
+ * WCAG contrast of `TextButton`'s label in every palette and accent (docs/spec/components.md,
  * COMP-008), with [wcagContrast] as the oracle. The button has no fill, so its label is read on
  * both surfaces it is put on: a screen's `bg` and a `chip` panel such as a dialog's.
  */

@@ -90,20 +90,20 @@ function hslToHex({ hue, saturation }, l) {
   const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][i];
   return `#${[r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 }
-// `value` is `source`, or `source` with its hue and saturation kept and its lightness moved, and no
-// smaller move (in steps of 0.005) already passes `passes`.
-function expectLeastMove(source, value, passes) {
-  if (value === source) return expect(passes(source), `${source} fails as it is`).toBe(true);
-  expect(passes(source), `${source} passes as it is, so it must not move`).toBe(false);
-  expect(passes(value), `${value} does not pass`).toBe(true);
-  const [from, to] = [hsl(source), hsl(value)];
-  expect(Math.abs(to.hue - from.hue), "the hue is kept").toBeLessThan(1);
-  expect(Math.abs(to.saturation - from.saturation), "the saturation is kept").toBeLessThan(0.01);
-  const moved = Math.abs(to.lightness - from.lightness);
-  const direction = Math.sign(to.lightness - from.lightness);
-  for (let step = 0.005; step < moved - 0.005; step += 0.005) {
-    expect(passes(hslToHex(from, from.lightness + direction * step)), `a move of ${step} already passes`).toBe(false);
+// `value` is `source` when `source` passes; otherwise it is `source`'s HSL hue and saturation at the
+// least lightness move, in steps of 0.005 in one of `directions` (+1 lighter, -1 darker), that
+// passes, written as #RRGGBB.
+function expectLeastMove(source, value, passes, directions) {
+  if (passes(source)) return expect(value, `${source} passes as it is, so it must not move`).toBe(source);
+  const from = hsl(source);
+  for (let k = 1; k <= 200; k++) {
+    for (const direction of directions) {
+      const l = from.lightness + direction * k * 0.005;
+      const candidate = hslToHex(from, Math.min(1, Math.max(0, l)));
+      if (passes(candidate)) return expect(value, `the least passing move of ${source}`).toBe(candidate);
+    }
   }
+  throw new Error(`no lightness of ${source} passes`);
 }
 
 describe("COLOR-010: the palettes, the accents and the default", () => {
@@ -301,14 +301,14 @@ describe("COLOR-017: a palette starts from chores' and moves only where a pairin
         if (role === "bg") trial["on-accent"] = value;
         return failingPairings(trial, mode).length === 0;
       };
-      expectLeastMove(ordered[i], set()[role], passes);
+      expectLeastMove(ordered[i], set()[role], passes, [mode === "dark" ? -1 : 1]);
     });
 
     it.each(BASE_ROLES.filter((r) => !["bg", "chip", "line", "on-accent"].includes(r)))(
       "%s is the mode's own, moved no more than it must",
       (role) => {
         const passes = (value) => failingPairings({ ...set(), [role]: value }, mode).length === 0;
-        expectLeastMove(base(mode)[role], set()[role], passes);
+        expectLeastMove(base(mode)[role], set()[role], passes, [-1, 1]);
       },
     );
   });

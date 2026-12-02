@@ -31,7 +31,7 @@ is drawn in comes from the theme (`fg` or `dim`, [Colour](color.md)).
 
 > **Invariant — typography carries no colour.** A style in `ColdfrontTypography` leaves its colour
 > unspecified; `AppText` and `NumericText` take it from `ColdfrontTheme.colors` when they draw, so
-> one typography serves every accent and mode, and an app's own colours reach every piece of text.
+> one typography serves every palette and accent, and an app's own colours reach every piece of text.
 
 > **Invariant — the font is bundled, never fetched.** JetBrains Mono ships in the library as a
 > resource font, with its SIL Open Font License beside it. No downloadable-fonts dependency and no

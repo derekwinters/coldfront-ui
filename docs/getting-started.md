@@ -110,12 +110,13 @@ Then import the theme's colours and the shared tokens, as CSS custom properties 
 ```
 
 ```js
-import { dark, light, accents, defaultAccent } from "@derekwinters/coldfront-ui/colors";
+import { dark, light, themes, accents, defaultAccent } from "@derekwinters/coldfront-ui/colors";
 ```
 
-The dark set is on `:root`; set `data-theme="light"` on the root element to switch to the light
-set, and `data-accent="<name>"` on the same element to choose an accent
-([Theming](theming.md#on-the-web)). chores keeps design-tokens 0.4.0's names and palettes at
+The Dark palette is on `:root`; set `data-theme="<palette>"` on the root element to switch to
+another (`light`, `frog`, `navy`, `paper` or `pink`), and `data-accent="<name>"` on the same element
+to choose an accent ([Theming](theming.md#on-the-web)). chores keeps the names and palettes of its
+last design-tokens release at
 `@derekwinters/coldfront-ui/chores`, `/chores/tokens.css` and `/chores/themes.json`, so
 chores-web-frontend switches by changing its import paths; the one value that differs is the light
 red, adjusted to 4.5:1. Their colours are deprecated: every app's colours are the theme's
