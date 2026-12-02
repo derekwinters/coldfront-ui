@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/derekwinters/coldfront-ui/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* ColdfrontBrand, ChoresPalette and the per-brand web exports are removed; use ColdfrontTheme(accent = ColdfrontAccent.X) and ./colors.css with data-accent.
+
+### Features
+
+* replace the per-app brand palettes with one shared theme and optional accents ([#73](https://github.com/derekwinters/coldfront-ui/issues/73)) ([ae7d1bf](https://github.com/derekwinters/coldfront-ui/commit/ae7d1bf9f91cd5d153e67d3bba05c63d3bd4ff19))
+
 ## [0.3.0](https://github.com/derekwinters/coldfront-ui/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 
