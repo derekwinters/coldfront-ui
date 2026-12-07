@@ -46,8 +46,8 @@ them, so these change colour when the theme is swapped:
   `ui/trends/TrendCharts.kt`;
 - `colorScheme.secondaryContainer` behind a highlighted row (`SessionRow`) in
   `ui/session/SessionScreen.kt`;
-- `colorScheme.errorContainer` on `WarningCard` and `outline` on greyed text in
-  `ui/home/HomeScreen.kt`;
+- `colorScheme.errorContainer` on `WarningCard` (which becomes a `Banner`, below) and `outline` on
+  greyed text in `ui/home/HomeScreen.kt`;
 - `primaryContainer` and `surfaceContainerHighest` in `GoalStepperControl` in
   `ui/goals/GoalsScreen.kt`.
 
@@ -78,7 +78,7 @@ between Dark and Light by default), holding the choice and passing `palette = �
 | `FloatingActionButton` (`StretchesScreen`) | `FabIconButton`, in `ListLayout`'s `bottomSlot` |
 | `Button` ("Stretch now" in `HomeScreen`) | `PrimaryButton`, which is text only: the play icon goes |
 | `OutlinedButton` | `SecondaryButton` (a dashed outline, not Material's solid one) |
-| `TextButton` in a screen or a dialog's content: Skip today and Resume today (`HomeScreen`'s `TodayHeaderRow`), Delete stretch (`StretchEditDialog`) | `TextButton(text, onClick, enabled = …)`, with `fg` text rather than Material's `accent`. The action on `HomeScreen`'s `WarningCard` stays with the card, a gap (below): its `errorContainer` fill is not a role |
+| `TextButton` in a screen or a dialog's content: Skip today and Resume today (`HomeScreen`'s `TodayHeaderRow`), Delete stretch (`StretchEditDialog`) | `TextButton(text, onClick, enabled = …)`, with `fg` text rather than Material's `accent`. The action on `HomeScreen`'s `WarningCard` becomes the banner's action (below) |
 | `TextButton` with an `Add` icon: New stretch… (`GoalsScreen`'s list, `ScheduleEditScreen`'s stretch picker) | `TextButton("+ New stretch…", …)`: the library's text buttons are text only, so the icon becomes a `+` |
 | `TextButton` as a dialog's `confirmButton` and `dismissButton` | `AlertDialog`'s `confirmText` and `cancelText`: the affirmative is a filled `PrimaryButton` (`DestructiveButton` with `isConfirmDestructive` for Delete) and Cancel is `dim` text |
 | `TextButton` in a `TopAppBar`'s `actions`: Save (`SessionScreen`, `ScheduleEditScreen`) | `ScreenHeaderAction.TextAction("Save", …)` |
@@ -88,7 +88,7 @@ between Dark and Light by default), holding the choice and passing `palette = �
 | `Checkbox` before a stretch's name in a clickable `Row` (`ScheduleEditScreen`'s stretch picker dialog) | `CheckboxRow(checked = s.id in selected, onCheckedChange = …, label = s.name)`: the whole row takes the tap, so the row's own `clickable` goes. Inside `AlertDialog` the box rests on `bg` (COMP-136) |
 | `HorizontalDivider()` under each list row (`GoalsScreen`, `StretchesScreen`, `SchedulesScreen`, `SkipDaysScreen`, `SettingsScreen`, `SessionScreen`'s `SessionRow`) and between today's upcoming and past reminders (`HomeScreen`) | `HorizontalDivider()`, in `line` (Stretch's `outlineVariant` already) |
 | `Card(Modifier.fillMaxWidth())` with a `Column` or `Row` padded 12dp: the daily score and `StatCard` (`TrendsScreens`), each reminder time (`ScheduleEditScreen`) | `Card(Modifier.fillMaxWidth()) { … }` (`Modifier.weight(1f)` for the stat cards), without the 12dp padding, which the card now applies (`spacing.md`); a `Row` inside keeps its own layout. The reminder card's `IconButton` becomes a `StatusIconButton` |
-| `WarningCard` (`HomeScreen`): a `Card` filled `errorContainer` | not a `Card`: the card takes no colour, and `errorContainer` is not a role (a gap, below) |
+| `WarningCard(text, action, onAction)` (`HomeScreen`): a `Card` filled `errorContainer` with a warning icon, the text and a `TextButton`, as items of Home's list | `item { Banner(text, tone = BannerTone.Warning, action = BannerAction(action, onAction)) }`, the same two items (notifications off with Enable, exact alarms with Allow): `chip` with `warning`'s triangle and `fg` text instead of a red fill, and announced when it appears ([§24](../spec/components.md#24-banner)). Delete `WarningCard` |
 | `LinearProgressIndicator(progress = { done / target }, Modifier.fillMaxWidth())` under each of the day's goals (`TrendsScreens`) | `ProgressBar(g.done.toFloat() / g.target)`, which fills the width itself and clamps the fraction: 4dp in `accent` on a `chip` track, filled from the start, without Material 1.3's gap and stop dot ([COMP-190](../spec/components.md#20-progress-bar-and-loading-spinner)); the count beside the name stays the app's text |
 | `TimePickerDialog` (`ScheduleEditScreen`'s own: Material's `AlertDialog` holding `TimePicker(rememberTimePickerState(initial.hour, initial.minute, is24Hour))`) for From, Until and each reminder time | `AlertDialog(title, confirmText = "OK", cancelText = "Cancel", onConfirm = { onConfirm(pending) }, onDismissRequest = onDismiss, content = { TimePicker(pending, { pending = it }, "Hour", "Minute", "AM or PM") })`, with `var pending by remember { mutableStateOf(initial) }`. The clock dial becomes hour and minute drums with an AM/PM drum ([COMP-243](../spec/components.md#23-date-and-time-pickers)); `is24Hour` follows `DateFormat.is24HourFormat` by default, so that argument goes, and `LocalTime.of(state.hour, state.minute)` becomes `pending` |
 | `DatePickerDialog` with `DatePicker` (`SkipDaysScreen`): today and later selectable, Skip disabled while nothing is selected | `AlertDialog(title = "Skip a day", confirmText = "Skip", cancelText = "Cancel", onConfirm = { viewModel.add(pending); picking = false }, …, content = { DatePicker(pending, { pending = it }, "Day", "Month", "Year", minDate = today) })`, `pending` starting at `today`. The calendar becomes day, month and year drums under the date in full ([COMP-240](../spec/components.md#23-date-and-time-pickers)); the UTC-midnight millisecond conversion and `SelectableDates` go, and Skip needs no `confirmEnabled`, since a drum always shows a date |
@@ -104,8 +104,6 @@ What Stretch uses that the library has no component for. Each stays a Material w
 - **The bar's slide** in and out (`AnimatedVisibility` with `NavMotion`): `NavigationBarLayout` shows and hides the bar at once.
 - **An extended FAB with a label**: `ExtendedFloatingActionButton` in `SchedulesScreen` and
   `SkipDaysScreen` (`FabIconButton` is icon only).
-- **The warning card**: `HomeScreen`'s `WarningCard` is filled `errorContainer`, which no role
-  carries, and `Card` takes no colour; it stays a Material `Card` until there is a warning surface.
 - **The goal ring.** `GoalRingImage` in `ui/home/HomeRing.kt` draws several arcs, one per goal;
   `ProgressRing` draws one arc and an optional outer ring.
 - **The charts** in `ui/trends/TrendCharts.kt` and the widget's renderer
@@ -133,5 +131,5 @@ What Stretch uses that the library has no component for. Each stays a Material w
 5. **The rest** — `ScheduleEditScreen` (its checkboxes are `CheckboxRow`s and its time picker a
    `TimePicker` in `AlertDialog` now; its reminder cards are `Card`s now), `SessionScreen` (its checkboxes are `Checkbox`es now), `SkipDaysScreen` (its date picker a
    `DatePicker` in `AlertDialog`; its extended FAB stays), `HomeScreen`
-   (its warning card stays), `TrendsScreens` (its cards are `Card`s and its goal bars `ProgressBar`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
+   (its warning cards are `Banner`s now), `TrendsScreens` (its cards are `Card`s and its goal bars `ProgressBar`s now) and the dialogs — as the gaps above are filled. Remove the app's `material3`
    dependency when nothing imports it.

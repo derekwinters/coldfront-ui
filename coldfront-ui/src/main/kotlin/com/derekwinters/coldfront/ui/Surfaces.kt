@@ -1,6 +1,7 @@
 package com.derekwinters.coldfront.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
@@ -46,17 +49,23 @@ public fun HorizontalDivider(modifier: Modifier = Modifier) {
  * directions, and it is one `Button` node reading its content's text; a control inside it keeps its
  * own node and tap. Without, it adds nothing to accessibility services.
  *
- * It has no elevation, outline, colour or shape of its own to choose (the invariant on surfaces).
- * Drawn with Compose Foundation, not Material's `Card`.
+ * With [selected] `true` it draws an `accent` outline `border.selection.width` wide inside its edge
+ * (COMP-187); nothing else moves. A clickable card whose [selected] is not `null` also tells a
+ * screen reader whether it is selected (COMP-188); a card without [onClick] tells it nothing.
+ *
+ * It has no elevation, colour or shape of its own to choose (the invariant on surfaces). Drawn
+ * with Compose Foundation, not Material's `Card`.
  */
 @Composable
 public fun Card(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    selected: Boolean? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ColdfrontTheme.colors
     val target = SIZE_TOUCH_TARGET.dp
+    val shape = RoundedCornerShape(RADIUS_CARD.dp)
     val action = if (onClick == null) {
         Modifier
     } else {
@@ -68,11 +77,14 @@ public fun Card(
                 role = Role.Button,
                 onClick = onClick,
             )
+            .then(if (selected == null) Modifier else Modifier.semantics { this.selected = selected })
     }
+    val outline = if (selected == true) Modifier.border(BORDER_SELECTION_WIDTH.dp, colors.accent, shape) else Modifier
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(RADIUS_CARD.dp))
+            .clip(shape)
             .background(colors.chip)
+            .then(outline)
             .then(action)
             .padding(ColdfrontTheme.spacing.md),
     ) {

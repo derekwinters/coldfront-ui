@@ -185,7 +185,38 @@ takes no space of its own: pad it with its `modifier`. [Spec](spec/components.md
 
 A `chip` surface with 12dp corners that pads what it holds by `spacing.md` — a stat, a log entry,
 a reminder time. With `onClick` the whole card is one button, read by its text; a button inside it
-keeps its own tap. It has no elevation and no colour to choose. [Spec](spec/components.md#19-divider-and-card)
+keeps its own tap. With `selected = true` it draws a 2dp `accent` outline — the chosen option, the
+leg under way, an unread notification — and a clickable one tells a screen reader it is selected.
+It has no elevation and no colour to choose. [Spec](spec/components.md#19-divider-and-card)
+
+## Banners and selected cards
+
+A status the screen reports, and the one card that stands out among its siblings. A banner is
+the resting fill (`chip` on a screen, `bg` in a card or dialog) with a tone's icon — `Info` in
+`accent`, `Success`, `Warning`, `Error` in `destructive` — `fg` text and an optional action; a
+screen reader announces it when it appears. `ListLayout` and `FormLayout` take one under their
+header as `banner = ScreenBanner(…)`, which stays put while the list scrolls. Each sheet shows the
+call sites they replace, with their own text: Road Trip's offline banner and trip strip, Simple
+Stretch's warnings, chores' saved settings and an import error in a card, Road Trip's checklist
+with its offline banner, and the selected cards — the leg under way, spotted bingo cells, chores'
+chosen theme and its unread notification.
+
+![banners, dark](screenshots/components/banners/dark.png)
+![banners, light](screenshots/components/banners/light.png)
+
+Every palette, with a banner of each tone and a selected card, and every accent, which colours the
+`Info` icon and the outline:
+
+![banners in every palette](screenshots/components/banners/palettes.png)
+![banners in every accent, dark](screenshots/components/banners/accents-dark.png)
+![banners in every accent, light](screenshots/components/banners/accents-light.png)
+
+### `Banner`
+
+`Banner(text, tone = BannerTone.Warning, action = BannerAction("Enable") { … })` — offline, a
+permission that is off, a save that failed or succeeded. It wraps its text, never hides itself and
+never floats over content; the text says what happened, since the icon is decoration to a screen
+reader. [Spec](spec/components.md#24-banner)
 
 ## Menus
 
@@ -294,8 +325,8 @@ or a value. [Spec](spec/components.md#12-stock-list-item)
 
 ### `ListLayout`
 
-A header over a scrolling list, with an optional bottom slot for a FAB — for a collection of like
-items. [Spec](spec/components.md#13-screen-layouts)
+A header over a scrolling list, with an optional bottom slot for a FAB and an optional `banner`
+under the header that does not scroll — for a collection of like items. [Spec](spec/components.md#13-screen-layouts)
 
 ### `FullBleedLayout`
 

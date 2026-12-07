@@ -40,7 +40,7 @@ A household's theme chooses a library palette and an accent
 | No theme yet (`themeOption == null`): `tokenDefaultColorScheme()`, design-tokens' dark set | `ColdfrontTheme(palette = ColdfrontPalette.Navy)`, chores' dark as its default dark |
 | `LocalThemeOption.current?.success` / `.warning` / `.error` / `.primary` / `.secondary`, parsed at each call site | `ColdfrontTheme.colors.success` / `.warning` / `.destructive` / `.accent` / `.neutral` |
 | `pointsColor()` | `ColdfrontTheme.colors.points` |
-| `DesignTokens.ColorDark.SUCCESS`, `.WARNING` (`SettingsBanner.kt`, `ActivityLogScreen.kt`) | `ColdfrontTheme.colors.success`, `.warning`, which follow the mode rather than staying dark |
+| `DesignTokens.ColorDark.SUCCESS`, `.WARNING` (`SettingsBanner.kt`, which becomes a `Banner` below, and `ActivityLogScreen.kt`) | `ColdfrontTheme.colors.success`, `.warning`, which follow the mode rather than staying dark |
 | The theme screens' swatches (`ThemeOptionCard`, `ThemePreferenceScreen`) | the palette's and accent's colours, `ColdfrontAccent.theme(darkTheme, palette)`'s `bg`, `chip` and `accent`, if they show what a choice looks like |
 
 What visibly changes ([Colour §7](../spec/color.md#7-values)): `frog`'s page goes from `#1B4D2E` to
@@ -88,6 +88,9 @@ The app is built almost entirely from Material widgets. Those the library has a 
 | `Divider(modifier = Modifier.padding(…))` between settings sections (`SettingsScreen`, `SettingsGeneralScreen`, `SettingsAuthScreen`, `SettingsAboutScreen`, `SettingsChoresScreen`, `SettingsNotificationsScreen`, `DataSettingsScreen`), `HorizontalDivider()` above an expanded chore's details (`ChoreListScreen`) | `HorizontalDivider(modifier = Modifier.padding(…))`, the same padding; it is `line` (`surface2`) instead of Material's baseline `outlineVariant`, so it is much fainter, faintest in the light set (1.03:1 on `background`), as chores' web app draws its lines |
 | `Card` with `Modifier.clickable` and its content padded `Space.md` or `Space.lg`: the chore row (`ChoreListScreen`), the activity log entry, the points log entry, the dashboard's person (`DashboardScreen`) | `Card(modifier, onClick = …) { … }`, the padding dropped (the card pads `spacing.md`, 12dp, so the dashboard's 16dp cards draw tighter); the ripple follows the corners and the card is one button read by its text. The outer `padding` stays the caller's |
 | `Card` without a click: `AuthLogRow`, the user rows (`UserManagementScreen`, whose edit area and delete button keep their own taps), `UserDetailScreen`'s stats and redemptions, `ChoresStatsPanel` | `Card(modifier) { … }`, the padding dropped; `surfaceVariant` (`surface2`) on the stats panel becomes `chip` (`surface`), the fill chores' web app gives cards |
+| `ThemeOptionCard` (`ThemePreferenceScreen`) and `ThemeRow` (`ThemeAdminScreen`): a `Card` with `Modifier.clickable`, the chosen or active one lifted by a `shadow` | `Card(Modifier.fillMaxWidth(), onClick = …, selected = isChosen) { … }` holding the same name and swatches: flat, the chosen one outlined in `accent` instead of a shadow, and read as selected or not selected ([COMP-187, COMP-188](../spec/components.md#19-divider-and-card)). The swatches stay the app's; `ThemeRow`'s Copy and Edit buttons keep their own taps |
+| `NotificationRow` (`NotificationLogScreen`): a `Card` with its own shape, an unread row filled `accent` at `unreadFillAlpha` with an `accent` bar at its start | `Card(Modifier.fillMaxWidth(), selected = notification.isUnread) { … }`: every row `chip` with the card's corners, an unread one outlined in `accent`, a visible change. The unread dot, the bold title and Mark as read stay, and say it to a screen reader (the card takes no tap); the bar, the fill and `notificationLogRowShape` go |
+| `SettingsBanner(message, type)` (`SettingsAuthScreen`, `SettingsNotificationsScreen`, `DataSettingsScreen`): `error` or design-tokens' dark `success` at the tint opacity with a 1dp border and text in the same colour | `Banner(message, Modifier.padding(…), tone = if (type == BannerType.ERROR) BannerTone.Error else BannerTone.Success)`, in the same places: the resting fill with the tone's icon and `fg` text rather than a tint, which follows the mode, and announced when it appears ([§24](../spec/components.md#24-banner)). Delete `SettingsBanner` and `BannerType`; the `ErrorBanner` and `SuccessBanner` test tags move to the call sites' modifiers |
 | `Card` with `elevation = Elevations.level2` and `Space.xl` padding: the `LoginScreen` and `SetupScreen` panels | `Card(Modifier.widthIn(max = Sizes.formMax)) { … }`: flat, padded 12dp, a visible change; or `FormLayout` if the screen moves to one |
 | `CircularProgressIndicator(Modifier.align(Alignment.Center))` while a screen loads (`DashboardScreen`, `ChoreListScreen`, `ActivityLogScreen`, `AuthLogScreen`, `PointsLogScreen`, `UserManagementScreen`, `UserDetailScreen`, `ThemeAdminScreen`, `ThemePreferenceScreen`, `NotificationLogScreen` and every settings screen), and the bare one in `ChoreFormScreen` and above `DbReadinessGate`'s caption | `LoadingSpinner(Modifier.align(Alignment.Center))`, or `LoadingSpinner()`: the same 40dp, in `accent` on a `chip` track (Material drew no track), and announced as in progress ([COMP-194, COMP-195](../spec/components.md#20-progress-bar-and-loading-spinner)) |
 | `CircularProgressIndicator(Modifier.padding(end = Space.sm))` in an expanded chore row in place of its action buttons (`ChoreListScreen`) | `LoadingSpinner(Modifier.padding(end = Space.sm))`; inside the chore row's `Card` its track is `bg` (COMP-192) |
@@ -136,15 +139,12 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
   read-only fields that open a menu are `SelectField`s.
 - **The navigation transitions**: the fade-through between destinations stays the app's
   `NavHost`'s, inside `NavigationBarLayout`.
-- **Cards the library's `Card` does not draw**: the selected `ThemeOptionCard` and theme admin
-  row (a shadow around the selected one; the library is flat), and the unread notification row
-  (an `accent` fill at an opacity, and its own shape). `Card` takes no colour, elevation or shape.
 - **Households' own themes.** The theme admin screens save palettes of any nine colours, which the
   curated palettes have no place for. Which palette and accent a saved custom theme maps to (the
   table above falls back by luminance), or whether the editor becomes a palette and accent
   picker, is a decision for chores' owner, with the backend's `/theme` API that stores them.
-- **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`,
-  `ThemeOptionCard` and the theme admin screens stay the app's.
+- **The app's own components**: `PillBadge`, `DashboardCard`, `DashboardUserCard`, the theme
+  swatches and the theme admin editor stay the app's.
 
 ## Migration order
 
@@ -160,7 +160,8 @@ components use, which differs from chores' `Space` (`xl` is 20 there, 24 here), 
 3. **Controls the library covers**, screen by screen: toggles, chips, checkboxes and radio
    buttons (the filters and completer dialogs, the chore form's types and constraints), icon
    buttons, dialogs whose body is text or library inputs (the date pickers' dialogs among them), dividers, cards (the log rows, the
-   chore rows, the dashboard and user cards), progress (the loading spinners, the saving
+   chore rows, the dashboard and user cards, and the theme options, theme rows and notification
+   rows as selected cards), the settings banners as `Banner`s, progress (the loading spinners, the saving
    buttons and the dashboard's points bars), and menus (the user menu, the chore-list filter
    menus, and the timezone, due-hour and poll-interval fields as `SelectField`s), the bottom
    navigation bar as `NavigationBarLayout` around the `NavHost`, the top bar as each screen's

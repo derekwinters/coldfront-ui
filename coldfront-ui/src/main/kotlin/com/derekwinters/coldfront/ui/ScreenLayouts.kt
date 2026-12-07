@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 
 /**
  * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back], [action], [overline] and
- * [actions], and below it a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
+ * [actions], under it [banner], if any (COMP-124), and below them a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
  * sizes itself — is drawn over the list in the bottom end corner, `spacing.lg` from both edges.
  * For a collection of like items browsed top to bottom and acted on one at a time.
  */
@@ -38,11 +38,13 @@ public fun ListLayout(
     bottomSlot: (@Composable () -> Unit)? = null,
     overline: String? = null,
     actions: List<ScreenHeaderAction> = emptyList(),
+    banner: ScreenBanner? = null,
     content: LazyListScope.() -> Unit,
 ) {
     ScreenBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(title = title, back = back, action = action, overline = overline, actions = actions)
+            LayoutBanner(banner)
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
         }
         if (bottomSlot != null) {
@@ -66,7 +68,7 @@ public fun FullBleedLayout(
 
 /**
  * The **form** layout (COMP-123): a [ScreenHeader] when [headerTitle] is given, [content] centred
- * both ways below it, and one [PrimaryButton] of [primaryActionText] at the bottom. For a screen
+ * both ways below it and [banner], if any (COMP-124), and one [PrimaryButton] of [primaryActionText] at the bottom. For a screen
  * that asks the user to read or confirm something and take exactly one next step. A [headerBack],
  * [headerAction], [headerOverline] or [headerActions] without a [headerTitle] fails: there is no
  * header to put it in.
@@ -82,6 +84,7 @@ public fun FormLayout(
     primaryActionEnabled: Boolean = true,
     headerOverline: String? = null,
     headerActions: List<ScreenHeaderAction> = emptyList(),
+    banner: ScreenBanner? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     require(headerTitle != null || (headerBack == null && headerAction == null && headerOverline == null && headerActions.isEmpty())) {
@@ -100,6 +103,7 @@ public fun FormLayout(
                     actions = headerActions,
                 )
             }
+            LayoutBanner(banner)
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(spacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -114,6 +118,23 @@ public fun FormLayout(
             )
         }
     }
+}
+
+/**
+ * COMP-124: a layout's [banner], if any, under its header and above its content, padded
+ * `spacing.lg` at the sides and `spacing.sm` above and below. Not part of the list, so it does not
+ * scroll; no inset of its own.
+ */
+@Composable
+private fun LayoutBanner(banner: ScreenBanner?) {
+    if (banner == null) return
+    val spacing = ColdfrontTheme.spacing
+    Banner(
+        text = banner.text,
+        modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
+        tone = banner.tone,
+        action = banner.action,
+    )
 }
 
 /** COMP-120: `bg` over the whole space, and [content] inside the system bars, which it consumes. */
