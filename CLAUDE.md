@@ -45,7 +45,8 @@ indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fi
 menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
 `chip` popup with a `dim` outline, and `SelectField`, which opens it) and the
 navigation (`NavigationBarLayout`, a `chip` bottom bar of three to five
-`NavigationBarItem`s around the app's navigation host, and `Badge`, a
+`NavigationBarItem`s around the app's navigation host, drawn instead as a `chip` rail down the
+start edge from 600dp of its own width, with no parameter choosing the form, and `Badge`, a
 `destructive` count or dot with a required description, on bar items and on
 `StatusIconButton`) and the date and time pickers (`DatePicker` and `TimePicker`,
 `java.time` values on the duration picker's scroll drums, placed in `AlertDialog`'s
@@ -65,7 +66,9 @@ the system-bar insets for their content. The one other place that applies them
 is `NavigationBarLayout`, around the screens: it insets its bar by the bottom
 and side bars, runs the bar's `chip` down behind the navigation bar, and
 consumes the bottom inset for its content, so a screen layout inside ends at
-the bar; nothing else applies those insets.
+the bar; as a rail it insets its items by the top, bottom and start bars, runs
+the rail's `chip` behind them, and consumes only the start inset, so a screen
+layout beside it starts at the rail; nothing else applies those insets.
 Compose Foundation is an `api` dependency, since the layouts' content slots
 are its scopes; Material 3 stays `implementation`.
 

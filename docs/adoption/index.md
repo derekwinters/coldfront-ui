@@ -46,6 +46,13 @@ A screen's root is one of the three layouts (`ListLayout`, `FullBleedLayout`, `F
 paint `bg` behind the system bars and apply the system-bar insets, so an app enables
 edge-to-edge and pads nothing for the bars itself.
 
+An app with top-level destinations (chores, Simple Stretch and Road Trip) puts
+`NavigationBarLayout` around its navigation host. It is a bottom bar below 600dp of its own width
+and a rail down the start edge from 600dp up (a tablet, a phone on its side), with the same items
+and nothing in the call to choose between them: Road Trip's adaptive navigation (its AND-004)
+comes as it is, and chores and Simple Stretch, whose bars show at every width today, gain the rail
+on wide screens ([COMP-231](../spec/components.md#22-navigation-bar-and-badges)).
+
 ## Gaps across the apps
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.

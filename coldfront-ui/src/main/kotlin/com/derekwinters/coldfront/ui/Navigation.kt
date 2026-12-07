@@ -160,6 +160,24 @@ public fun NavigationBarLayout(
     }
 }
 
+/** COMP-220, COMP-221: the `chip` bar, its row of items inside the bottom and side insets. */
+@Composable
+private fun NavigationBar(items: List<NavigationBarItem>, selectedIndex: Int?, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ColdfrontTheme.colors.chip)
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .height(SIZE_NAVIGATION_BAR_HEIGHT.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ColdfrontTheme.spacing.sm),
+    ) {
+        items.forEachIndexed { index, item ->
+            NavigationItem(item, selected = index == selectedIndex, onClick = { onSelect(index) }, Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
 /**
  * COMP-232, COMP-233: the `chip` rail, its column of items at the top inside the top, bottom and
  * start insets, scrolling when they do not fit.
