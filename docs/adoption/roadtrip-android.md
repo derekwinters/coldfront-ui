@@ -130,6 +130,7 @@ is on them, and nothing in the app pads for the bars.
 | The map's offline freshness label, an `errorContainer` `Surface` over the map's bottom edge | `Banner("Offline — $label", Modifier.align(Alignment.BottomCenter).padding(…), tone = BannerTone.Error)` in the map's `FullBleedLayout`; it is as wide as it is allowed rather than as its text |
 | `TripStrip`, "No active road trip." with a parent's New trip `TextButton`, a `secondaryContainer` strip in the shell above every screen | `ScreenBanner(strip.banner, BannerTone.Info, BannerAction("New trip") { … }.takeIf { strip.newTripLinkVisible })` as each screen's `banner`, the offline banner taking its place while offline (starting a trip needs the server). The text wraps rather than ending in an ellipsis |
 | `PrimaryTabRow` with Active and Finished `Tab`s (`GamesScreen`, ANDGAME-021), under the "Games" row and the offline banner, above the list | the lobby's `ListLayout(title = "Games", …, tabs = ScreenTabs(listOf("Active", "Finished"), selectedTab.ordinal) { selectedTab = LobbyTab.entries[it] }) { when (selectedTab) { … } }` ([COMP-266](../spec/components.md#25-tabs)): under the header and the offline banner, staying put while the list scrolls, as now. `selectedTab` stays plain `remember` state, so the lobby still opens on Active every time; a tap on the selected tab is reported too, which sets the same value. The tabs look like tabs, not chips: the selected label bold over an `accent` underline as wide as it, every label `fg`, and a `line` rule under the row. Switching tabs now shows the other list from its top rather than at the old scroll position. The `FAB_CLEARANCE_DP` padding and the shared refresh stay the app's |
+| `Slider` over `0f..moveCount.toFloat()` (`ReplayScreen`'s scrubber), rounding the value to a move and seeking on every change | `Slider(value = session.index, onValueChange = { playing = false; session.pause(); session.seek(it); version++ }, range = 0..session.moveCount, contentDescription = "Move")` ([§27](../spec/components.md#27-slider)), still shown only when there is at least one move (its range needs two values). The value is the move itself, so the `roundToInt()` goes; it still reports on every move the thumb passes, so the board follows the finger. The track is 4dp with a round thumb rather than Material 1.3's 16dp track and bar handle, and a screen reader hears "Move, 12" rather than a percentage and steps one move at a time. The `padding(horizontal = 8.dp)` can go: the track is already inset by half the thumb |
 | `CircularProgressIndicator` (a board and a replay loading, the profile picker loading) | `LoadingSpinner()` |
 | The checklist's state, city and stop rows: a clickable `Row` of an icon, the name and its dates | `StockListItem(headline, supportingText = …, trailingContent = { … })` with the app's `clickable`, or `combinedClickable` for a stop's "Name this stop", on its `modifier`. `StockListItem` has no leading slot, so the entered and not-entered icons and the stop's place icon move into the text or the trailing content |
 | `ProfileAdminSection`'s rows: an `Avatar`, the name and an Edit `IconButton` | `StockListItem(profile.name, supportingText = role, trailingContent = { StatusIconButton(Icons.Filled.Edit, "Edit ${profile.name}", …) })`; the avatar has no slot |
@@ -152,7 +153,6 @@ widget inside `ColdfrontTheme`, until the library has one.
   ANDTRIP-006; moving `TripStrip` into the screens' banners changes ANDTRIP-001.
 - **Pull to refresh.** `PullToRefreshBox` in `GamesScreen`; its Refresh button covers the same
   action.
-- **The slider.** `ReplayScreen`'s scrubber is a Material `Slider`.
 - **A list with a docked bottom bar.** The journal's composer sits under its list; `ListLayout`'s
   bottom slot draws over the list in a corner, for a FAB or an undo bar, so the journal is a
   `FullBleedLayout` of a `ScreenHeader`, its `LazyColumn` and the composer.
@@ -193,7 +193,7 @@ widget inside `ColdfrontTheme`, until the library has one.
    `TripDialogs.kt`, each onto `ListLayout` or `AlertDialog`.
 5. **The rest** — `JournalScreen` (its composer under the list), `MapScreen`, `GamesScreen` (its
    tabs become the layout's `tabs`; pull to refresh stays), `CreateGameDialog`, `BoardScreen` (its toggle, spinner and buttons;
-   the boards stay), `ReplayScreen` (its transport buttons; the slider stays), `BingoScreen` and
+   the boards stay), `ReplayScreen` (its transport buttons and the slider), `BingoScreen` and
    `ProfilePickerScreen` (each a `GridLayout`, the bingo cells selected cards) — as the gaps above are filled. Remove
    the app's `material3` and `material3-adaptive-navigation-suite` dependencies when nothing imports
    them, and `SingleChoiceChips`, `OfflineBanner` and `SectionHeader` from `ui/common/Ui.kt` when
