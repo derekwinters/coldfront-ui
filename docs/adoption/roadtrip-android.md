@@ -102,7 +102,7 @@ is on them, and nothing in the app pads for the bars.
 
 | Road Trip today | coldfront-ui |
 | --- | --- |
-| `NavigationSuiteScaffold` over the five `TopDestination`s (`AppShell`): a bottom bar on a phone, a navigation rail on a tablet (AND-004) | `NavigationBarLayout(destinations.map { NavigationBarItem(it.label, it.icon) }, selectedIndex = destinations.indexOfFirst { it.routePattern == currentRoute }.takeIf { it >= 0 }, onSelect = { navigate(destinations[it]) }) { NavHost(…) }` ([COMP-220](../spec/components.md#22-navigation-bar-and-badges)). Five tabs is the bar's most; a detail route (a board, Settings, trip history) selects none and keeps the bar, as today. It is a bottom bar at every width: the rail goes (a gap, below). The fade-through and shared-axis transitions (AND-011) stay the `NavHost`'s |
+| `NavigationSuiteScaffold` over the five `TopDestination`s (`AppShell`): a bottom bar on a phone, a navigation rail on a tablet (AND-004) | `NavigationBarLayout(destinations.map { NavigationBarItem(it.label, it.icon) }, selectedIndex = destinations.indexOfFirst { it.routePattern == currentRoute }.takeIf { it >= 0 }, onSelect = { navigate(destinations[it]) }) { NavHost(…) }` ([COMP-220](../spec/components.md#22-navigation-bar-and-badges)). Five tabs is the bar's most; a detail route (a board, Settings, trip history) selects none and keeps the bar, as today. On a phone it is a bottom bar; from 600dp wide (a tablet, a phone on its side) the same call draws a rail down the start edge ([COMP-231](../spec/components.md#22-navigation-bar-and-badges)), which is AND-004 as it stands: Material's compact width class ends at 600dp too. The layout decides from its own width, so the app passes nothing for it and needs no window-size class. Because the activity handles orientation and size changes itself, the `NavHost` keeps its state when the form changes, as the library holds the content in one place in both forms. The rail's items are those of the bar (its 64dp-wide indicator rather than Material's 56dp), at the top, the first beside the screen's header. The fade-through and shared-axis transitions (AND-011) stay the `NavHost`'s |
 | The shell's one `CenterAlignedTopAppBar`, titled by `titleFor(route)` under the active trip's "On the road: …" (ANDTRIP-009), with `OnlineBadge` and a Settings `IconButton` | each screen's own header, from its layout: `ListLayout(title = "Journal", overline = tripBarLabel?.let { "On the road: $it" }, actions = listOf(ScreenHeaderAction.Icon(Icons.Filled.Refresh, "Refresh") { … }, ScreenHeaderAction.Icon(Icons.Filled.Settings, "Settings") { … })) { … }` ([COMP-104](../spec/components.md#11-screen-header)). The overline is one line of `Meta` in `dim` above the title, cut short when long, as ANDTRIP-009 asks; it is no longer `primary`. The title is start-aligned rather than centred, and one line with an ellipsis, as now. A header holds up to three actions, so the screen-specific actions join Settings in it (below). `OnlineBadge` is a status, not a button, and the header draws only buttons: the online state goes into the overline's text ("On the road: … · Offline"), or a `Badge.Dot("Offline")` on Settings or Refresh, or stays with `OfflineBanner` alone, which already says it (the owner's call) |
 | The journal's and the lobby's Refresh, an `IconButton` in a row of its own under the top bar, beside a `titleMedium` repeat of the screen's name ("Family journal", "Games") | an action in the screen's header beside Settings, `ScreenHeaderAction.Icon(Icons.Filled.Refresh, "Refresh", onClick = …, enabled = !refreshing)`; the row and its repeated title go |
 | `Scaffold` around the five tabs and the detail screens | the layouts: `ListLayout` for a list of like items (Checklist, Trip, trip history, Games, Settings), `FormLayout` for one step (`ServerSetupScreen`, `FirstRunSetup`), and `FullBleedLayout` holding a `ScreenHeader` for a screen that is not a list (Map, a board, Replay, Bingo, the profile grid, and Journal with its composer under the list) |
@@ -138,9 +138,6 @@ is on them, and nothing in the app pads for the bars.
 What Road Trip uses that the library has no component for. Each stays the app's, or a Material
 widget inside `ColdfrontTheme`, until the library has one.
 
-- **The navigation rail.** `NavigationSuiteScaffold` shows a rail on medium and expanded widths
-  (AND-004); `NavigationBarLayout` is a bottom bar at every width. Moving to it means amending
-  AND-004, or keeping the suite scaffold until the library has a rail.
 - **The online icon.** `OnlineBadge` is a status drawn in the top bar with no action behind it;
   the header draws only buttons ([COMP-105](../spec/components.md#11-screen-header)), so the
   online state moves into the overline's text, a badge on an action, or the offline banner alone
@@ -186,9 +183,10 @@ widget inside `ColdfrontTheme`, until the library has one.
    `BoardColors` (`BoardShadeColorsTest` moves with them).
 3. **The shell.** Decide where the online state goes and the planned-trip card (the gaps above), move
    `TripStrip` into the screens' `banner`, then put `NavigationBarLayout`
-   around the `NavHost`, call `enableEdgeToEdge()`, and drop the `Scaffold`s, if AND-004 is amended;
-   otherwise this step waits for a rail. Do it before the screens, so each screen moved onto a
-   layout already ends at the bar.
+   around the `NavHost`, call `enableEdgeToEdge()`, and drop the `Scaffold`s. AND-004 holds
+   unchanged: a bar below 600dp, a rail from there up, with the same destinations; its manual check
+   on a tablet now sees the library's rail. Do it before the screens, so each screen moved onto a
+   layout already ends at the bar or begins beside the rail.
 4. **The screens the library covers**: `ServerSetupScreen` and `FirstRunSetup` (`FormLayout` and a
    `TextField`), `SettingsScreen` with `ConfigTuningForm` and `ProfileAdminSection` (list rows,
    toggles, fields and chips), `ChecklistScreen`, `TripScreen` and `TripsScreen` (list rows and

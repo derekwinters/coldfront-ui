@@ -253,7 +253,7 @@ from a list too long for chips or radio buttons, such as a timezone or an hour.
 
 ## Navigation
 
-A bottom navigation bar between an app's three to five top-level screens, and badges, a count or
+A bottom navigation bar, or on a wide screen a navigation rail, between an app's three to five top-level screens, and badges, a count or
 a dot, on its items and on a status icon button. The bar is drawn by a layout around the app's
 navigation host, so it stays still while the screens change; it is `chip` with an `accent`
 indicator behind the selected item's icon. The layout insets the bar for the system navigation bar
@@ -272,6 +272,23 @@ has a label, an icon, an optional icon for when it is selected and an optional b
 the item's index, the selected one's too, and the bar shows whatever `selectedIndex` the caller
 passes, or none for `null`. `barVisible = false` hides the bar on screens opened from a tab, and
 the content keeps its state. [Spec](spec/components.md#22-navigation-bar-and-badges)
+
+#### The rail, on a wide screen
+
+From 600dp wide, the layout's own width rather than the device's, the same `NavigationBarLayout`
+draws its items as a rail down the start edge instead of a bar along the bottom, as Material's
+adaptive navigation suite does: the same items, badges, selection and `barVisible`, an 80dp `chip`
+column with the items at the top, the first beside the screen header. Nothing in the call changes
+and there is no parameter to choose the form. The rail insets its items for the status bar, the
+navigation bar and a system bar on its edge, runs its `chip` behind them, and consumes the start
+inset for the screens beside it, so a screen layout there starts at the rail and pads nothing for
+it. The content keeps its state when the window is resized or turned and the form changes. Each
+sheet shows Road Trip's five destinations on a tablet, chores' with more than 99 due on a phone on
+its side, and Simple Stretch's in a right-to-left layout, where the rail is at the right.
+[Spec](spec/components.md#22-navigation-bar-and-badges)
+
+![navigation rail, dark](screenshots/components/navigation/rail-dark.png)
+![navigation rail, light](screenshots/components/navigation/rail-light.png)
 
 ### `Badge`
 

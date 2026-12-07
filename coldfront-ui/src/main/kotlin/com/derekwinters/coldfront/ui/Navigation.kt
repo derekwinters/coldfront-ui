@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,11 +25,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,12 +46,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
 /**
@@ -102,6 +108,12 @@ public class NavigationBarItem(
  * navigation bar, and the bottom inset is consumed for [content], so a screen layout inside ends at
  * the bar (COMP-221). With [barVisible] false there is no bar and [content] fills the space; it
  * keeps its state either way.
+ *
+ * From `size.navigation-rail.breakpoint` (600dp) of its own width up, the layout draws the same
+ * items as a rail down its start edge instead (COMP-231 to COMP-234): the rail's items lie inside
+ * the top, bottom and start insets, its fill runs behind those bars, and the start inset is
+ * consumed for [content], which fills the space beside it. [content] keeps its state when the form
+ * changes.
  */
 @Composable
 public fun NavigationBarLayout(
@@ -116,16 +128,35 @@ public fun NavigationBarLayout(
     require(selectedIndex == null || selectedIndex in items.indices) {
         "a navigation bar's selectedIndex must be one of the items' indices or null: $selectedIndex for ${items.size}"
     }
-    Column(modifier.fillMaxSize().background(ColdfrontTheme.colors.bg)) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .then(if (barVisible) Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Bottom)) else Modifier),
-        ) {
-            content()
+    BoxWithConstraints(modifier.fillMaxSize().background(ColdfrontTheme.colors.bg)) {
+        val rail = maxWidth >= SIZE_NAVIGATION_RAIL_BREAKPOINT.dp
+        val consumed = if (rail) WindowInsetsSides.Start else WindowInsetsSides.Bottom
+        // One layout for both forms, the content always its first child, so it keeps its place in
+        // the composition (and its state) when the bar is hidden or the form changes (COMP-222, COMP-231).
+        Layout(
+            content = {
+                Box(if (barVisible) Modifier.consumeWindowInsets(WindowInsets.systemBars.only(consumed)) else Modifier) {
+                    content()
+                }
+                if (barVisible) {
+                    if (rail) NavigationRail(items, selectedIndex, onSelect) else NavigationBar(items, selectedIndex, onSelect)
+                }
+            },
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val navigation = measurables.getOrNull(1)?.measure(
+                if (rail) Constraints(maxWidth = width, minHeight = height, maxHeight = height)
+                else Constraints(minWidth = width, maxWidth = width, maxHeight = height),
+            )
+            val railWidth = if (rail) navigation?.width ?: 0 else 0
+            val barHeight = if (rail) 0 else navigation?.height ?: 0
+            val screens = measurables[0].measure(Constraints.fixed(width - railWidth, height - barHeight))
+            layout(width, height) {
+                screens.placeRelative(railWidth, 0)
+                navigation?.placeRelative(0, if (rail) 0 else height - barHeight)
+            }
         }
-        if (barVisible) NavigationBar(items, selectedIndex, onSelect)
     }
 }
 
@@ -143,6 +174,35 @@ private fun NavigationBar(items: List<NavigationBarItem>, selectedIndex: Int?, o
     ) {
         items.forEachIndexed { index, item ->
             NavigationItem(item, selected = index == selectedIndex, onClick = { onSelect(index) }, Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
+/**
+ * COMP-232, COMP-233: the `chip` rail, its column of items at the top inside the top, bottom and
+ * start insets, scrolling when they do not fit.
+ */
+@Composable
+private fun NavigationRail(items: List<NavigationBarItem>, selectedIndex: Int?, onSelect: (Int) -> Unit) {
+    val spacing = ColdfrontTheme.spacing
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .background(ColdfrontTheme.colors.chip)
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+            .width(SIZE_NAVIGATION_RAIL_WIDTH.dp)
+            .selectableGroup()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        items.forEachIndexed { index, item ->
+            NavigationItem(
+                item,
+                selected = index == selectedIndex,
+                onClick = { onSelect(index) },
+                Modifier.size(SIZE_NAVIGATION_RAIL_WIDTH.dp, SIZE_NAVIGATION_RAIL_ITEM_HEIGHT.dp),
+            )
         }
     }
 }
