@@ -86,6 +86,12 @@
       "indicator-width": { "$value": 64 },
       "indicator-height": { "$value": 32 }
     },
+    "navigation-rail": {
+      "$description": "NavigationBarLayout's rail (COMP-231, COMP-232): the narrowest layout drawn as a rail rather than a bar (Material's 600dp boundary between a compact and a medium window), the width of its column of items beside the system bars, and each item's height. Material 3's navigation rail, which Road Trip renders through NavigationSuiteScaffold.",
+      "breakpoint": { "$value": 600 },
+      "width": { "$value": 80 },
+      "item-height": { "$value": 64 }
+    },
     "badge": {
       "$description": "A badge on an icon (COMP-226): the dot's diameter, and a count's minimum height and width, one line of the Meta text role.",
       "dot": { "$value": 6 },
