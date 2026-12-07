@@ -301,8 +301,8 @@ class ScreenLayoutsTest {
     }
 
     // COMP-124: the banner's text is 48dp (spacing.md, the icon, spacing.md) into a banner padded
-    // spacing.lg from the layout's edges and spacing.sm under the 72dp header, and spacing.md into
-    // its 48dp height; the list starts spacing.sm under it.
+    // spacing.lg from the layout's edges and spacing.sm under the 72dp header, centred in the 48dp a
+    // one-line banner is tall; the list starts spacing.sm under it.
     @Test
     fun theListLayoutDrawsItsBannerUnderTheHeaderAboveTheList() {
         show {
@@ -313,7 +313,7 @@ class ScreenLayoutsTest {
         val text = composeRule.onNodeWithText("Offline", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertDpNear("banner start + padding + icon + gap", 16.dp + 48.dp, text.left)
         assertDpNear("banner end - padding", root.right - 16.dp - 12.dp, text.right)
-        assertDpNear("banner top + padding", 72.dp + 8.dp + 12.dp, text.top)
+        assertDpNear("centred in the banner", 72.dp + 8.dp + 24.dp, (text.top + text.bottom) / 2)
         assertDpNear("the list starts under the banner", 72.dp + 8.dp + 48.dp + 8.dp, composeRule.onNodeWithTag("row 0").getUnclippedBoundsInRoot().top)
     }
 
@@ -345,7 +345,7 @@ class ScreenLayoutsTest {
         }
         val text = composeRule.onNodeWithText("Could not reach the server", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertDpNear("start", 16.dp + 48.dp, text.left)
-        assertDpNear("top", 72.dp + 8.dp + 12.dp, text.top)
+        assertDpNear("centred in the banner", 72.dp + 8.dp + 24.dp, (text.top + text.bottom) / 2)
     }
 
     // COMP-124
@@ -359,7 +359,7 @@ class ScreenLayoutsTest {
         composeRule.onNode(heading).assertDoesNotExist()
         val text = composeRule.onNodeWithText("Saved", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertDpNear("start", 16.dp + 48.dp, text.left)
-        assertDpNear("top", 8.dp + 12.dp, text.top)
+        assertDpNear("centred in the banner", 8.dp + 24.dp, (text.top + text.bottom) / 2)
     }
 
     // COMP-124, COMP-253: the layout's banner is a Banner: a polite live region, with its action.
