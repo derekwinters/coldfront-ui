@@ -325,6 +325,33 @@ tap on the selected tab is reported too. There is no pager, swipe, icon or disab
 `FullBleedLayout` screen place it directly under the `ScreenHeader`, outside whatever scrolls.
 [Spec](spec/components.md#25-tabs)
 
+## Slider
+
+A whole number picked by position along a range, such as the move a game's replay shows. The track
+is `accent` up to a round `accent` thumb at the value and the resting fill after it (`chip` on a
+screen, `bg` in a card or a dialog). It reports as the finger moves: a press reports the stop
+nearest it, and a drag each new stop as the finger reaches it, so what the slider controls follows
+the thumb; the caller holds the value and passes it back. Each sheet shows Road Trip's replay
+screen at move 12 of 40, sliders at the first, a middle and the last value, a range of two values,
+a slider right to left, and one in a card, on `chip`.
+
+![slider, dark](screenshots/components/slider/dark.png)
+![slider, light](screenshots/components/slider/light.png)
+
+Every palette and every accent, which colours the thumb and the track up to it, on `bg` and in a card:
+
+![slider in every palette](screenshots/components/slider/palettes.png)
+![slider in every accent, dark](screenshots/components/slider/accents-dark.png)
+![slider in every accent, light](screenshots/components/slider/accents-light.png)
+
+### `Slider`
+
+`Slider(value = index, onValueChange = { index = it }, range = 0..moveCount, contentDescription =
+"Move")`: every whole number in `range` is a stop, and the slider reports only stops, never the one
+it is drawing. A screen reader hears its description and its value as a number, and increment and
+decrement move it by one. There is no end-of-drag callback, no `enabled`, no ticks and no value
+label: show the value beside it ("Move 12 of 40"). [Spec](spec/components.md#27-slider)
+
 ## Screen structure
 
 A screen's root is one of the four layouts, which paint `bg` behind the system bars and keep the

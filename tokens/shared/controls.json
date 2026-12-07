@@ -97,6 +97,11 @@
       "indicator-height": { "$value": 3 },
       "indicator-min-width": { "$value": 24 }
     },
+    "slider": {
+      "$description": "Slider's track and thumb (COMP-280), inside the 48 touch target: Material 3's slider before version 1.3, a 4 track with rounded ends and a 20 round thumb.",
+      "track-height": { "$value": 4 },
+      "thumb": { "$value": 20 }
+    },
     "badge": {
       "$description": "A badge on an icon (COMP-226): the dot's diameter, and a count's minimum height and width, one line of the Meta text role.",
       "dot": { "$value": 6 },

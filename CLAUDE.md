@@ -52,7 +52,9 @@ start edge from 600dp of its own width, with no parameter choosing the form, and
 `destructive` count or dot with a required description, on bar items and on
 `StatusIconButton`) and the tabs (`TabRow`, two to four equal tabs with an `accent` underline under the
 selected label, reporting only, and `ListLayout`'s `tabs = ScreenTabs(…)` under its header and banner,
-outside the list) and the date and time pickers (`DatePicker` and `TimePicker`,
+outside the list) and the slider (`Slider`, a controlled slider over a range of whole numbers,
+`accent` up to a round `accent` thumb on the resting fill, reporting each new stop as the finger
+drags and stepping by one for a screen reader) and the date and time pickers (`DatePicker` and `TimePicker`,
 `java.time` values on the duration picker's scroll drums, placed in `AlertDialog`'s
 content rather than opening a dialog of their own), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
