@@ -208,6 +208,107 @@ class CardTest {
         assertTrue(composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size == 2)
     }
 
+    // COMP-187: a 2dp accent outline inside the edge: 1dp in is accent, 3dp in is chip, and the
+    // rounded corner still shows bg outside it.
+    @Test
+    fun aSelectedCardDrawsAnAccentOutlineInsideItsEdge() {
+        show { Card(Modifier.width(200.dp).testTag(CARD), selected = true) { AppText("Paper") } }
+        val image = composeRule.onNodeWithTag(CARD).captureNode()
+        assertColorNear("outside the corner", colors.bg, image.pixelAt(1.dp, 1.dp, density))
+        assertColorNear("the top edge", colors.accent, image.pixelAt(100.dp, 1.dp, density))
+        assertColorNear("the start edge", colors.accent, image.pixelAt(1.dp, 24.dp, density))
+        assertColorNear("the end edge", colors.accent, image.pixelAt(198.5.dp, 24.dp, density))
+        assertColorNear("the bottom edge", colors.accent, image.pixelAt(100.dp, (image.height / density - 1).dp, density))
+        assertColorNear("inside the outline", colors.chip, image.pixelAt(100.dp, 3.dp, density))
+    }
+
+    // COMP-187: false and null both draw no outline.
+    @Test
+    fun aCardThatIsNotSelectedHasNoOutline() {
+        show {
+            Card(Modifier.width(200.dp).testTag(FIRST), selected = false) { AppText("Dark") }
+            Card(Modifier.width(200.dp).testTag(SECOND), onClick = {}, selected = false) { AppText("Light") }
+        }
+        for (tag in listOf(FIRST, SECOND)) {
+            val image = composeRule.onNodeWithTag(tag).captureNode()
+            assertColorNear("$tag top edge", colors.chip, image.pixelAt(100.dp, 1.dp, density))
+            assertColorNear("$tag start edge", colors.chip, image.pixelAt(1.dp, 24.dp, density))
+        }
+    }
+
+    // COMP-187: the content sits spacing.md from the edge whether the card is selected or not.
+    @Test
+    fun selectingACardDoesNotMoveItsContent() {
+        show {
+            Card(Modifier.testTag(FIRST), selected = true) { AppText("Leg 2", Modifier.testTag("a")) }
+            Card(Modifier.testTag(SECOND)) { AppText("Leg 2", Modifier.testTag("b")) }
+        }
+        for ((card, text) in listOf(FIRST to "a", SECOND to "b")) {
+            val box = composeRule.onNodeWithTag(card).getUnclippedBoundsInRoot()
+            val inner = composeRule.onNodeWithTag(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertDpNear("$card start", box.left + 12.dp, inner.left)
+            assertDpNear("$card top", box.top + 12.dp, inner.top)
+            assertDpNear("$card end", inner.right + 12.dp, box.right)
+        }
+    }
+
+    // COMP-187, COMP-184
+    @Test
+    fun anInputInASelectedCardStillRestsOnBg() {
+        show { Card(selected = true) { Toggle(checked = false, onCheckedChange = {}, contentDescription = "Off") } }
+        assertColorNear("unchecked track", colors.bg, input("Off").captureNode().pixelAt(42.dp, 24.dp, density))
+    }
+
+    // COMP-188: selected true and false are both reported, on the one Button node.
+    @Test
+    fun aSelectableClickableCardCarriesItsSelectedState() {
+        show {
+            Card(onClick = {}, selected = true) { AppText("Paper") }
+            Card(onClick = {}, selected = false) { AppText("Pink") }
+        }
+        val paper = composeRule.onNode(hasText("Paper") and hasClickAction()).fetchSemanticsNode().config
+        val pink = composeRule.onNode(hasText("Pink") and hasClickAction()).fetchSemanticsNode().config
+        assertEquals(Role.Button, paper[SemanticsProperties.Role])
+        assertEquals(true, paper[SemanticsProperties.Selected])
+        assertEquals(false, pink[SemanticsProperties.Selected])
+        composeRule.onAllNodesWithText("Paper").assertCountEquals(1)
+    }
+
+    // COMP-188: a tap reports; the outline stays where the caller put it.
+    @Test
+    fun aTapOnASelectableCardOnlyReportsIt() {
+        var taps = 0
+        show { Card(Modifier.width(200.dp).testTag(CARD), onClick = { taps++ }, selected = false) { AppText("Pink") } }
+        composeRule.onNodeWithTag(CARD).performClick()
+        assertEquals(1, taps)
+        assertEquals(false, composeRule.onNodeWithTag(CARD).fetchSemanticsNode().config[SemanticsProperties.Selected])
+        assertColorNear("still no outline", colors.chip, composeRule.onNodeWithTag(CARD).captureNode().pixelAt(100.dp, 1.dp, density))
+    }
+
+    // COMP-188: an ordinary clickable card says nothing about selection.
+    @Test
+    fun aClickableCardWithoutSelectedCarriesNoSelectedState() {
+        show { Card(onClick = {}) { AppText("Alex") } }
+        assertFalse(SemanticsProperties.Selected in composeRule.onNode(hasClickAction()).fetchSemanticsNode().config)
+    }
+
+    // COMP-188, COMP-183: the outline is for the eye only on a card that takes no tap.
+    @Test
+    fun aSelectedCardWithoutOnClickAddsNoNode() {
+        show {
+            Card(Modifier.testTag(CARD), selected = true) {
+                AppText("Leg 2: Reno")
+                AppText("en route")
+            }
+        }
+        composeRule.onAllNodes(hasClickAction()).assertCountEquals(0)
+        val card = composeRule.onNodeWithTag(CARD).fetchSemanticsNode().config
+        assertFalse(SemanticsProperties.Selected in card)
+        assertFalse(SemanticsProperties.Role in card)
+        composeRule.onNodeWithText("Leg 2: Reno").assertExists()
+        composeRule.onNodeWithText("en route").assertExists()
+    }
+
     private companion object {
         const val CARD = "card"
         const val FIRST = "first"

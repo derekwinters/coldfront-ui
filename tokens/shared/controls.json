@@ -121,7 +121,7 @@
       "tick-width": { "$value": 2 }
     },
     "selection": {
-      "$description": "The unchecked checkbox's and unselected radio button's outline, drawn inside the edge, and the check's stroke (COMP-170, COMP-175).",
+      "$description": "The unchecked checkbox's and unselected radio button's outline, drawn inside the edge, the check's stroke, and a selected card's accent outline, drawn inside its edge (COMP-170, COMP-175, COMP-187).",
       "width": { "$value": 2 }
     },
     "divider": {

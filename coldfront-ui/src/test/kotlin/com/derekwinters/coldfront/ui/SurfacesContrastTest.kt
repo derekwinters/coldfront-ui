@@ -31,4 +31,15 @@ class SurfacesContrastTest {
             }
         }
     }
+
+    // COMP-189: the selected card's accent outline, between the card's chip and the screen's bg.
+    @Test
+    fun theSelectedOutlineReachesThreeOnChipAndOnBg() {
+        everyTheme.forEach { (name, colors) ->
+            for ((what, surface) in listOf("chip" to colors.chip, "bg" to colors.bg)) {
+                val ratio = wcagContrast(colors.accent, surface)
+                assertTrue("$name: the accent outline on $what is ${"%.2f".format(ratio)}:1, below 3:1", ratio >= 3.0)
+            }
+        }
+    }
 }

@@ -220,8 +220,8 @@ with every accent (36 sets). Held both on the token sources (Vitest) and on the 
   and on `chip`, the two surfaces it is drawn on (a screen, and a card, dialog or bar).
 
 Every other pairing a component draws is held over every palette and accent as well (COMP-008,
-COMP-135, COMP-137, COMP-140, COMP-155, COMP-178, COMP-186, COMP-196, COMP-211, COMP-230,
-COMP-247), with no known gaps: the per-app presets' gaps (Simple Water's dark blue below 3:1 on
+COMP-135, COMP-137, COMP-140, COMP-155, COMP-178, COMP-186, COMP-189, COMP-196, COMP-211, COMP-230,
+COMP-247, COMP-254), with no known gaps: the per-app presets' gaps (Simple Water's dark blue below 3:1 on
 `chip`, chores' dark `neutral` arc) went with the presets.
 
 With `onAccent` the palette's `bg`, COLOR-041 is the tightest rule on a palette's surfaces: the

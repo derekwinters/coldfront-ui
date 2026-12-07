@@ -50,6 +50,9 @@ edge-to-edge and pads nothing for the bars itself.
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.
 
-- **A coloured or outlined card, and a warning surface**: Simple Stretch's warning card, chores'
-  selected theme card and unread notification, and Road Trip's bingo cells, highlighted leg and
-  offline banner; `Card` takes no colour, outline or shape, and no role carries a warning fill.
+
+None at present. The last one, a coloured or outlined card and a warning surface (Simple Stretch's
+warning card, chores' selected theme card, unread notification and settings banner, and Road
+Trip's bingo cells, highlighted leg, offline banner and trip strip), is filled by
+[`Banner`](../spec/components.md#24-banner) and the selected
+[`Card`](../spec/components.md#19-divider-and-card); each guide says how.

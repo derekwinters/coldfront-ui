@@ -76,13 +76,14 @@ Material's baseline values, which are what Road Trip's `Color.kt` holds already,
 colours exactly; what changes is that they are now purple and pink beside a blue accent and grey
 surfaces. The app reads several of them:
 
-- `primaryContainer`: the spotted bingo cells (`BingoCellBox`), the last move on the tic-tac-toe,
+- `primaryContainer`: the spotted bingo cells (`BingoCellBox`, which become selected cards,
+  below), the last move on the tic-tac-toe,
   ultimate and Four in a Row boards (`LastMoveShade.MARK_FILL`), and the last guessed hangman key;
 - `secondaryContainer`: the `Avatar` circle, the between-trips strip (`TripStrip` in
-  `AppShell.kt`) and a finished board's cells;
+  `AppShell.kt`, which becomes an `Info` banner, below) and a finished board's cells;
 - `tertiary` and `tertiaryContainer`: a board's winning cells and line, the staged-move shade
   (`StagedMoveShade.STAGED_MOVE`), the journal's "syncing…" and Settings' GPS warning;
-- `errorContainer`: `OfflineBanner` and the map's error strip.
+- `errorContainer`: `OfflineBanner` and the map's error strip, which become `Error` banners (below).
 
 And `outline` is now `line`, a divider's colour: the checklist's not-yet-entered state icon and the
 outlines of an ultimate board's sub-boards fade (`dim` is the role for an icon that must be
@@ -121,7 +122,11 @@ is on them, and nothing in the app pads for the bars.
 | The planned start, free text ("~ early August", ANDTRIP-006) | a `TextField`, as now: it is not a date, so `DatePicker` does not apply |
 | `RadioButton` rows with an `Avatar` (the new-game dialog's "Challenge who?") | `RadioGroup(otherProfiles.map { it.name }, selectedIndex, onSelect)`; the options are text, so the avatars go |
 | `Card` holding text (the journal's rows, the trip and trip-history summaries, `GameRow`, the bingo entry, a past trip's journal entries, the planned-trip card, the map's status overlay) | `Card(Modifier.fillMaxWidth()) { … }` without the 12dp or 16dp padding, which the card now applies (`spacing.md`); with `onClick` (a journal row that opens a target, a past trip) the whole card is one button. A journal stop's long press to copy its coordinates stays the app's `combinedClickable` on the card's modifier |
-| `OutlinedCard` (`LegCard`) | `Card`: a `chip` fill instead of an outline. The highlighted leg's `2.dp` `primary` border has no counterpart (a gap, below) |
+| `OutlinedCard` (`LegCard`), the highlighted leg with a `2.dp` `primary` border | `Card(Modifier.fillMaxWidth(), selected = highlighted) { … }`: a `chip` fill with no outline, and the highlighted leg a `2.dp` `accent` outline, as now ([COMP-187](../spec/components.md#19-divider-and-card)). The card takes no tap, so the outline is for the eye; the leg's "en route" says it to a screen reader |
+| `BingoCellBox`: a `Card` filled `primaryContainer` when spotted and `surfaceVariant` when not, `enabled` only when it can be spotted | `Card(Modifier.aspectRatio(1f), onClick = if (cell.spotted \|\| cell.canSpot) onClick else null, selected = cell.spotted) { … }`: every cell `chip`, a spotted one outlined in `accent` and read as selected ([COMP-188](../spec/components.md#19-divider-and-card)). A cell that cannot be spotted takes no tap and is not dimmed. The card pads `spacing.md` (12dp) rather than the cell's 4dp, which leaves a 5-column cell on a phone about 35dp for the state code and the name, cut short |
+| `OfflineBanner(text)` at the top of Journal, Checklist, Trip, trip history, Games, Board and Bingo: an `errorContainer` strip | on a `ListLayout` screen (Checklist, Trip, trip history, Games), `banner = if (!online) ScreenBanner("Offline — showing the saved checklist", BannerTone.Error) else null`: under the header, not scrolled with the list ([COMP-124](../spec/components.md#13-screen-layouts)); on a `FullBleedLayout` screen (Journal, Board, Bingo), `Banner(text, tone = BannerTone.Error)` under its `ScreenHeader`. It is the resting fill with `destructive`'s icon and `fg` text, the card's corners and the screen's margin, rather than a full-width red strip, and it is announced when it appears ([§24](../spec/components.md#24-banner)) |
+| The map's offline freshness label, an `errorContainer` `Surface` over the map's bottom edge | `Banner("Offline — $label", Modifier.align(Alignment.BottomCenter).padding(…), tone = BannerTone.Error)` in the map's `FullBleedLayout`; it is as wide as it is allowed rather than as its text |
+| `TripStrip`, "No active road trip." with a parent's New trip `TextButton`, a `secondaryContainer` strip in the shell above every screen | `ScreenBanner(strip.banner, BannerTone.Info, BannerAction("New trip") { … }.takeIf { strip.newTripLinkVisible })` as each screen's `banner`, the offline banner taking its place while offline (starting a trip needs the server). The text wraps rather than ending in an ellipsis |
 | `CircularProgressIndicator` (a board and a replay loading, the profile picker loading) | `LoadingSpinner()` |
 | The checklist's state, city and stop rows: a clickable `Row` of an icon, the name and its dates | `StockListItem(headline, supportingText = …, trailingContent = { … })` with the app's `clickable`, or `combinedClickable` for a stop's "Name this stop", on its `modifier`. `StockListItem` has no leading slot, so the entered and not-entered icons and the stop's place icon move into the text or the trailing content |
 | `ProfileAdminSection`'s rows: an `Avatar`, the name and an Edit `IconButton` | `StockListItem(profile.name, supportingText = role, trailingContent = { StatusIconButton(Icons.Filled.Edit, "Edit ${profile.name}", …) })`; the avatar has no slot |
@@ -140,13 +145,11 @@ widget inside `ColdfrontTheme`, until the library has one.
   the header draws only buttons ([COMP-105](../spec/components.md#11-screen-header)), so the
   online state moves into the overline's text, a badge on an action, or the offline banner alone
   (above). ANDTRIP-009 and the app's spec of the bar change with it.
-- **The strips above the screens.** `TripStrip` and the planned-trip card sit in the shell, above
-  the `NavHost`; the screen layouts each start at the top of the window with their own header, so
-  something drawn above them has to pad for the status bar itself. Each could move into the screens
-  instead (the journal's list, say), which changes ANDTRIP-001 and ANDTRIP-006.
-- **The banners.** `OfflineBanner` and the map's error strip are filled `errorContainer`, and
-  `TripStrip` `secondaryContainer`; no role carries either, and the library has no banner or warning
-  surface (Simple Stretch's warning card is the same gap).
+- **The planned-trip card above the screens.** It sits in the shell, above the `NavHost`, with
+  `TripStrip` (which becomes each screen's banner, above); the screen layouts each start at the top
+  of the window with their own header, so something drawn above them has to pad for the status bar
+  itself. It could move into the screens instead (the journal's list, say), which changes
+  ANDTRIP-006; moving `TripStrip` into the screens' banners changes ANDTRIP-001.
 - **Tabs.** The lobby's Active and Finished (`PrimaryTabRow`, `GamesScreen`). Two `ChoiceChips` would
   do the same job, looking like chips, not tabs.
 - **Pull to refresh.** `PullToRefreshBox` in `GamesScreen`; its Refresh button covers the same
@@ -157,9 +160,6 @@ widget inside `ColdfrontTheme`, until the library has one.
 - **A list with a docked bottom bar.** The journal's composer sits under its list; `ListLayout`'s
   bottom slot draws over the list in a corner, for a FAB or an undo bar, so the journal is a
   `FullBleedLayout` of a `ScreenHeader`, its `LazyColumn` and the composer.
-- **Coloured and outlined cards.** The bingo cells (`primaryContainer` when spotted,
-  `surfaceVariant` when not) and the highlighted leg's `primary` border: `Card` takes no colour,
-  outline or shape.
 - **The avatar.** `Avatar`, an emoji on a `secondaryContainer` circle, stays the app's, recoloured
   from the theme's roles; `StockListItem` and `RadioGroup` have no place for it.
 - **The boards.** `Boards.kt` draws every board itself and stays the app's, with `BoardColors`. Its
@@ -184,17 +184,19 @@ widget inside `ColdfrontTheme`, until the library has one.
    `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is where
    the unmapped slots above get a role chosen for them, and the boards' highlights a place in
    `BoardColors` (`BoardShadeColorsTest` moves with them).
-3. **The shell.** Decide where the online state goes and the strips (the gaps above), then put `NavigationBarLayout`
+3. **The shell.** Decide where the online state goes and the planned-trip card (the gaps above), move
+   `TripStrip` into the screens' `banner`, then put `NavigationBarLayout`
    around the `NavHost`, call `enableEdgeToEdge()`, and drop the `Scaffold`s, if AND-004 is amended;
    otherwise this step waits for a rail. Do it before the screens, so each screen moved onto a
    layout already ends at the bar.
 4. **The screens the library covers**: `ServerSetupScreen` and `FirstRunSetup` (`FormLayout` and a
    `TextField`), `SettingsScreen` with `ConfigTuningForm` and `ProfileAdminSection` (list rows,
    toggles, fields and chips), `ChecklistScreen`, `TripScreen` and `TripsScreen` (list rows and
-   cards), and every dialog in `TripDialogs.kt`, each onto `ListLayout` or `AlertDialog`.
+   cards, `LegCard` selected, and the offline banner as the layout's `banner`), and every dialog in
+   `TripDialogs.kt`, each onto `ListLayout` or `AlertDialog`.
 5. **The rest** — `JournalScreen` (its composer under the list), `MapScreen`, `GamesScreen` (its
    tabs and pull to refresh stay), `CreateGameDialog`, `BoardScreen` (its toggle, spinner and buttons;
-   the boards stay), `ReplayScreen` (its transport buttons; the slider stays), `BingoScreen` and
+   the boards stay), `ReplayScreen` (its transport buttons; the slider stays), `BingoScreen` (its cells selected cards) and
    `ProfilePickerScreen` (their grids, in `FullBleedLayout`) — as the gaps above are filled. Remove
    the app's `material3` and `material3-adaptive-navigation-suite` dependencies when nothing imports
    them, and `SingleChoiceChips`, `OfflineBanner` and `SectionHeader` from `ui/common/Ui.kt` when

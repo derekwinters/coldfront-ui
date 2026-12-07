@@ -37,7 +37,10 @@ optional overline and up to three actions, an icon action taking a `Badge` and a
 anchored to it, `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
 screen layouts) and the feedback components (`AlertDialog`, the only modal overlay,
 `UndoBar` and `ProgressRing`) and the surfaces (`HorizontalDivider` and a flat
-`Card`, inside which inputs rest on `bg` as in a dialog) and the progress
+`Card`, inside which inputs rest on `bg` as in a dialog, and which `selected` outlines in
+`accent`) and the banner (`Banner`, a status on the resting fill whose `BannerTone` — `Info`,
+`Success`, `Warning`, `Error` — is an icon in an existing role, announced politely, and a
+layout's `banner = ScreenBanner(…)` under the header of `ListLayout` and `FormLayout`) and the progress
 indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fill) and the
 menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
 `chip` popup with a `dim` outline, and `SelectField`, which opens it) and the
