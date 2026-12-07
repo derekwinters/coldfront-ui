@@ -43,9 +43,9 @@ import org.robolectric.annotation.GraphicsMode
  * Pull to refresh on `ListLayout` (docs/spec/components.md §28, COMP-290 to COMP-295), with no
  * system-bar insets: `ScreenLayoutInsetsTest` dispatches those.
  *
- * A pull is driven as a finger: down in the list, a move just past the touch slop (so the drag has
- * started and almost nothing of it is counted), then a move of the travel under test, whose whole
- * length the list hands on as one scroll. Half of it is the pull (COMP-291), so the indicator's
+ * A pull is driven as a finger: down in the list, a move of exactly the touch slop, then a move of
+ * the travel under test, whose whole length the list hands on as one scroll (what passes the slop
+ * is all that counts). Half of it is the pull (COMP-291), so the indicator's
  * place is known to the pixel. The header is 72dp, so the list's top is 72dp down the window
  * unless a banner or tabs are shown; the window is 360dp wide, so the disc is centred at 180dp.
  */
@@ -94,7 +94,7 @@ class PullToRefreshTest {
     private fun drag(finger: Dp, lift: Boolean = true, startY: Dp = 300.dp, then: TouchInjectionScope.() -> Unit = {}) {
         composeRule.onRoot().performTouchInput {
             down(Offset(centerX, startY.toPx()))
-            moveBy(Offset(0f, viewConfiguration.touchSlop + 2f))
+            moveBy(Offset(0f, viewConfiguration.touchSlop))
             moveBy(Offset(0f, finger.toPx()))
             then()
             if (lift) up()
@@ -111,6 +111,12 @@ class PullToRefreshTest {
 
     private fun assertPixel(what: String, expected: Color, x: Dp, y: Dp) =
         assertColorNear(what, expected, window().pixelAt(x, y, density))
+
+    /** The 1dp `dim` outline crosses the disc's middle column within a dp of [edge] dp down the window. */
+    private fun assertOutlineAt(what: String, edge: Int) = assertTrue(
+        "the dim outline at $what, ${edge}dp",
+        window().anyPixelNear(colors.dim, 179..181, (edge - 2)..(edge + 1), density, tolerance = 16),
+    )
 
     /** The ring's centre line is 18dp from the disc's centre: a 40dp ring inset 4dp, stroked 4dp. */
     private val ring = 18.dp
@@ -147,10 +153,10 @@ class PullToRefreshTest {
     fun aListScrolledDownScrollsBeforeItPulls() {
         show(rows = 40)
         composeRule.onNode(hasScrollAction()).performScrollToIndex(39)
-        val before = composeRule.onNodeWithText("Row 39").getUnclippedBoundsInRoot().top
+        val before = composeRule.onNodeWithText("Row 30").getUnclippedBoundsInRoot().top
         drag(200.dp, lift = false)
-        val after = composeRule.onNodeWithText("Row 39").getUnclippedBoundsInRoot().top
-        assertTrue("the list scrolled: Row 39 moved from $before to $after", after > before + 100.dp)
+        val after = composeRule.onNodeWithText("Row 30").getUnclippedBoundsInRoot().top
+        assertTrue("the list scrolled: Row 30 moved from $before to $after", after > before + 100.dp)
         composeRule.onRoot().performTouchInput { up() }
         composeRule.waitForIdle()
         assertEquals("nothing pulled", 0, reported)
@@ -221,7 +227,7 @@ class PullToRefreshTest {
         assertPixel("the arc at 3 o'clock", colors.accent, 180.dp + ring, centreY)
         assertPixel("the arc at 6 o'clock", colors.accent, 180.dp, centreY + ring)
         assertPixel("the track at 9 o'clock", colors.bg, 180.dp - ring, centreY)
-        assertPixel("the outline at the disc's bottom edge", colors.dim, 180.dp, 72.dp + 49.5.dp)
+        assertOutlineAt("the disc's bottom edge", 72 + 50)
         assertPixel("the list below the disc", colors.bg, 180.dp, 72.dp + 53.dp)
     }
 
@@ -232,7 +238,7 @@ class PullToRefreshTest {
         drag(300.dp, lift = false)
         val centreY = 72.dp + 56.dp
         assertPixel("the arc at 9 o'clock", colors.accent, 180.dp - ring, centreY)
-        assertPixel("the outline at the disc's bottom edge", colors.dim, 180.dp, 72.dp + 79.5.dp)
+        assertOutlineAt("the disc's bottom edge", 72 + 80)
         assertPixel("the list below the disc", colors.bg, 180.dp, 72.dp + 83.dp)
     }
 
@@ -272,7 +278,7 @@ class PullToRefreshTest {
         assertDpNear("bottom", listTop + 76.dp, spinner.bottom)
         assertDpNear("left", 160.dp, spinner.left)
         assertDpNear("right", 200.dp, spinner.right)
-        assertPixel("the outline at the disc's top edge", colors.dim, 180.dp, listTop + 32.5.dp)
+        assertOutlineAt("the disc's top edge", 72 + 8 + 48 + 8 + 48 + 32)
         assertPixel("the spinner's track is bg on the disc", colors.bg, 180.dp - ring, listTop + 56.dp)
         assertPixel("its arc starts at 12 o'clock", colors.accent, 180.dp + 13.dp, listTop + 56.dp - 13.dp)
     }

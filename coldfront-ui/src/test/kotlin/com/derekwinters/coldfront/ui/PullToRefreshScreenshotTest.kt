@@ -42,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w1220dp-h800dp")
+@Config(qualifiers = "w1240dp-h800dp")
 class PullToRefreshScreenshotTest {
 
     @get:Rule
@@ -92,7 +92,7 @@ private fun PullRefreshSheet(title: String, modifier: Modifier = Modifier) {
                 AppText("PULLED, FINGER DOWN", role = TextRole.Section)
                 Lobby(refreshing = false, Modifier.testTag(PULLED))
             }
-            Column(Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Column(Modifier.width(440.dp), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 AppText("A QUARTER, A HALF, A FULL PULL, REFRESHING", role = TextRole.Section)
                 IndicatorRow()
                 AppText("OVER A CARD", role = TextRole.Section, modifier = Modifier.padding(top = spacing.md))
@@ -107,9 +107,9 @@ private fun PullRefreshSheet(title: String, modifier: Modifier = Modifier) {
 internal fun IndicatorRow(overCard: Boolean = false, pulls: List<Float?> = listOf(0.25f, 0.5f, 1f, null)) {
     Row(horizontalArrangement = Arrangement.spacedBy(ColdfrontTheme.spacing.md), verticalAlignment = Alignment.CenterVertically) {
         pulls.forEach { pull ->
-            Box(Modifier.size(84.dp, 72.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(96.dp, 80.dp), contentAlignment = Alignment.Center) {
                 if (overCard) {
-                    Card(Modifier.fillMaxWidth()) { AppText("Chess vs Sam"); AppText("Your turn", role = TextRole.Meta) }
+                    Card(Modifier.fillMaxWidth()) { AppText("Chess"); AppText("Your turn", role = TextRole.Meta) }
                 }
                 RefreshIndicator(progress = pull ?: 1f, refreshing = pull == null)
             }
