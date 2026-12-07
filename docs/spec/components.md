@@ -674,7 +674,7 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
   title, starting where the title starts and cut short with an ellipsis as the title is: a line of
   context that stays while the screens change, such as Road Trip's "On the road: …" or a chores
   household's name. The overline and the title together are centred vertically in the 48dp, which
-  holds both (18dp and 28dp lines), so the header stays 72dp. The overline is its own text node,
+  holds both, so the header stays 72dp. The overline is its own text node,
   read before the title, and not a heading. A blank `overline` fails with an
   `IllegalArgumentException`; a screen with no context passes `null`.
 - **COMP-105** `actions` are drawn in order, from the title's end toward the end edge (so the last

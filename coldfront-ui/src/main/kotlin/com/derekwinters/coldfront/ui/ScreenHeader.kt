@@ -114,8 +114,8 @@ public fun ScreenHeader(
             )
         }
         Column(Modifier.weight(1f)) {
-            if (overline != null) OneLine(overline, TextRole.Meta, ColdfrontTheme.colors.dim)
-            OneLine(title, TextRole.Title, ColdfrontTheme.colors.fg, Modifier.semantics { heading() })
+            if (overline != null) OneLine(overline, TextRole.Meta, ColdfrontTheme.colors.dim, Modifier.fillMaxWidth())
+            OneLine(title, TextRole.Title, ColdfrontTheme.colors.fg, Modifier.fillMaxWidth().semantics { heading() })
         }
         if (shown.isNotEmpty()) {
             Row(
@@ -134,7 +134,7 @@ private const val MAX_ACTIONS = 3
 
 /** One line of [role] text in [color], cut short with an ellipsis (COMP-100, COMP-104). */
 @Composable
-private fun OneLine(text: String, role: TextRole, color: Color, modifier: Modifier = Modifier) {
+private fun OneLine(text: String, role: TextRole, color: Color, modifier: Modifier) {
     BasicText(
         text = text,
         modifier = modifier,

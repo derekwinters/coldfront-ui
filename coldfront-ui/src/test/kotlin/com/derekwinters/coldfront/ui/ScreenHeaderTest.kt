@@ -310,7 +310,7 @@ class ScreenHeaderTest {
         assertDpNear("the title starts where the overline ends", overline.bottom, title.top)
     }
 
-    // COMP-104: 18 + 28 = 46dp, centred in the 48dp: the header stays 72dp.
+    // COMP-104: both lines fit the 48dp, centred in it: the header stays 72dp.
     @Test
     fun theOverlineAndTheTitleAreCentredInTheSeventyTwoHighHeader() {
         show {
@@ -324,7 +324,11 @@ class ScreenHeaderTest {
         header().assertHeightIsEqualTo(72.dp)
         val overline = composeRule.onNodeWithText("The Winters household").getUnclippedBoundsInRoot()
         val title = composeRule.onNodeWithText("Chores").getUnclippedBoundsInRoot()
-        assertDpNear("the space above the overline", 72.dp - title.bottom, overline.top)
+        // As much space above the overline as below the title, inside the 12dp padding, within
+        // the half dp a centred odd height rounds by.
+        val above = overline.top - 12.dp
+        val below = 60.dp - title.bottom
+        assertTrue("$above above the overline, $below below the title", abs((above - below).value) <= 1f)
     }
 
     // COMP-104: one line, cut short, like the title.
