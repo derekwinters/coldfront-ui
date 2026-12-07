@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -297,5 +298,83 @@ class ScreenLayoutsTest {
                 headerActions = listOf(ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {})),
             ) { }
         }
+    }
+
+    // COMP-124: the banner's text is 48dp (spacing.md, the icon, spacing.md) into a banner padded
+    // spacing.lg from the layout's edges and spacing.sm under the 72dp header, and spacing.md into
+    // its 48dp height; the list starts spacing.sm under it.
+    @Test
+    fun theListLayoutDrawsItsBannerUnderTheHeaderAboveTheList() {
+        show {
+            ListLayout("Journal", banner = ScreenBanner("Offline", BannerTone.Error)) {
+                item { AppText("Row 0", Modifier.testTag("row 0")) }
+            }
+        }
+        val text = composeRule.onNodeWithText("Offline", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertDpNear("banner start + padding + icon + gap", 16.dp + 48.dp, text.left)
+        assertDpNear("banner end - padding", root.right - 16.dp - 12.dp, text.right)
+        assertDpNear("banner top + padding", 72.dp + 8.dp + 12.dp, text.top)
+        assertDpNear("the list starts under the banner", 72.dp + 8.dp + 48.dp + 8.dp, composeRule.onNodeWithTag("row 0").getUnclippedBoundsInRoot().top)
+    }
+
+    // COMP-124: the banner is not part of the list, so scrolling to the end leaves it where it was.
+    @Test
+    fun theListScrollsUnderTheBannerWithoutMovingIt() {
+        show {
+            ListLayout("Checklist", banner = ScreenBanner("Offline — showing the saved checklist", BannerTone.Error)) {
+                items((0 until 40).toList()) { AppText("Row $it") }
+            }
+        }
+        val before = composeRule.onNodeWithText("Offline", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Row 39"))
+        composeRule.onNodeWithText("Row 39").assertExists()
+        val after = composeRule.onNodeWithText("Offline", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertDpNear("the banner did not move", before.top, after.top)
+    }
+
+    // COMP-124
+    @Test
+    fun theFormLayoutDrawsItsBannerUnderTheHeader() {
+        show {
+            FormLayout(
+                primaryActionText = "Save",
+                onPrimaryAction = {},
+                headerTitle = "Server",
+                banner = ScreenBanner("Could not reach the server", BannerTone.Error),
+            ) { AppText("Address") }
+        }
+        val text = composeRule.onNodeWithText("Could not reach the server", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertDpNear("start", 16.dp + 48.dp, text.left)
+        assertDpNear("top", 72.dp + 8.dp + 12.dp, text.top)
+    }
+
+    // COMP-124
+    @Test
+    fun theFormLayoutDrawsItsBannerAtTheTopWithoutAHeader() {
+        show {
+            FormLayout(primaryActionText = "Save", onPrimaryAction = {}, banner = ScreenBanner("Saved", BannerTone.Success)) {
+                AppText("Address")
+            }
+        }
+        composeRule.onNode(heading).assertDoesNotExist()
+        val text = composeRule.onNodeWithText("Saved", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertDpNear("start", 16.dp + 48.dp, text.left)
+        assertDpNear("top", 8.dp + 12.dp, text.top)
+    }
+
+    // COMP-124, COMP-253: the layout's banner is a Banner: a polite live region, with its action.
+    @Test
+    fun aLayoutsBannerIsAnnouncedAndTakesItsAction() {
+        var taps = 0
+        show {
+            ListLayout(
+                "Journal",
+                banner = ScreenBanner("No active road trip.", action = BannerAction("New trip") { taps++ }),
+            ) { item { AppText("Row") } }
+        }
+        val text = composeRule.onNodeWithText("No active road trip.").fetchSemanticsNode().config
+        assertEquals(LiveRegionMode.Polite, text[SemanticsProperties.LiveRegion])
+        composeRule.onNode(hasText("New trip") and hasClickAction()).performClick()
+        assertEquals(1, taps)
     }
 }

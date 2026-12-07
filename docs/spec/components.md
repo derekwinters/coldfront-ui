@@ -19,7 +19,10 @@ field (§21, new: chores-web-android uses Material's `DropdownMenu`, anchored to
 avatar, a button or a read-only text field) and the navigation bar and its badges (§22, new:
 Simple Stretch and chores-web-android use Material's `NavigationBar`, and chores its `BadgedBox`
 and `Badge`) and the date and time pickers (§23, new: Simple Stretch and chores-web-android
-use Material's `DatePicker`, `DatePickerDialog` and `TimePicker`). The
+use Material's `DatePicker`, `DatePickerDialog` and `TimePicker`) and the banner and the selected
+card (§24 and COMP-187, new: Road Trip's offline banner and trip strip, Simple Stretch's warning
+card and chores-web-android's settings banner, and Road Trip's highlighted leg and bingo cells and
+chores' selected theme option and unread notification). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -40,8 +43,9 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > progress towards a goal on a line `ProgressBar`, waiting of unknown length `LoadingSpinner`,
 > a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s,
 > a choice of one value from a list in a form `SelectField`, navigation between top-level
-> screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, and a date or a time of
-> day `DatePicker` or `TimePicker`.
+> screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, a date or a time of
+> day `DatePicker` or `TimePicker`, and a status the screen reports (offline, a permission that is
+> off, a save that failed) a `Banner`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
@@ -138,11 +142,26 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > place.
 
 > **Invariant — a surface is flat and has no colour of its own to pick.** `Card` is a `chip` fill
-> and nothing else: no shadow, no elevation, no outline, and no colour, container or shape
-> parameter. Depth would be a second way of telling surfaces apart that the roles do not carry
-> (the FAB is flat for the same reason, decision 44 in #1), and a fill picked per call site is a
-> colour the contrast rules have not seen. A card that must look different — a warning, an unread
-> row, a selected option — is a different component, or stays the app's own.
+> and nothing else: no shadow, no elevation, and no colour, container or shape parameter. Depth
+> would be a second way of telling surfaces apart that the roles do not carry (the FAB is flat for
+> the same reason, decision 44 in #1), and a fill picked per call site is a colour the contrast
+> rules have not seen. The one card that stands out from its siblings — the chosen option, the
+> current leg, an unread notification — is `selected`, an `accent` outline the card draws
+> (COMP-187), never a fill; a status — a warning, an error, offline — is a `Banner` (§24), whose
+> caller picks a tone, never a colour. Neither adds a colour role: the outline is `accent`, the
+> role of selection, and each tone is a role that already exists.
+
+> **Invariant — a banner is in the flow, never over it, and insets nothing.** A `Banner` is laid
+> out where it is composed, as wide as it is allowed, and pushes what follows it down: it is not
+> an overlay, and it applies no system-bar or keyboard inset of its own, since the layout around
+> it already has (COMP-120). A screen's own banner, the one that says what holds for the whole
+> screen (offline), is the layout's `banner` (COMP-124): under the header, above the content, and
+> not scrolled with it. Any other banner is content where the screen puts it.
+
+> **Invariant — a banner's tone is a shape as well as a colour, and its text says it.** Each tone
+> draws its own icon (COMP-252), so error, warning, success and information differ in shape for
+> someone who cannot tell their colours apart, and the icon is decoration to a screen reader: the
+> text, which is required, says what happened ("Offline — showing the saved journal").
 
 > **Invariant — the touch target is laid out, not only drawn.** Every control measures at least
 > `size.touch-target` (48dp) in both directions and the whole of that area takes the click, so a
@@ -195,7 +214,7 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 | `size.radio-button.diameter` | 20 | A `RadioGroup` option's drawn circle (COMP-175) |
 | `size.radio-button.dot` | 8 | … the selected option's dot |
 | `radius.checkbox` | 2 | The checkbox's corners (COMP-170) |
-| `border.selection.width` | 2 | The unchecked checkbox's and unselected radio button's outline, and the check's stroke (COMP-170, COMP-175) |
+| `border.selection.width` | 2 | The unchecked checkbox's and unselected radio button's outline, the check's stroke, and a selected card's outline (COMP-170, COMP-175, COMP-187) |
 | `radius.card` | 12 | `Card`'s corners (COMP-182) |
 | `border.divider.width` | 1 | `HorizontalDivider`'s thickness (COMP-180) |
 | `size.progress-bar.height` | 4 | `ProgressBar`'s height (COMP-190) |
@@ -779,8 +798,9 @@ does not arrange its own header, background or system-bar spacing.
   window's system-bar insets on all four sides. It consumes those insets: content inside that pads
   itself for the system bars again adds nothing.
 - **COMP-121** `ListLayout(title, modifier = Modifier, back = null, action = null,
-  bottomSlot = null, overline = null, actions = emptyList(), content)` is a `ScreenHeader`
-  (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top, and below it, filling the rest, a vertically scrolling lazy list of `content` (a
+  bottomSlot = null, overline = null, actions = emptyList(), banner = null, content)` is a
+  `ScreenHeader` (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top,
+  `banner` under it (COMP-124), and below them, filling the rest, a vertically scrolling lazy list of `content` (a
   `LazyListScope` receiver: `item { }`, `items(…) { }`). `bottomSlot`, if given — a FAB, or a bottom
   action that sizes itself — is drawn over the list at the bottom end corner, `spacing.lg` from
   both edges. Use it when the screen's content is a collection of like items browsed top to bottom
@@ -791,13 +811,23 @@ does not arrange its own header, background or system-bar spacing.
   "Full-bleed" means no header and no list, not no insets: COMP-120 holds here too.
 - **COMP-123** `FormLayout(primaryActionText, onPrimaryAction, modifier = Modifier,
   headerTitle = null, headerBack = null, headerAction = null, primaryActionEnabled = true,
-  headerOverline = null, headerActions = emptyList(), content)` is a `ScreenHeader` at the top
-  when `headerTitle` is given, of it and the other `header…` parameters; `content` (a `ColumnScope`
-  receiver) centred both ways in the space between the header and the action, padded `spacing.lg`;
+  headerOverline = null, headerActions = emptyList(), banner = null, content)` is a `ScreenHeader`
+  at the top when `headerTitle` is given, of it and the other `header…` parameters; `banner` under
+  it, or at the top without one (COMP-124); `content` (a `ColumnScope`
+  receiver) centred both ways in the space between the banner or header and the action, padded `spacing.lg`;
   and at the bottom, centred and padded `spacing.lg`, one `PrimaryButton` of `primaryActionText`,
   `onPrimaryAction` and `primaryActionEnabled`. A `headerBack`, `headerAction`, `headerOverline`
   or non-empty `headerActions` without a `headerTitle` fails with an `IllegalArgumentException`, since there is no header to put it in. Use
   it when the screen asks the user to read or confirm something and take exactly one next step.
+
+- **COMP-124** A layout's `banner`, a `ScreenBanner(text, tone = BannerTone.Info, action = null)`,
+  is drawn as `Banner(text, tone = tone, action = action)` (§24) between the header (or the top of
+  the layout, in a `FormLayout` without one) and the content, padded `spacing.lg` at the start and
+  end and `spacing.sm` above and below. It is not part of the list: the list starts under it and
+  scrolls under the header and banner without moving them. With `banner = null` nothing is drawn
+  there and the content starts right under the header, as before. The layout applies no inset to
+  the banner beyond COMP-120's, and a banner that appears or changes is announced as COMP-253
+  says.
 
 The slots are typed to what each place holds: the header is `ScreenHeader`'s own parameters, the
 list is `LazyColumn`'s content and the form's one action is `PrimaryButton`'s, so a screen cannot
@@ -1149,9 +1179,9 @@ What those call sites use that these deliberately do not take:
   `HorizontalDivider`.
 - **COMP-181** The divider is nothing to accessibility services: it adds no node, so a screen
   reader moves from the row above it to the row below.
-- **COMP-182** `Card(modifier = Modifier, onClick = null, content)` is a surface filled `chip` with
-  `radius.card` corners that clip what it holds, with no shadow, elevation or outline (the
-  invariant on surfaces). `content` is a column, padded `spacing.md` on every side, starting at the
+- **COMP-182** `Card(modifier = Modifier, onClick = null, selected = null, content)` is a surface
+  filled `chip` with `radius.card` corners that clip what it holds, with no shadow or elevation
+  and, unless it is selected (COMP-187), no outline (the invariant on surfaces). `content` is a column, padded `spacing.md` on every side, starting at the
   top start; the card is as large as its content and padding unless `modifier` sizes it
   (`fillMaxWidth()`, a `weight` in a row). It is drawn with Compose Foundation, never Material's
   `Card`.
@@ -1170,6 +1200,23 @@ What those call sites use that these deliberately do not take:
 - **COMP-186** In every palette and accent `fg` and `dim` text, the ink of what a card holds, reach 4.5:1 on
   `chip`, and `chip` and `line` each differ from `bg`. Neither the card's edge nor the divider is
   held to 3:1 (see below).
+- **COMP-187** With `selected = true` the card draws an outline in `accent`, `border.selection.width`
+  wide, just inside its edge and following its `radius.card` corners, over its `chip` fill. Nothing
+  else changes: the fill stays `chip`, the content keeps its `spacing.md` padding from the card's
+  edge, so it does not move when the card is selected or unselected, and an input inside still
+  rests on `bg` (COMP-184). With `selected = false` or `null` the card is drawn as COMP-182 draws
+  it, with no outline.
+- **COMP-188** A card with both `onClick` and a `selected` that is not `null` is one node as
+  COMP-185 says, and that node also carries its selected state, true or false, so a screen
+  reader says "selected" or "not selected" with the card's text; a tap still calls `onClick` and
+  changes nothing on screen until the caller passes the new `selected` (the invariant on
+  controlled inputs). With `selected = null`, a clickable card carries no selected state (COMP-185
+  as before). A card without `onClick` adds nothing to accessibility services, selected or not
+  (COMP-183): the outline marks it for the eye, and its text says why ("en route", an unread
+  notification's own Mark as read).
+- **COMP-189** In every palette and accent the selected card's outline, `accent`, reaches 3:1 on
+  `chip`, the fill inside it, and on `bg`, the screen around it (COMP-178's rule for a selection
+  mark, and COLOR-044's for `accent` drawn as a shape).
 
 The call sites are Simple Stretch's and chores-web-android's. Stretch draws a `HorizontalDivider()`
 under every list row (goals, stretches, schedules, skip days, settings, the session), and one
@@ -1218,18 +1265,35 @@ list row that opens a screen, not by its outline. What does carry meaning, the t
 held to 4.5:1 (COMP-186). Raising `chip` to 3:1 on `bg` would make it a mid-tone that `fg` and
 `dim` text could no longer both reach 4.5:1 on, in every palette and accent.
 
+The selected card covers four call sites that each marked one card among its siblings in their
+own way: Road Trip's `LegCard` gives the leg under way a `2.dp` `primary` border; its bingo cells
+fill the spotted states `primaryContainer`; chores' `ThemeOptionCard` lifts the chosen theme with a
+`12.dp` shadow; and chores' unread `NotificationRow` fills with `accent` at an opacity and adds an
+`accent` bar at its start. A fill per state would be a colour no role carries and the contrast
+rules have not seen (an `accent` tint under `fg` text is a different colour in every palette and
+accent), and a shadow is depth, which the library does not draw; an outline in `accent` is the
+selection mark the checkbox and radio button already draw (`border.selection.width`), it reaches
+3:1 on both sides of it in every palette and accent (COLOR-044), and it is a shape rather than only
+a colour. Road Trip's border was `2.dp` already. The bingo cells and the theme options are clickable choices, so
+they are selectable to a screen reader (COMP-188); the current leg and the unread row are not, and
+their text already says what the outline shows.
+
 What those call sites use that these deliberately do not take:
 
 - **Elevation and a shadow**: chores' login and setup panels (`Elevations.level2`) and the shadow
-  around a selected theme option. The library is flat (the invariant on surfaces); a selected
-  theme option is a `ThemeOptionCard`, which stays the app's own.
+  around a selected theme option, which becomes `selected` (COMP-187). The library is flat (the
+  invariant on surfaces).
 - **A fill or container colour**: Stretch's `WarningCard` (`errorContainer`, which no role
-  carries), chores' unread notification row (`accent` at an opacity), and chores' `surfaceVariant`
-  cards, which become `chip`.
-- **A shape**: chores' notification log row's own shape.
-- **`OutlinedCard` and `ElevatedCard`**: no call site in Stretch or chores uses either.
-- **`enabled` and an `onClickLabel`** on a clickable card: no call site disables a card or names
-  its click.
+  carries), which becomes a `Banner` (§24); chores' unread notification row (`accent` at an
+  opacity) and Road Trip's spotted bingo cells (`primaryContainer`), which become `selected`; and
+  chores' `surfaceVariant` cards, which become `chip`.
+- **A shape**: chores' notification log row's own shape; its unread bar at the start goes with the
+  fill, and the outline marks the row instead.
+- **`OutlinedCard` and `ElevatedCard`**: Road Trip's `LegCard` is an `OutlinedCard` whose resting
+  outline is Material's `outlineVariant`; it becomes a `Card`, outlined only when selected.
+- **`enabled` and an `onClickLabel`** on a clickable card: no call site but Road Trip's bingo cell
+  disables a card (a cell no one may spot), and none names its click. A cell that cannot be
+  spotted is a card with `onClick = null`, which takes no tap; it is not drawn dimmed.
 - **A padding parameter**: every card pads `spacing.md` (above).
 - **A divider's colour, thickness or inset, and a `VerticalDivider`**: no call site sets any of
   them or draws a vertical rule; an inset divider is `Modifier.padding(start = …)`.
@@ -1702,6 +1766,101 @@ What those call sites use that these deliberately do not take:
   `TimeInput`): no call site uses them; chores' date-range filter is two single dates.
 - **Seconds, and minute steps**: no call site picks seconds or rounds minutes.
 
+## 24. Banner
+
+- **COMP-250** `Banner(text, modifier = Modifier, tone = BannerTone.Info, action = null)` is a row
+  as wide as it is allowed and at least `size.touch-target` tall, filled with the resting fill
+  (COMP-251) with `radius.card` corners: padded `spacing.md` at the start, then the tone's icon
+  (COMP-252), `size.icon` square, then `spacing.md`, then `text` in `TextRole.Body` and `fg`,
+  filling the rest of the row, wrapping onto as many lines as it needs and padded `spacing.md`
+  above and below, then, when `action`, a `BannerAction(label, onClick)`, is given, a
+  `TextButton` of `label` calling `onClick` (COMP-007), `spacing.xs` from the end; without one the
+  text is padded `spacing.md` at the end. The icon, the text and the action are centred
+  vertically. It has no outline, shadow or elevation, and it is drawn with Compose Foundation.
+- **COMP-251** The banner's fill is the resting fill an input takes (COMP-136, COMP-184): `chip`
+  on a screen, and `bg` inside a `Card` or `AlertDialog`'s panel, so it is one step off whatever it
+  sits on.
+- **COMP-252** `BannerTone` has exactly the entries `Info`, `Success`, `Warning` and `Error`, and
+  each draws its icon, which the library draws itself on Material's 24-unit grid, in a role:
+  `Info` a filled circle holding an *i*, in `accent`; `Success` a filled circle holding a check,
+  in `success`; `Warning` a filled triangle holding an *!*, in `warning`; and `Error` a filled
+  circle holding an *!*, in `destructive`. The mark inside each icon is cut out of it, so the fill
+  behind the banner shows through. No other part of the banner changes with its tone.
+- **COMP-253** To accessibility services the banner is its text, one node that is a polite live
+  region, so a screen reader announces it when it appears and when its text changes, without
+  interrupting what it is saying; the icon adds no node; and the action is its own `Button` node
+  (COMP-007), which a tap on it alone calls. The banner itself takes no tap. A blank `text`, or a
+  blank action `label`, fails with an `IllegalArgumentException`.
+- **COMP-254** In every palette and accent each tone's colour (`accent`, `success`, `warning`,
+  `destructive`) reaches 3:1 on `chip` and on `bg`, the two fills the banner takes (COMP-251), as
+  the icon it draws is the graphic that tells the tones apart (WCAG 1.4.11). The text, `fg`,
+  reaches 4.5:1 on both (COLOR-040, COMP-186), and so does the action's (COMP-008).
+- **COMP-255** A banners sheet per mode, in the default accent — on `bg`, the four tones, each
+  with the text of a call site that uses it: Road Trip's offline banner (`Error`), Simple
+  Stretch's two warnings with their Enable and Allow actions (`Warning`), chores' saved settings
+  (`Success`) and Road Trip's trip strip with its New trip action (`Info`); a banner inside a
+  `Card`, resting on `bg` (COMP-251); a 360dp `ListLayout` with Road Trip's offline banner under
+  its header (COMP-124); and the selected cards of COMP-187: Road Trip's legs with the one under way
+  selected, a row of its bingo cells with two spotted, chores' theme options with one chosen, and
+  its notifications with the unread one selected — rendered inside `ColdfrontTheme(darkTheme =
+  …)`, is a committed screenshot, verified on every pull request.
+- **COMP-256** A banners palettes sheet — one row per palette but `System`, in palette order, each
+  drawn inside its own `ColdfrontTheme(palette = …)` in the default accent on its own `bg`: the
+  palette's name, a banner of each tone and a selected card — and a banners accents sheet per mode,
+  one row per accent, each drawn inside its own `ColdfrontTheme(accent, darkTheme)`: the accent's
+  name, an `Info` banner and a selected card (the two things here drawn in `accent`) — are
+  committed screenshots, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![banners, dark](../screenshots/components/banners/dark.png) | ![banners, light](../screenshots/components/banners/light.png) |
+| the accents | ![banners in every accent, dark](../screenshots/components/banners/accents-dark.png) | ![banners in every accent, light](../screenshots/components/banners/accents-light.png) |
+
+![banners in every palette](../screenshots/components/banners/palettes.png)
+
+The call sites, every one a coloured strip or card that says what holds for a screen:
+
+| App | Call site | Fill today | Becomes |
+| --- | --- | --- | --- |
+| Road Trip | `OfflineBanner` at the top of Journal, Checklist, Trip, trip history, Games, Board and Bingo | `errorContainer` | the layout's `banner = ScreenBanner(text, BannerTone.Error)`, or a `Banner` under the `ScreenHeader` of a `FullBleedLayout` |
+| Road Trip | the map's offline freshness label, over the map's bottom edge | `errorContainer` | a `Banner(…, tone = BannerTone.Error)` placed by the map screen in its `FullBleedLayout` |
+| Road Trip | `TripStrip`, "No active road trip." with a parent's New trip link, in the shell above every screen | `secondaryContainer` | `ScreenBanner("No active road trip.", BannerTone.Info, BannerAction("New trip") { … })` on each screen's layout (the offline banner wins while offline: a new trip needs the server) |
+| Simple Stretch | `WarningCard` on Home: notifications off (Enable), exact alarms not allowed (Allow) | `errorContainer` | `Banner(text, tone = BannerTone.Warning, action = BannerAction("Enable") { … })`, items in Home's list |
+| chores-web-android | `SettingsBanner`, a save or import that failed or succeeded, in the settings screens | `error` or `success` at the tint opacity, a 1dp border and text in the same colour | `Banner(message, tone = BannerTone.Error)` or `BannerTone.Success`, in the same place |
+
+**One component, two places.** Road Trip's offline banner is the screen's status: it stays put
+while the list under it scrolls, as it does today above Road Trip's lists, and every screen draws
+it in the same place. That is the layout's `banner` (COMP-124), typed like the header's parameters
+so a screen cannot put something else there. Stretch's warnings and chores' save results belong to
+what is around them (the day's list, the form just saved) and are content, `Banner` where the
+screen composes it. A layout holds one banner: Road Trip's trip strip and its offline banner never
+need to show together, since starting a trip needs the server.
+
+**No new colour role.** Material's `errorContainer` and `secondaryContainer` are tints no role
+carries, and filling a banner with its tone fails: `warning` light (`#B26A00`) carries neither `fg`
+(4.4:1) nor `bg` (4.1:1) at 4.5:1, and chores' tint under same-colour text is a different colour in
+every palette. So the banner is the surface every palette already checks, the resting fill, with
+`fg` text, and the tone is the icon: a graphic, held to 3:1 (COMP-254), which every tone reaches
+in every palette and accent, the lowest 3.03:1 (`destructive`, and `accent` in `pink`, on `frog`'s
+`chip`). `Info` is `accent` rather than `neutral`, the app's own colour for something it tells you.
+
+**Announced, but politely.** Every call site's banner appears because something changed — the
+connection dropped, a save finished — so the text is a live region, as `UndoBar`'s message is
+(COMP-142). An `Error` banner is polite too: none of these interrupts what the user is doing, and an
+assertive one would cut off whatever the screen reader was reading.
+
+What those call sites use that the banner deliberately does not take:
+
+- **A fill, border or text colour per call site**: the tone picks all of it (the invariant on
+  surfaces).
+- **A dismiss button and a timeout**: no call site has either; a banner is shown while its state
+  holds and the caller stops composing it when it no longer does. A message that comes and goes
+  after an action with an undo is `UndoBar`.
+- **One line with an ellipsis** (`TripStrip`): the text wraps, so a long status is read in full.
+- **A full-bleed strip with square corners** (`OfflineBanner`, `TripStrip`): the banner has the
+  card's corners and the screen's margin, so it looks the same in the layout and in content.
+- **An animation** in or out: none of the library's components animates appearing.
+
 ---
 
 ## Traceability
@@ -1767,6 +1926,7 @@ What those call sites use that these deliberately do not take:
 | COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theListLayoutPassesOverlineAndActionsToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
 | COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::theFormLayoutPassesOverlineAndActionsToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails`, `::aHeaderOverlineWithoutATitleFails`, `::headerActionsWithoutATitleFail` |
+| COMP-124 | `ScreenLayoutsTest.kt::theListLayoutDrawsItsBannerUnderTheHeaderAboveTheList`, `::theListScrollsUnderTheBannerWithoutMovingIt`, `::theFormLayoutDrawsItsBannerUnderTheHeader`, `::theFormLayoutDrawsItsBannerAtTheTopWithoutAHeader`, `::aLayoutsBannerIsAnnouncedAndTakesItsAction`; the COMP-255 screenshots |
 | COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/feedback/<mode>.png`) |
 | COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/progress-ring/<mode>.png`, and `176-<mode>.png`) |
 | COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
@@ -1811,6 +1971,9 @@ What those call sites use that these deliberately do not take:
 | COMP-184 | `CardTest.kt::anUncheckedToggleInACardRestsOnBgAndACheckedOneOnAccent`, `::aFieldAndAStepperButtonInACardRestOnBg`; the COMP-046 screenshots |
 | COMP-185 | `CardTest.kt::aTapAnywhereOnAClickableCardCallsOnClickOnce`, `::aClickableCardIsOneButtonNodeReadingItsContent`, `::aClickableCardHasTheMinimumTouchTarget`, `::aControlInAClickableCardKeepsItsOwnNodeAndTap`; the ripple is drawn only while pressed, so it is checked by eye |
 | COMP-186 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::textReachesFourAndAHalfOnACard`, `::chipAndLineDifferFromBg` |
+| COMP-187 | `CardTest.kt::aSelectedCardDrawsAnAccentOutlineInsideItsEdge`, `::aCardThatIsNotSelectedHasNoOutline`, `::selectingACardDoesNotMoveItsContent`, `::anInputInASelectedCardStillRestsOnBg`; the COMP-255 screenshots |
+| COMP-188 | `CardTest.kt::aSelectableClickableCardCarriesItsSelectedState`, `::aTapOnASelectableCardOnlyReportsIt`, `::aClickableCardWithoutSelectedCarriesNoSelectedState`, `::aSelectedCardWithoutOnClickAddsNoNode` |
+| COMP-189 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SurfacesContrastTest.kt::theSelectedOutlineReachesThreeOnChipAndOnBg` |
 | COMP-047 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/progress/<mode>.png`) |
 | COMP-048 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/MenusScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/menus/<mode>.png`) |
 | COMP-049 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/navigation/<mode>.png`) |
@@ -1853,3 +2016,10 @@ What those call sites use that these deliberately do not take:
 | COMP-246 | `DatePickerTest.kt::aMonthScrolledOutOfTheRangeReturnsToTheRange`, `TimePickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum`, `DurationScrollPickerTest.kt::aScrollTheCallerIgnoresReturnsTheDrum` |
 | COMP-247 | `DatePickerTest.kt::thePickerHasNoFillOfItsOwn`; `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersContrastTest.kt::fgReachesFourAndAHalfOnBgAndOnChip` |
 | COMP-248 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PickersScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/pickers/<mode>.png`) |
+| COMP-250 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannerTest.kt::theBannerIsARowWithCardCornersAsWideAsAllowed`, `::theIconTextAndActionAreLaidOutInOrder`, `::withoutAnActionTheTextIsPaddedMediumAtTheEnd`, `::theTextIsBodyInFgAndWraps`, `::aOneLineBannerIsATouchTargetTall` |
+| COMP-251 | `BannerTest.kt::onAScreenTheBannerRestsOnChip`, `::inACardTheBannerRestsOnBg`, `::inADialogTheBannerRestsOnBg` |
+| COMP-252 | `BannerTest.kt::theTonesAreInfoSuccessWarningAndError`, `::eachToneDrawsItsIconInItsRole`, `::theMarkInEachIconShowsTheFillBehindIt`, `::theDefaultToneIsInfo` |
+| COMP-253 | `BannerTest.kt::theTextIsOnePoliteLiveRegionAndTheIconAddsNoNode`, `::theActionIsAButtonAndTheOnlyThingThatTakesATap`, `::aBlankTextFails`, `::aBlankActionLabelFails` |
+| COMP-254 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannerContrastTest.kt::everyToneReachesThreeOnChipAndOnBg`, `::theTextReachesFourAndAHalfOnChipAndOnBg` |
+| COMP-255 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannersScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/banners/<mode>.png`) |
+| COMP-256 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannersPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/banners/palettes.png` and `accents-<mode>.png`) |
