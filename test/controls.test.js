@@ -45,6 +45,8 @@ const TOKENS = [
   ["size.navigation-rail.item-height", "dimension", 64],
   ["size.tab.indicator-height", "dimension", 3],
   ["size.tab.indicator-min-width", "dimension", 24],
+  ["size.slider.track-height", "dimension", 4],
+  ["size.slider.thumb", "dimension", 20],
   ["size.badge.dot", "dimension", 6],
   ["size.badge.count", "dimension", 18],
   ["radius.button", "dimension", 8],
@@ -192,6 +194,14 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.tab.indicator-min-width").value).toBeLessThan(target);
   });
 
+  it("draws the slider's thumb under a touch target and its track thinner than the thumb", () => {
+    const tokens = readJson(SOURCE);
+    const thumb = lookup(tokens, "size.slider.thumb").value;
+    // The slider is a touch target high (COMP-280); the thumb sits inside it, over the track.
+    expect(thumb).toBeLessThan(lookup(tokens, "size.touch-target").value);
+    expect(lookup(tokens, "size.slider.track-height").value).toBeLessThan(thumb);
+  });
+
   it("draws the badge's dot smaller than its count, and both smaller than the icon they sit on", () => {
     const tokens = readJson(SOURCE);
     const icon = lookup(tokens, "size.icon").value;
@@ -232,6 +242,7 @@ describe("COMP-002: the web output", () => {
       "navigation-bar": { height: 80, "indicator-width": 64, "indicator-height": 32 },
       "navigation-rail": { breakpoint: 600, width: 80, "item-height": 64 },
       tab: { "indicator-height": 3, "indicator-min-width": 24 },
+      slider: { "track-height": 4, thumb: 20 },
       badge: { dot: 6, count: 18 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12, menu: 4 });
     expect(mod.border).toEqual({
@@ -298,6 +309,8 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_NAVIGATION_RAIL_ITEM_HEIGHT: Int = 64",
       "internal const val SIZE_TAB_INDICATOR_HEIGHT: Int = 3",
       "internal const val SIZE_TAB_INDICATOR_MIN_WIDTH: Int = 24",
+      "internal const val SIZE_SLIDER_TRACK_HEIGHT: Int = 4",
+      "internal const val SIZE_SLIDER_THUMB: Int = 20",
       "internal const val SIZE_BADGE_DOT: Int = 6",
       "internal const val SIZE_BADGE_COUNT: Int = 18",
       "internal const val BORDER_BADGE_WIDTH: Int = 2",

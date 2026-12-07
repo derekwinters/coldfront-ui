@@ -24,7 +24,8 @@ card (§24 and COMP-187, new: Road Trip's offline banner and trip strip, Simple 
 card and chores-web-android's settings banner, and Road Trip's highlighted leg and bingo cells and
 chores' selected theme option and unread notification) and the tab row (§25, new: Road Trip's
 games lobby uses Material's `PrimaryTabRow`) and the grid layout (§26, new: Road Trip's bingo card
-and profile picker use Foundation's `LazyVerticalGrid`). The
+and profile picker use Foundation's `LazyVerticalGrid`) and the slider (§27, new: Road Trip's
+replay scrubber uses Material's `Slider`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -47,13 +48,14 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > a choice of one value from a list in a form `SelectField`, navigation between top-level
 > screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, a date or a time of
 > day `DatePicker` or `TimePicker`, a status the screen reports (offline, a permission that is
-> off, a save that failed) a `Banner`, and a switch between a few views of one screen a `TabRow`.
+> off, a save that failed) a `Banner`, a switch between a few views of one screen a `TabRow`, and
+> a position along a range of whole numbers (a replay's move) a `Slider`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
 > `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem`, `ExposedDropdownMenuBox`,
 > `NavigationBar`, `NavigationBarItem`, `BadgedBox`, `Badge`, `DatePicker`, `DatePickerDialog`,
-> `TimePicker`, `TabRow`, `PrimaryTabRow` and `Tab` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> `TimePicker`, `TabRow`, `PrimaryTabRow`, `Tab`, `Slider` and `RangeSlider` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
 > dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
 > only for the ripple.
 
@@ -238,6 +240,8 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 | `size.navigation-rail.item-height` | 64 | … each item's height |
 | `size.tab.indicator-height` | 3 | `TabRow`'s selected indicator: its height (COMP-261) |
 | `size.tab.indicator-min-width` | 24 | … its narrowest width, under a short label |
+| `size.slider.track-height` | 4 | `Slider`'s track: its height (COMP-280) |
+| `size.slider.thumb` | 20 | … its thumb's diameter |
 | `size.badge.dot` | 6 | A `Badge.Dot`'s diameter (COMP-227) |
 | `size.badge.count` | 18 | A `Badge.Count`'s minimum height and width: one line of `TextRole.Meta` (COMP-227) |
 | `border.badge.width` | 2 | The `chip` ring around a badge, outside its edge (COMP-227) |
@@ -245,7 +249,8 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
   its circle, the badge is smaller than the icon it sits on, the tab indicator is thinner than the
-  divider's row it sits in and narrower than a touch target, and the other sizes are at least as
+  divider's row it sits in and narrower than a touch target, the slider's thumb is below the touch
+  target and its track thinner than the thumb, and the other sizes are at least as
   large: the
   point of COMP-022 is that a smaller drawn control still gets the full target.
 
@@ -304,6 +309,9 @@ count badge is 16dp tall around 11sp text; here it holds one line of `Meta`, so 
 The tab sizes are what Road Trip renders through Material 3's `PrimaryTabRow`: a 3dp indicator as
 wide as its tab's label and at least 24dp. The row is a touch target high, Material's 48dp text
 tab, so it needs no token of its own.
+
+The slider sizes are Material 3's slider before version 1.3, a 4dp track and a 20dp round thumb
+(§27 says why not 1.3's, which Road Trip renders today).
 
 The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
 `LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
@@ -409,7 +417,7 @@ no elevation of its own.
 ## 4. Behaviour every control shares
 
 COMP-020 and COMP-021 are the buttons'; COMP-022 to COMP-024 hold for every control on this page,
-the inputs (§6 to §10, §17 and §18) and a clickable `Card` (§19) included, each of which states its own click and accessibility behaviour.
+the inputs (§6 to §10, §17, §18 and §27) and a clickable `Card` (§19) included, each of which states its own click and accessibility behaviour.
 
 - **COMP-020** A click calls `onClick` once. A disabled control ignores clicks.
 - **COMP-021** Each button is one node to accessibility services: role `Button`, its text or
@@ -2161,6 +2169,124 @@ What the call sites and Foundation use that the layout deliberately does not tak
 - **A grid state, scroll position or key parameter on the layout**: `items(…, key = …)` is the
   caller's, as in `ListLayout`.
 
+## 27. Slider
+
+A slider picks a whole number from a range by sliding a thumb along a track, where the position
+along the range is what matters more than the number typed: Road Trip's replay scrubber moves
+through a finished game's recorded moves, from before the first (0) to after the last
+(`moveCount`), and the board follows the thumb (`ReplayScreen`, ANDGAME-006). A count the user
+sets one step at a time is a `CountStepper` (§7); a number typed exactly is a `NumberField` (§9).
+
+- **COMP-280** `Slider(value, onValueChange, range, contentDescription, modifier = Modifier)` is a
+  row as wide as it is allowed and `size.touch-target` high, with no fill of its own. Across its
+  middle runs a track `size.slider.track-height` high with fully rounded ends, from half of
+  `size.slider.thumb` in from the start edge to half of it in from the end edge. Each whole number
+  of `range` is a stop on the track, evenly spaced, `range.first` at the track's start and
+  `range.last` at its end. On the track, centred on `value`'s stop, is the thumb: a circle
+  `size.slider.thumb` across filled `accent`. The track from its start to the thumb is `accent`;
+  from the thumb to its end it is the fill an input rests on (COMP-136, COMP-184): `chip` on a
+  screen, `bg` in a dialog's panel or a `Card`. In a right-to-left layout the start edge is the
+  right. It draws no ticks, no label and no value of its own. It is drawn with Compose Foundation,
+  never Material's `Slider`, and takes no colour, no role and no `enabled`.
+- **COMP-281** `range` holds at least two whole numbers (`range.first < range.last`), `value` is in
+  `range`, and `contentDescription` is not blank; anything else fails with an
+  `IllegalArgumentException`.
+- **COMP-282** A press anywhere on the slider calls `onValueChange` with the stop nearest the
+  press, and dragging it along the track calls `onValueChange` with the stop nearest the finger
+  each time that stop changes, while the finger moves: the caller hears every stop the drag
+  passes, as it passes. A finger before the track's start or past its end is at the first or last
+  stop. A stop equal to the `value` the slider is drawing is not reported, so a press on the
+  thumb, or a drag that stays within one stop, reports nothing. Only movement along the slider
+  drags it: when the slider is inside something that scrolls up and down and the finger moves up
+  or down past the touch slop before it has moved along, the scroll takes the gesture and the
+  thumb moves no further. Lifting the finger reports nothing: there is no callback for the end of
+  a drag. The press is consumed, so a clickable parent (a `Card` with `onClick`) does not also
+  take it.
+- **COMP-283** The slider draws `value` and nothing else: a press or a drag the caller ignores
+  leaves the thumb where it was, and the thumb moves when the caller passes the new value back.
+  Showing the slider, and passing it a new `value`, reports nothing.
+- **COMP-284** The slider is one node to accessibility services: its `contentDescription`, its
+  value as the whole number (its state description, so a screen reader says "Move, 12" rather than
+  a percentage), progress range information of `value` in `range.first` to `range.last` with a step
+  between every whole number, and a set-progress action. The set-progress action calls
+  `onValueChange` with the whole number nearest the value it is given, clamped to `range`, unless
+  that is `value`; so a screen reader's increment and decrement (a swipe up or down on the focused
+  slider in TalkBack) report `value + 1` and `value - 1`, and nothing at the ends of the range. The
+  slider lays out at least `size.touch-target` in both directions, and a press anywhere in that
+  area reaches it (COMP-022).
+- **COMP-285** In every palette and accent, `accent` (the thumb and the track up to it) reaches
+  3:1 (WCAG 1.4.11) against `bg` and against `chip`: what the slider sits on and the rest of its
+  track, on a screen or the other way round in a card or a dialog. The rest of the track, the
+  resting fill, is held to no ratio against what is behind it, as the progress bar's track is not
+  (COMP-196): the thumb, not the track's ends, shows the value.
+- **COMP-286** A slider sheet per mode, in the default accent — on `bg`, Road Trip's replay screen
+  in a phone 360dp wide (a `FullBleedLayout` holding a `ScreenHeader` titled "Chess replay" with its
+  back, "Move 12 of 40", the board's place, the step back, play and step forward
+  `TransportIconButton`s, and the slider at move 12 of 0 to 40); beside it sliders at the first,
+  a middle and the last value of a range, a range of two values, a slider in a right-to-left layout,
+  and one inside a `Card` — rendered inside `ColdfrontTheme(darkTheme = …)`, is a committed
+  screenshot, verified on every pull request.
+- **COMP-287** A slider palettes sheet — one row per palette but `System`, in palette order, each
+  drawn inside its own `ColdfrontTheme(palette = …)` in the default accent on its own `bg`: the
+  palette's name, a slider on `bg` and one in a `Card` — and a slider accents sheet per mode, one
+  row per accent, each inside its own `ColdfrontTheme(accent, darkTheme)`: the accent's name and
+  the same two sliders — are committed screenshots, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![slider, dark](../screenshots/components/slider/dark.png) | ![slider, light](../screenshots/components/slider/light.png) |
+| the accents | ![slider in every accent, dark](../screenshots/components/slider/accents-dark.png) | ![slider in every accent, light](../screenshots/components/slider/accents-light.png) |
+
+![slider in every palette](../screenshots/components/slider/palettes.png)
+
+> **Invariant — a slider reports as the finger moves, and only what the finger did.** It calls
+> `onValueChange` for each new stop under the finger during the drag (COMP-282), never when it is
+> first shown, never when the caller passes it a new `value`, and never with the value it is
+> already drawing; it holds no value of its own, so the thumb is always at the caller's `value`.
+> A caller that wants only the final value waits for the user to stop; there is no second
+> callback for it.
+
+> **Invariant — a slider's values are its stops.** It reports only whole numbers in `range`, from
+> a finger, a press or a screen reader alike, so a caller never rounds or clamps what it is handed.
+
+The call site: `ReplayScreen` draws Material's `Slider(value = session.index.toFloat(),
+onValueChange = { value -> playing = false; session.pause(); session.seek(value.roundToInt());
+version++ }, valueRange = 0f..session.moveCount.toFloat(), modifier = Modifier.fillMaxWidth()
+.padding(horizontal = 8.dp))`, under its step back, play/pause and step forward buttons, and only
+when the game has at least one move. It rounds Material's continuous value to a move itself, seeks
+on every change while the thumb is dragged so the board follows the finger, and takes no
+`onValueChangeFinished`; it never disables the slider (playback pauses when the user takes it). No
+other reference app draws a slider: Interval Trainer's "volume slider" is the system's.
+
+So the values are whole numbers, and every one is a stop: a slider over `Int`s reports the move
+the replay seeks to, with no rounding at the call site and no fractional position in between. It
+reports during the drag because the replay must: the board shows each move the thumb passes.
+
+The sizes are Material 3's slider before version 1.3: a 4dp track with rounded ends and a 20dp
+round thumb, the track inset by half the thumb so the thumb stays inside the slider at either end.
+The 4dp track is as high as the progress bar (COMP-190), so a scrubber and a progress bar look
+alike, and the thumb is round like the toggle's knob (COMP-050); Material 1.3's 16dp track with a
+4 by 44dp handle and gaps either side of it, which Road Trip's Compose BOM now draws, would be a
+third kind of track. The slider's sizes are tokens of their own (`size.slider.*`) rather than the
+progress bar's, so changing one component does not move the other. The colours are the progress bar's: `accent` up to the value on the resting
+fill (COMP-192), with the thumb `accent` too, as Material's thumb is its `primary`. Material 1.3
+draws the rest of the track `secondaryContainer`, a fill no role carries.
+
+What the call site and Material use that the slider deliberately does not take:
+
+- **A continuous, `Float` value**: the one call site rounds to a whole number; a continuous slider
+  would be a decision in #1 when an app needs one.
+- **`steps`, ticks at the stops and a value label over the thumb**: every whole number is a stop,
+  and the value is the caller's to show beside it ("Move 12 of 40"), as Road Trip does.
+- **`onValueChangeFinished`**: no call site has one (COMP-282).
+- **`enabled`**: Road Trip's slider is never disabled; it is hidden when there are no moves. An
+  input that can be disabled takes `enabled` (decision 48 in #1); the slider joins them when an
+  app needs one.
+- **A range slider, a vertical slider, or a colour, track or thumb parameter**: no call site has
+  one.
+- **Keyboard and D-pad arrows**: no input in the library handles a key of its own yet; a screen
+  reader adjusts the slider through COMP-284.
+
 ---
 
 ## Traceability
@@ -2181,7 +2307,7 @@ What the call sites and Foundation use that the layout deliberately does not tak
 | COMP-013 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/IconButtonsTest.kt::contentDescriptionLabelsTheClickableNode`, `::aBlankContentDescriptionFailsForStatus`, `::aBlankContentDescriptionFailsForTransport`, `::aBlankContentDescriptionFailsForFab` |
 | COMP-020 | `ButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledButtonIgnoresClicks`; `IconButtonsTest.kt::aClickCallsOnClickOnce`, `::aDisabledIconButtonIgnoresClicks` |
 | COMP-021 | `ButtonsTest.kt::eachButtonIsOneButtonNodeWithItsEnabledState`; `IconButtonsTest.kt::eachIconButtonIsOneButtonNodeWithItsEnabledState` |
-| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`; `CheckboxTest.kt::theCheckboxHasTheMinimumTouchTargetAndATapBesideTheBoxCounts`, `::aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed`; `RadioGroupTest.kt::everyOptionHasTheMinimumTouchTarget` |
+| COMP-022 | `ButtonsTest.kt::everyButtonHasTheMinimumTouchTarget`; `IconButtonsTest.kt::everyIconButtonHasTheMinimumTouchTarget`, `::aClickOutsideTheDrawnCircleStillCounts`; `ToggleTest.kt::theToggleHasTheMinimumTouchTargetAndATapBesideTheTrackCounts`; `SteppersTest.kt::eachButtonHasTheMinimumTouchTargetAndATapOutsideTheCircleCounts`; `ChoiceChipsTest.kt::everyChipHasTheMinimumTouchTarget`; `NumberFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndTheValueAreaWide`; `TextFieldTest.kt::theFieldIsAChipFillAtLeastTheTouchTargetHighAndAsWideAsAllowed`; `CheckboxTest.kt::theCheckboxHasTheMinimumTouchTargetAndATapBesideTheBoxCounts`, `::aCheckboxRowIsTheBoxThenABodyFgLabelAsWideAsAllowed`; `RadioGroupTest.kt::everyOptionHasTheMinimumTouchTarget`; `SliderTest.kt::theSliderHasTheMinimumTouchTarget` |
 | COMP-023 | `ButtonsTest.kt::aDisabledButtonDrawsFillAndInkAtTheDisabledOpacity`, `::aDisabledTextButtonStillHasNoFill`; `IconButtonsTest.kt::aDisabledIconButtonDrawsFillAndIconAtTheDisabledOpacity`; `ToggleTest.kt::aDisabledToggleIgnoresTapsAndDrawsAtTheDisabledOpacity`; `SteppersTest.kt::aDisabledButtonIgnoresTapsAndDrawsAtTheDisabledOpacity`; `ChoiceChipsTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity`; `NumberFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `TextFieldTest.kt::aDisabledFieldIsDimmedAndCannotBeFocusedOrEdited`; `DurationScrollPickerTest.kt::aDisabledPickerDoesNotScrollAndIsDimmed`; `CheckboxTest.kt::aDisabledCheckboxIgnoresTapsAndDrawsAtTheDisabledOpacity`, `::aDisabledCheckboxRowIgnoresTapsAndDimsBoxAndLabel`; `RadioGroupTest.kt::aDisabledGroupIgnoresTapsAndDrawsAtTheDisabledOpacity` |
 | COMP-024 | Every colour test above draws inside `ColdfrontTheme(colors = …)` (internal, COLOR-052) with a set of colours no accent uses; `ButtonsTest.kt::paddingComesFromTheThemesSpacing` |
 | COMP-040 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ButtonsScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/buttons/<mode>.png`) |
@@ -2343,3 +2469,11 @@ What the call sites and Foundation use that the layout deliberately does not tak
 | COMP-273 | `GridLayoutTest.kt::aFullRowItemIsAsWideAsTheGrid`, `::theLayoutDrawsNothingAroundACell`, `::aCardCellIsSelectableToAScreenReader` |
 | COMP-274 | `GridLayoutTest.kt::aMinCellWidthNarrowerThanATouchTargetFails`, `::aMinCellWidthOfATouchTargetIsAllowed` |
 | COMP-275 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/GridScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/grid/<mode>.png`) |
+| COMP-280 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderTest.kt::theSliderIsATouchTargetHighAsWideAsAllowedWithNoFill`, `::theTrackIsInsetByHalfTheThumbWithRoundedEnds`, `::theTrackIsAccentUpToTheThumbAndChipAfterIt`, `::theThumbIsAnAccentCircleCentredOnTheValuesStop`, `::theFirstAndLastValuesSitAtTheTracksEnds`, `::inARightToLeftLayoutTheStartIsTheRight`, `::inACardTheRestOfTheTrackIsBg`, `::inADialogTheRestOfTheTrackIsBg` |
+| COMP-281 | `SliderTest.kt::aRangeOfOneValueFails`, `::anEmptyRangeFails`, `::aValueOutsideTheRangeFails`, `::aBlankContentDescriptionFails` |
+| COMP-282 | `SliderTest.kt::aPressReportsTheNearestStop`, `::aPressOnTheThumbReportsNothing`, `::aDragReportsEachStopAsItPasses`, `::aDragPastTheEndReportsTheLastStop`, `::aDragInARightToLeftLayoutRunsFromTheRight`, `::aVerticalDragInAScrollingColumnScrollsAndMovesNothing`, `::liftingTheFingerReportsNothing`, `::aPressDoesNotClickACardAroundTheSlider` |
+| COMP-283 | `SliderTest.kt::aPressTheCallerIgnoresLeavesTheThumb`, `::aCallerThatKeepsTheValueMovesTheThumb`, `::showingTheSliderOrANewValueReportsNothing` |
+| COMP-284 | `SliderTest.kt::theSliderIsOneNodeWithItsDescriptionValueAndRange`, `::setProgressReportsTheNearestWholeNumberInRange`, `::setProgressToTheValueReportsNothing`, `::theSliderHasTheMinimumTouchTarget` |
+| COMP-285 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderContrastTest.kt::theThumbAndTrackReachThreeOnBgAndOnChip` |
+| COMP-286 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/slider/<mode>.png`) |
+| COMP-287 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/slider/palettes.png` and `accents-<mode>.png`) |
