@@ -127,6 +127,7 @@ is on them, and nothing in the app pads for the bars.
 | `OfflineBanner(text)` at the top of Journal, Checklist, Trip, trip history, Games, Board and Bingo: an `errorContainer` strip | on a `ListLayout` screen (Checklist, Trip, trip history, Games), `banner = if (!online) ScreenBanner("Offline — showing the saved checklist", BannerTone.Error) else null`: under the header, not scrolled with the list ([COMP-124](../spec/components.md#13-screen-layouts)); on a `FullBleedLayout` screen (Journal, Board, Bingo), `Banner(text, tone = BannerTone.Error)` under its `ScreenHeader`. It is the resting fill with `destructive`'s icon and `fg` text, the card's corners and the screen's margin, rather than a full-width red strip, and it is announced when it appears ([§24](../spec/components.md#24-banner)) |
 | The map's offline freshness label, an `errorContainer` `Surface` over the map's bottom edge | `Banner("Offline — $label", Modifier.align(Alignment.BottomCenter).padding(…), tone = BannerTone.Error)` in the map's `FullBleedLayout`; it is as wide as it is allowed rather than as its text |
 | `TripStrip`, "No active road trip." with a parent's New trip `TextButton`, a `secondaryContainer` strip in the shell above every screen | `ScreenBanner(strip.banner, BannerTone.Info, BannerAction("New trip") { … }.takeIf { strip.newTripLinkVisible })` as each screen's `banner`, the offline banner taking its place while offline (starting a trip needs the server). The text wraps rather than ending in an ellipsis |
+| `PrimaryTabRow` with Active and Finished `Tab`s (`GamesScreen`, ANDGAME-021), under the "Games" row and the offline banner, above the list | the lobby's `ListLayout(title = "Games", …, tabs = ScreenTabs(listOf("Active", "Finished"), selectedTab.ordinal) { selectedTab = LobbyTab.entries[it] }) { when (selectedTab) { … } }` ([COMP-266](../spec/components.md#25-tabs)): under the header and the offline banner, staying put while the list scrolls, as now. `selectedTab` stays plain `remember` state, so the lobby still opens on Active every time; a tap on the selected tab is reported too, which sets the same value. The tabs look like tabs, not chips: the selected label bold over an `accent` underline as wide as it, every label `fg`, and a `line` rule under the row. Switching tabs now shows the other list from its top rather than at the old scroll position. The `FAB_CLEARANCE_DP` padding and the shared refresh stay the app's |
 | `CircularProgressIndicator` (a board and a replay loading, the profile picker loading) | `LoadingSpinner()` |
 | The checklist's state, city and stop rows: a clickable `Row` of an icon, the name and its dates | `StockListItem(headline, supportingText = …, trailingContent = { … })` with the app's `clickable`, or `combinedClickable` for a stop's "Name this stop", on its `modifier`. `StockListItem` has no leading slot, so the entered and not-entered icons and the stop's place icon move into the text or the trailing content |
 | `ProfileAdminSection`'s rows: an `Avatar`, the name and an Edit `IconButton` | `StockListItem(profile.name, supportingText = role, trailingContent = { StatusIconButton(Icons.Filled.Edit, "Edit ${profile.name}", …) })`; the avatar has no slot |
@@ -147,8 +148,6 @@ widget inside `ColdfrontTheme`, until the library has one.
   of the window with their own header, so something drawn above them has to pad for the status bar
   itself. It could move into the screens instead (the journal's list, say), which changes
   ANDTRIP-006; moving `TripStrip` into the screens' banners changes ANDTRIP-001.
-- **Tabs.** The lobby's Active and Finished (`PrimaryTabRow`, `GamesScreen`). Two `ChoiceChips` would
-  do the same job, looking like chips, not tabs.
 - **Pull to refresh.** `PullToRefreshBox` in `GamesScreen`; its Refresh button covers the same
   action.
 - **The slider.** `ReplayScreen`'s scrubber is a Material `Slider`.
@@ -193,7 +192,7 @@ widget inside `ColdfrontTheme`, until the library has one.
    cards, `LegCard` selected, and the offline banner as the layout's `banner`), and every dialog in
    `TripDialogs.kt`, each onto `ListLayout` or `AlertDialog`.
 5. **The rest** — `JournalScreen` (its composer under the list), `MapScreen`, `GamesScreen` (its
-   tabs and pull to refresh stay), `CreateGameDialog`, `BoardScreen` (its toggle, spinner and buttons;
+   tabs become the layout's `tabs`; pull to refresh stays), `CreateGameDialog`, `BoardScreen` (its toggle, spinner and buttons;
    the boards stay), `ReplayScreen` (its transport buttons; the slider stays), `BingoScreen` (its cells selected cards) and
    `ProfilePickerScreen` (their grids, in `FullBleedLayout`) — as the gaps above are filled. Remove
    the app's `material3` and `material3-adaptive-navigation-suite` dependencies when nothing imports

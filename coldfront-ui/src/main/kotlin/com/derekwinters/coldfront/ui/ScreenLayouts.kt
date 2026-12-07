@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
@@ -25,7 +26,9 @@ import androidx.compose.ui.Modifier
 
 /**
  * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back], [action], [overline] and
- * [actions], under it [banner], if any (COMP-124), and below them a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
+ * [actions], under it [banner], if any (COMP-124), under that [tabs], if any, a [TabRow] that stays
+ * put while the list scrolls and shows the list from its top when the selection changes (COMP-266),
+ * and below them a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
  * sizes itself — is drawn over the list in the bottom end corner, `spacing.lg` from both edges.
  * For a collection of like items browsed top to bottom and acted on one at a time.
  */
@@ -39,13 +42,18 @@ public fun ListLayout(
     overline: String? = null,
     actions: List<ScreenHeaderAction> = emptyList(),
     banner: ScreenBanner? = null,
+    tabs: ScreenTabs? = null,
     content: LazyListScope.() -> Unit,
 ) {
     ScreenBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(title = title, back = back, action = action, overline = overline, actions = actions)
             LayoutBanner(banner)
-            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+            if (tabs != null) TabRow(tabs.labels, tabs.selectedIndex, tabs.onSelect)
+            // A new tab is another view: its list starts at the top, with a scroll state of its own (COMP-266).
+            key(tabs?.selectedIndex) {
+                LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+            }
         }
         if (bottomSlot != null) {
             Box(Modifier.align(Alignment.BottomEnd).padding(ColdfrontTheme.spacing.lg)) { bottomSlot() }

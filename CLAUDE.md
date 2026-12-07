@@ -48,7 +48,9 @@ navigation (`NavigationBarLayout`, a `chip` bottom bar of three to five
 `NavigationBarItem`s around the app's navigation host, drawn instead as a `chip` rail down the
 start edge from 600dp of its own width, with no parameter choosing the form, and `Badge`, a
 `destructive` count or dot with a required description, on bar items and on
-`StatusIconButton`) and the date and time pickers (`DatePicker` and `TimePicker`,
+`StatusIconButton`) and the tabs (`TabRow`, two to four equal tabs with an `accent` underline under the
+selected label, reporting only, and `ListLayout`'s `tabs = ScreenTabs(…)` under its header and banner,
+outside the list) and the date and time pickers (`DatePicker` and `TimePicker`,
 `java.time` values on the duration picker's scroll drums, placed in `AlertDialog`'s
 content rather than opening a dialog of their own), built on the shared control tokens
 (`tokens/shared/controls.json`: touch target, drawn sizes, radii, strokes,
