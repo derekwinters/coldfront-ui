@@ -327,9 +327,10 @@ tap on the selected tab is reported too. There is no pager, swipe, icon or disab
 
 ## Screen structure
 
-A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the
+A screen's root is one of the four layouts, which paint `bg` behind the system bars and keep the
 content inside them; nothing else in an app handles the system-bar insets. Each sheet shows a list
-screen, a full-bleed screen and a form screen.
+screen, a full-bleed screen and a form screen; the grid layout has its own sheets, under
+[`GridLayout`](#gridlayout).
 
 ![structure, dark](screenshots/components/structure/dark.png)
 ![structure, light](screenshots/components/structure/light.png)
@@ -383,6 +384,32 @@ running countdown. [Spec](spec/components.md#13-screen-layouts)
 
 An optional header, content centred, and one primary action at the bottom — for a screen that asks
 the user to read or confirm something and take one next step. [Spec](spec/components.md#13-screen-layouts)
+
+### `GridLayout`
+
+A header over a scrolling grid, with an optional `banner` under the header that does not scroll —
+for a collection of like items seen side by side and picked by sight, such as a bingo card or a
+profile picker. The caller gives the narrowest a cell may be, `minCellWidth` (at least 48dp), and
+the layout fits as many columns as its own width holds, so a phone, a tablet and a screen beside
+the navigation rail each get their own count. The grid is padded `spacing.lg` with cells
+`spacing.sm` apart, and a cell is the caller's own content, usually a `Card`, `selected` when it is
+the chosen one; `item(span = { GridItemSpan(maxLineSpan) }) { … }` takes a whole row for a heading
+or a line of totals.
+
+```kotlin
+GridLayout("Bingo", minCellWidth = 72.dp, back = ScreenHeaderBack("Back") { … }) {
+    item(span = { GridItemSpan(maxLineSpan) }) { AppText("UNITED STATES", role = TextRole.Section) }
+    items(plates, key = { it.code }) { plate ->
+        Card(Modifier.aspectRatio(1f), onClick = { … }, selected = plate.spotted) { … }
+    }
+}
+```
+
+Each sheet shows Road Trip's bingo card and profile picker on a 360dp phone, and the bingo card
+760dp wide beside the rail. [Spec](spec/components.md#26-grid-layout)
+
+![grid, dark](screenshots/components/grid/dark.png)
+![grid, light](screenshots/components/grid/light.png)
 
 ## Feedback
 

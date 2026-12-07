@@ -34,13 +34,15 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `DurationScrollPicker`) and the selection controls (`Checkbox`, `CheckboxRow`,
 `RadioGroup`) and the screen structure (`ScreenHeader`, a one-line title under an
 optional overline and up to three actions, an icon action taking a `Badge` and a `ScreenHeaderMenu`
-anchored to it, `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
-screen layouts) and the feedback components (`AlertDialog`, the only modal overlay,
+anchored to it, `StockListItem`, and the `ListLayout`, `GridLayout`, `FullBleedLayout` and `FormLayout`
+screen layouts, `GridLayout` a header over a lazy grid whose columns are as many as fit its own
+width at the caller's `minCellWidth` (at least 48dp), padded `spacing.lg` with `spacing.sm` gaps, its
+cells the caller's own content) and the feedback components (`AlertDialog`, the only modal overlay,
 `UndoBar` and `ProgressRing`) and the surfaces (`HorizontalDivider` and a flat
 `Card`, inside which inputs rest on `bg` as in a dialog, and which `selected` outlines in
 `accent`) and the banner (`Banner`, a status on the resting fill whose `BannerTone` — `Info`,
 `Success`, `Warning`, `Error` — is an icon in an existing role, announced politely, and a
-layout's `banner = ScreenBanner(…)` under the header of `ListLayout` and `FormLayout`) and the progress
+layout's `banner = ScreenBanner(…)` under the header of `ListLayout`, `GridLayout` and `FormLayout`) and the progress
 indicators (`ProgressBar` and `LoadingSpinner`, `accent` on that same resting fill) and the
 menus (`DropdownMenu` with `DropdownMenuItem`, the one anchored overlay, a flat
 `chip` popup with a `dim` outline, and `SelectField`, which opens it) and the
@@ -63,7 +65,7 @@ non-blank description wherever its drawing is not a label a screen reader can
 read. An input is controlled: it draws the value it is given and reports only
 what the user did, never on first composition; likewise a dialog or a menu never
 closes itself, it reports and the caller stops showing it. A screen's root is one of the
-three layouts, which paint `bg` behind the system bars and inset (and consume)
+four layouts, which paint `bg` behind the system bars and inset (and consume)
 the system-bar insets for their content. The one other place that applies them
 is `NavigationBarLayout`, around the screens: it insets its bar by the bottom
 and side bars, runs the bar's `chip` down behind the navigation bar, and

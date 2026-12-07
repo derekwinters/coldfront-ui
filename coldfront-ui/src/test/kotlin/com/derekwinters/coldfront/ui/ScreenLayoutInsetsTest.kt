@@ -4,6 +4,9 @@ import android.graphics.Insets
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -190,6 +193,27 @@ class ScreenLayoutInsetsTest {
         assertDpNear("content centred across, insets consumed", middle, (content.left + content.right) / 2)
         assertDpNear("content centred down, insets consumed", (Top + 72.dp + action.top - 16.dp) / 2, (content.top + content.bottom) / 2)
         assertBgBehindTheBars("form")
+    }
+
+    // COMP-120, COMP-270: the header under the status bar, the grid's padding inside the insets,
+    // and a cell's own system-bar padding consumed.
+    @Test
+    fun theGridLayoutKeepsItsContentInsideTheInsets() {
+        showWithSystemBars {
+            GridLayout("Bingo", minCellWidth = 72.dp) {
+                item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.systemBarsPadding()) { Probe("first row") } }
+                item { Box(Modifier.fillMaxWidth().height(24.dp).testTag("cell")) }
+            }
+        }
+        val title = composeRule.onNodeWithText("Bingo").getUnclippedBoundsInRoot()
+        assertDpNear("title's start", Left + 16.dp, title.left)
+        assertEquals("title below the status bar", true, title.top >= Top + 12.dp)
+        val first = boundsOf("first row")
+        assertDpNear("first row under the header and padding, insets consumed", Top + 72.dp + 16.dp, first.top)
+        assertDpNear("first row's start, insets consumed", Left + 16.dp, first.left)
+        val cell = boundsOf("cell")
+        assertDpNear("cell's start", Left + 16.dp, cell.left)
+        assertBgBehindTheBars("grid")
     }
 
     private companion object {

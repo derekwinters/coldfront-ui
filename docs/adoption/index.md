@@ -42,9 +42,9 @@ The steps below are common to the six Android apps; each guide says where its ap
 4. **Delete what the library replaced**, and the app's own tests of it; keep the app's tests of
    its own screens, which now run against the library's components.
 
-A screen's root is one of the three layouts (`ListLayout`, `FullBleedLayout`, `FormLayout`): they
-paint `bg` behind the system bars and apply the system-bar insets, so an app enables
-edge-to-edge and pads nothing for the bars itself.
+A screen's root is one of the four layouts (`ListLayout`, `GridLayout`, `FullBleedLayout`,
+`FormLayout`): they paint `bg` behind the system bars and apply the system-bar insets, so an app
+enables edge-to-edge and pads nothing for the bars itself.
 
 An app with top-level destinations (chores, Simple Stretch and Road Trip) puts
 `NavigationBarLayout` around its navigation host. It is a bottom bar below 600dp of its own width
