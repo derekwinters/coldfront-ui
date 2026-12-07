@@ -25,7 +25,8 @@ card and chores-web-android's settings banner, and Road Trip's highlighted leg a
 chores' selected theme option and unread notification) and the tab row (§25, new: Road Trip's
 games lobby uses Material's `PrimaryTabRow`) and the grid layout (§26, new: Road Trip's bingo card
 and profile picker use Foundation's `LazyVerticalGrid`) and the slider (§27, new: Road Trip's
-replay scrubber uses Material's `Slider`). The
+replay scrubber uses Material's `Slider`) and pull to refresh (§28, new: Road Trip's games lobby
+uses Material's `PullToRefreshBox`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -49,13 +50,14 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, a date or a time of
 > day `DatePicker` or `TimePicker`, a status the screen reports (offline, a permission that is
 > off, a save that failed) a `Banner`, a switch between a few views of one screen a `TabRow`, and
-> a position along a range of whole numbers (a replay's move) a `Slider`.
+> a position along a range of whole numbers (a replay's move) a `Slider`, and a list reloaded by
+> pulling it down `ListLayout`'s `refresh`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
 > `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem`, `ExposedDropdownMenuBox`,
 > `NavigationBar`, `NavigationBarItem`, `BadgedBox`, `Badge`, `DatePicker`, `DatePickerDialog`,
-> `TimePicker`, `TabRow`, `PrimaryTabRow`, `Tab`, `Slider` and `RangeSlider` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> `TimePicker`, `TabRow`, `PrimaryTabRow`, `Tab`, `Slider`, `RangeSlider` and `PullToRefreshBox` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
 > dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
 > only for the ripple.
 
@@ -242,6 +244,9 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 | `size.tab.indicator-min-width` | 24 | … its narrowest width, under a short label |
 | `size.slider.track-height` | 4 | `Slider`'s track: its height (COMP-280) |
 | `size.slider.thumb` | 20 | … its thumb's diameter |
+| `size.pull-refresh.indicator` | 48 | A `ListLayout`'s pull-to-refresh indicator: its disc's diameter (COMP-293) |
+| `size.pull-refresh.threshold` | 80 | … the pull that refreshes when released, and where the disc rests while refreshing (COMP-291) |
+| `border.pull-refresh.width` | 1 | … the disc's `dim` outline, inside its edge (COMP-293) |
 | `size.badge.dot` | 6 | A `Badge.Dot`'s diameter (COMP-227) |
 | `size.badge.count` | 18 | A `Badge.Count`'s minimum height and width: one line of `TextRole.Meta` (COMP-227) |
 | `border.badge.width` | 2 | The `chip` ring around a badge, outside its edge (COMP-227) |
@@ -250,7 +255,8 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
   its circle, the badge is smaller than the icon it sits on, the tab indicator is thinner than the
   divider's row it sits in and narrower than a touch target, the slider's thumb is below the touch
-  target and its track thinner than the thumb, and the other sizes are at least as
+  target and its track thinner than the thumb, the pull-to-refresh disc holds the loading spinner
+  inset `spacing.xs` and the threshold is a full disc or more, and the other sizes are at least as
   large: the
   point of COMP-022 is that a smaller drawn control still gets the full target.
 
@@ -312,6 +318,12 @@ tab, so it needs no token of its own.
 
 The slider sizes are Material 3's slider before version 1.3, a 4dp track and a 20dp round thumb
 (§27 says why not 1.3's, which Road Trip renders today).
+
+The pull-to-refresh threshold is Material 3's `PullToRefreshDefaults.PositionalThreshold`, 80dp,
+which Road Trip's lobby renders. Material's indicator is a 40dp container with a shadow around a
+smaller arc; here the disc holds the library's own 40dp `LoadingSpinner` (COMP-194) inset
+`spacing.xs`, so it is 48dp, and it is outlined 1dp in `dim`, as the menu panel is, rather than
+shadowed (COMP-293).
 
 The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
 `LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
@@ -822,10 +834,12 @@ header, background or system-bar spacing.
   window's system-bar insets on all four sides. It consumes those insets: content inside that pads
   itself for the system bars again adds nothing.
 - **COMP-121** `ListLayout(title, modifier = Modifier, back = null, action = null,
-  bottomSlot = null, overline = null, actions = emptyList(), banner = null, tabs = null, content)`
+  bottomSlot = null, overline = null, actions = emptyList(), banner = null, tabs = null,
+  refresh = null, content)`
   is a `ScreenHeader` (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top,
   `banner` under it (COMP-124), `tabs` under that (COMP-266), and below them, filling the rest, a vertically scrolling lazy list of `content` (a
-  `LazyListScope` receiver: `item { }`, `items(…) { }`). `bottomSlot`, if given — a FAB, or a bottom
+  `LazyListScope` receiver: `item { }`, `items(…) { }`), which `refresh` lets the user pull down to
+  reload (COMP-290). `bottomSlot`, if given — a FAB, or a bottom
   action that sizes itself — is drawn over the list at the bottom end corner, `spacing.lg` from
   both edges. Use it when the screen's content is a collection of like items browsed top to bottom
   and acted on one at a time.
@@ -2291,6 +2305,148 @@ What the call site and Material use that the slider deliberately does not take:
 - **Keyboard and D-pad arrows**: no input in the library handles a key of its own yet; a screen
   reader adjusts the slider through COMP-284.
 
+## 28. Pull to refresh
+
+Pull to refresh reloads a list from where it came from when the user drags the list down past its
+top: Road Trip's games lobby reloads its games that way, and from the Refresh button in its
+header, both through one reload (`GamesScreen`, ANDGAME-010). It is part of `ListLayout`, which
+owns the list and the space above it, not a component that wraps one: a pull is a drag the list
+itself did not take, and only the layout holds both the list and the place the indicator is drawn.
+
+- **COMP-290** `ListLayout` takes `refresh: ScreenRefresh? = null` (COMP-121). A
+  `ScreenRefresh(refreshing, onRefresh, actionLabel)` lets the list be pulled (COMP-291), draws the
+  indicator over it (COMP-293) and offers screen readers the same refresh as an action (COMP-295).
+  `refreshing` is the caller's: whether a refresh it started is still running. With
+  `refresh = null` the list cannot be pulled, nothing is drawn and no action is offered, as before.
+  A blank `actionLabel` fails with an `IllegalArgumentException`. It is drawn with Compose
+  Foundation, never Material's `PullToRefreshBox` or `pullToRefresh`.
+- **COMP-291** When the list is at its top and the finger keeps dragging down, the list does not
+  move: the drag pulls instead, by half the finger's travel, up to `size.pull-refresh.threshold`,
+  and the finger's travel past that pulls no further. A drag that starts lower down scrolls the
+  list to its top first and then pulls, in one gesture. Dragging back up shortens the pull before
+  it scrolls the list again. Only a finger pulls: a fling that carries the list to its top stops
+  there, and while `refreshing` is true nothing pulls and the list scrolls as it does without
+  `refresh`.
+- **COMP-292** When the finger lifts with the pull at `size.pull-refresh.threshold`, `onRefresh` is
+  called once; with a shorter pull, nothing is. Either way the pull ends at once, with no animation,
+  and the list does not fling. The layout calls `onRefresh` for nothing else but COMP-295's action:
+  not when it is first shown, not when `refreshing` changes, and not for a pull while `refreshing`
+  is true.
+- **COMP-293** While the list is pulled, and while `refreshing` is true, the layout draws an
+  indicator over the top of the list, centred across it: a disc `size.pull-refresh.indicator`
+  across, filled `chip` with a `border.pull-refresh.width` `dim` outline inside its edge, around a
+  ring inset `spacing.xs`. While the list is pulled, the ring is a track in `bg` with an `accent`
+  arc from 12 o'clock clockwise, as long a share of the circle as the pull is of the threshold, so
+  the whole ring is drawn exactly when lifting the finger will refresh; and the disc's bottom edge
+  is the pull's distance below the list's top, so it comes down with the finger from under the
+  header, the banner and the tabs. While `refreshing` is true, the ring is a `LoadingSpinner`
+  (COMP-194) on the disc, its track `bg` as on any `chip` surface (COMP-192), and the disc rests
+  where a full pull leaves it, its bottom edge `size.pull-refresh.threshold` below the list's top.
+  Otherwise nothing is drawn. The indicator is clipped to the list's area, so it never draws over
+  the header, the banner or the tabs; it is not an item of the list, so it neither scrolls with the
+  list nor pushes it down; and it applies no inset of its own (COMP-120).
+- **COMP-294** The spinner turns while `refreshing` is true and only then: a pull that reports
+  leaves nothing drawn after the finger lifts until the caller passes `refreshing = true`, so a
+  caller that does not refresh (offline, or a refresh already running elsewhere) shows nothing,
+  and when `refreshing` turns false the spinner is gone at once.
+- **COMP-295** The header's title (COMP-100) carries a custom accessibility action labelled
+  `actionLabel` that calls `onRefresh`, while `refreshing` is false; while it is true the title
+  carries none, as the gesture does nothing then. While `refreshing` is true the spinner is one
+  node with indeterminate progress (COMP-195); the indicator of a pull is no node, since it shows
+  only what the finger is doing.
+- **COMP-296** In every palette and accent, `accent`, the arc, reaches 3:1 (WCAG 1.4.11) against
+  `bg`, its track, and against `chip`, the disc; and `dim`, the disc's outline, reaches 3:1 against
+  `bg` and `chip`, what the disc is drawn over: a list on `bg` and its cards. The disc's fill is
+  held to no ratio against what it covers; its outline parts it.
+- **COMP-297** A pull-to-refresh sheet per mode, in the default accent — on `bg`, Road Trip's games
+  lobby in two phones 360dp wide, each a `ListLayout` titled Games with its Refresh and Settings
+  actions, its Active and Finished `tabs` and its New game FAB: one refreshing, and one pulled most
+  of the way by a finger that is still down; beside them the indicator at a quarter, half and a
+  full pull and refreshing, on `bg` and over a `Card` — rendered inside
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
+- **COMP-298** A pull-to-refresh palettes sheet — one row per palette but `System`, in palette
+  order, each drawn inside its own `ColdfrontTheme(palette = …)` in the default accent on its own
+  `bg`: the palette's name and the indicator at a full pull and refreshing, on `bg` and over a
+  `Card` — and a pull-to-refresh accents sheet per mode, one row per accent, each inside its own
+  `ColdfrontTheme(accent, darkTheme)`: the accent's name and the same four — are committed
+  screenshots, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![pull to refresh, dark](../screenshots/components/pull-refresh/dark.png) | ![pull to refresh, light](../screenshots/components/pull-refresh/light.png) |
+| the accents | ![pull to refresh in every accent, dark](../screenshots/components/pull-refresh/accents-dark.png) | ![pull to refresh in every accent, light](../screenshots/components/pull-refresh/accents-light.png) |
+
+![pull to refresh in every palette](../screenshots/components/pull-refresh/palettes.png)
+
+> **Invariant — a list reports a pull, it never refreshes itself.** The layout calls `onRefresh`
+> when a pull past the threshold is released (or the screen reader's action is taken) and does
+> nothing else: it holds no refreshing state of its own, starts no work and stops no spinner. The
+> spinner shows the caller's `refreshing`, so the screen's state is the one place that says
+> whether a refresh is running, and a pull while one runs reports nothing.
+
+> **Invariant — the indicator is over the list and under everything above it.** It is drawn in the
+> layout, inside the list's area and clipped to it: under the header, the banner and the tabs,
+> which stay where they are, and over the list, which does not move for it. It is not an overlay in
+> a window of its own (the invariant on overlays) and not an item of the list, and it pads for no
+> system bar: the layout already has (COMP-120).
+
+> **Invariant — refreshing never needs the gesture.** Every pull to refresh is also an action a
+> screen reader can take from the title (COMP-295), so `actionLabel` is required, as a description
+> is for every control whose drawing is not a label. A visible button for the same refresh, which
+> someone using a keyboard, a switch or a mouse needs (WCAG 2.5.1), is the screen's: the header's
+> actions (COMP-105) are where Road Trip already has it.
+
+The call site: `GamesScreen` wraps its `LazyColumn` in Material 3's
+`PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refresh() })`, under its title row, its
+offline banner and its `PrimaryTabRow`. `refreshing` is its own `remember` state, set by one
+`refresh()` that the Refresh `IconButton` beside the title (disabled while refreshing) calls too:
+it ignores a second call while one runs, and reloading offline returns at once, so the indicator
+does not spin (ANDGAME-010). That is this section's shape: the screen holds `refreshing`, the
+layout reports the pull, and a refresh that ends at once draws no spinner. No other reference app
+pulls to refresh: Road Trip's other screens refresh from the server's events, its bingo card
+updates live, its profile picker has a Retry button, and chores-web-android, Simple Stretch,
+Simple Water and Interval Trainer have none.
+
+So `GridLayout`, `FormLayout` and `FullBleedLayout` take no `refresh`: no grid, form or full-bleed
+screen refreshes by pulling, and `GridLayout` takes only what a grid screen uses (§26). A grid
+screen that needs it is a change to §26 first.
+
+Material 3 1.3.1, which the BOM the library is built at (2024.12.01) resolves, has
+`PullToRefreshBox`, so the floor is not why it is not used. It is an experimental API
+(`@ExperimentalMaterial3Api`) whose shape may change between versions, and an app resolves Material
+at its own BOM, so a library call into it could break in an app on a newer one; and its indicator
+is Material's, a `surfaceContainerHigh` container with a shadow around a `primary` arc, colours no
+role carries, which the library would have to replace in any case. The gesture is a nested-scroll
+connection in Compose Foundation, the scrolling the list already does: a drag the list cannot take
+at its top is the pull. Half the finger's travel is Material's drag multiplier, and the 80dp
+threshold its positional threshold, so the pull feels as it does in Road Trip today.
+
+The indicator is the library's progress, `accent` on the resting fill (the invariant on progress):
+while pulled, a determinate ring like `ProgressRing`'s that fills as the pull nears the threshold,
+and while refreshing, the `LoadingSpinner` itself. The disc it sits on is flat, `chip` with a `dim`
+outline like the menu panel (COMP-200), rather than Material's shadow (the invariant on surfaces),
+so it stands off both a `bg` list and a `chip` card, and its spinner's track is `bg`, as a
+spinner's is on any `chip` surface. Every pairing it draws is one the library already holds to 3:1
+(COMP-196, COMP-211), so it adds none.
+
+The screen-reader action is on the title because the list cannot carry one usefully: a screen
+reader moves between the items of a list and never stops on the list itself, so an action there is
+one nobody reaches, while the title is a heading every `ListLayout` screen has, which TalkBack
+reaches first and whose actions it lists. A custom action takes no room and no decision from the
+screen, and it is there whenever the gesture is.
+
+What the call site and Material use that the layout deliberately does not take:
+
+- **A state object, a threshold or an indicator parameter** (`PullToRefreshState`,
+  `positionalThreshold`, a custom `indicator`): the pull is the layout's, its look the library's.
+- **`enabled`**: `refresh = null` is a list that cannot be pulled; a screen that cannot refresh for
+  now (offline) still takes the pull and reports it, and decides what to do, as Road Trip does.
+- **Animation**: the indicator does not spring back, fade or scale; the pull ends and the disc goes
+  at once, as the library animates nothing appearing or moving (§25).
+- **Moving the list with the pull**: the list stays put under the indicator, as in Material 3.
+- **An announcement while refreshing, or when a refresh ends**: what has changed is the list's to
+  say, and the spinner is announced as busy where a screen reader reaches it.
+
 ---
 
 ## Traceability
@@ -2481,3 +2637,12 @@ What the call site and Material use that the slider deliberately does not take:
 | COMP-285 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderContrastTest.kt::theThumbAndTrackReachThreeOnBgAndOnChip` |
 | COMP-286 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/slider/<mode>.png`) |
 | COMP-287 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/slider/palettes.png` and `accents-<mode>.png`) |
+| COMP-290 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PullToRefreshTest.kt::withoutRefreshNothingPullsOrIsOffered`, `::aBlankActionLabelFails` |
+| COMP-291 | `PullToRefreshTest.kt::draggingBackUpShortensThePull`, `::aListScrolledDownScrollsBeforeItPulls`, `::aDragFromLowerDownScrollsToTheTopAndThenPulls`, `::aFlingToTheTopDoesNotPull`, `::nothingPullsWhileRefreshing`, `::theListDoesNotMoveDuringAPull` |
+| COMP-292 | `PullToRefreshTest.kt::aPullToTheThresholdReportsOnceWhenTheFingerLifts`, `::aShorterPullReportsNothing`, `::nothingPullsWhileRefreshing`, `::showingTheLayoutOrChangingRefreshingReportsNothing` |
+| COMP-293 | `PullToRefreshTest.kt::aPulledIndicatorComesDownWithTheFingerAndFillsWithThePull`, `::aFullPullDrawsTheWholeRing`, `::theIndicatorNeverDrawsOverTheTabs`, `::whileRefreshingTheSpinnerRestsWhereAFullPullLeavesIt`, `::theListDoesNotMoveDuringAPull`; `ScreenLayoutInsetsTest.kt::theListLayoutsRefreshIndicatorIsInsideTheInsets`; `test/controls.test.js` › *COMP-001* |
+| COMP-294 | `PullToRefreshTest.kt::afterAPullNothingIsDrawnUntilTheCallerRefreshes`, `::whenRefreshingEndsTheSpinnerIsGone` |
+| COMP-295 | `PullToRefreshTest.kt::theTitleOffersTheRefreshToAScreenReader`, `::whileRefreshingTheTitleOffersNoRefresh`, `::onlyTheSpinnerIsANode` |
+| COMP-296 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PullToRefreshContrastTest.kt::theArcReachesThreeOnItsTrackAndTheDisc`, `::theOutlineReachesThreeOnBgAndChip` |
+| COMP-297 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PullToRefreshScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/pull-refresh/<mode>.png`) |
+| COMP-298 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/PullToRefreshPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/pull-refresh/palettes.png` and `accents-<mode>.png`) |

@@ -47,6 +47,8 @@ const TOKENS = [
   ["size.tab.indicator-min-width", "dimension", 24],
   ["size.slider.track-height", "dimension", 4],
   ["size.slider.thumb", "dimension", 20],
+  ["size.pull-refresh.indicator", "dimension", 48],
+  ["size.pull-refresh.threshold", "dimension", 80],
   ["size.badge.dot", "dimension", 6],
   ["size.badge.count", "dimension", 18],
   ["radius.button", "dimension", 8],
@@ -69,6 +71,7 @@ const TOKENS = [
   ["border.loading-spinner.width", "dimension", 4],
   ["border.menu.width", "dimension", 1],
   ["border.badge.width", "dimension", 2],
+  ["border.pull-refresh.width", "dimension", 1],
   ["opacity.disabled", "number", 0.38],
   ["opacity.picker-distant", "number", 0.3],
 ];
@@ -202,6 +205,16 @@ describe("COMP-001: tokens/shared/controls.json", () => {
     expect(lookup(tokens, "size.slider.track-height").value).toBeLessThan(thumb);
   });
 
+  it("fits the loading spinner in the pull-to-refresh disc inset spacing.xs, and the whole disc within the threshold", () => {
+    const tokens = readJson(SOURCE);
+    const disc = lookup(tokens, "size.pull-refresh.indicator").value;
+    // The disc holds the spinner inset spacing.xs (4) all round (COMP-293).
+    expect(disc).toBe(lookup(tokens, "size.loading-spinner.diameter").value + 2 * 4);
+    // A full pull shows the whole disc below the list's top, where it rests while refreshing.
+    expect(lookup(tokens, "size.pull-refresh.threshold").value).toBeGreaterThanOrEqual(disc);
+    expect(lookup(tokens, "border.pull-refresh.width").value * 2).toBeLessThan(disc);
+  });
+
   it("draws the badge's dot smaller than its count, and both smaller than the icon they sit on", () => {
     const tokens = readJson(SOURCE);
     const icon = lookup(tokens, "size.icon").value;
@@ -243,6 +256,7 @@ describe("COMP-002: the web output", () => {
       "navigation-rail": { breakpoint: 600, width: 80, "item-height": 64 },
       tab: { "indicator-height": 3, "indicator-min-width": 24 },
       slider: { "track-height": 4, thumb: 20 },
+      "pull-refresh": { indicator: 48, threshold: 80 },
       badge: { dot: 6, count: 18 } });
     expect(mod.radius).toEqual({ button: 8, fab: 16, chip: 8, field: 8, dialog: 28, "undo-bar": 8, checkbox: 2, card: 12, menu: 4 });
     expect(mod.border).toEqual({
@@ -252,7 +266,8 @@ describe("COMP-002: the web output", () => {
       divider: { width: 1 },
       "loading-spinner": { width: 4 },
       menu: { width: 1 },
-      badge: { width: 2 } });
+      badge: { width: 2 },
+      "pull-refresh": { width: 1 } });
     expect(mod.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
     expect(mod.default.opacity).toEqual({ disabled: 0.38, "picker-distant": 0.3 });
   });
@@ -314,6 +329,9 @@ describe("COMP-003: the Kotlin output", () => {
       "internal const val SIZE_BADGE_DOT: Int = 6",
       "internal const val SIZE_BADGE_COUNT: Int = 18",
       "internal const val BORDER_BADGE_WIDTH: Int = 2",
+      "internal const val SIZE_PULL_REFRESH_INDICATOR: Int = 48",
+      "internal const val SIZE_PULL_REFRESH_THRESHOLD: Int = 80",
+      "internal const val BORDER_PULL_REFRESH_WIDTH: Int = 1",
       "internal const val OPACITY_DISABLED: Float = 0.38f",
       "internal const val OPACITY_PICKER_DISTANT: Float = 0.3f",
     ]) {
