@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -89,6 +91,23 @@ public fun ScreenHeader(
     overline: String? = null,
     actions: List<ScreenHeaderAction> = emptyList(),
 ) {
+    ScreenHeaderRow(title, modifier, back, action, overline, actions, titleActions = emptyList())
+}
+
+/**
+ * [ScreenHeader], its title also carrying [titleActions] for a screen reader: a `ListLayout`'s
+ * refresh (COMP-295).
+ */
+@Composable
+internal fun ScreenHeaderRow(
+    title: String,
+    modifier: Modifier,
+    back: ScreenHeaderBack?,
+    action: ScreenHeaderAction?,
+    overline: String?,
+    actions: List<ScreenHeaderAction>,
+    titleActions: List<CustomAccessibilityAction>,
+) {
     require(action == null || actions.isEmpty()) {
         "a ScreenHeader takes action or actions, not both: put the one action in actions"
     }
@@ -115,7 +134,15 @@ public fun ScreenHeader(
         }
         Column(Modifier.weight(1f)) {
             if (overline != null) OneLine(overline, TextRole.Meta, ColdfrontTheme.colors.dim, Modifier.fillMaxWidth())
-            OneLine(title, TextRole.Title, ColdfrontTheme.colors.fg, Modifier.fillMaxWidth().semantics { heading() })
+            OneLine(
+                title,
+                TextRole.Title,
+                ColdfrontTheme.colors.fg,
+                Modifier.fillMaxWidth().semantics {
+                    heading()
+                    if (titleActions.isNotEmpty()) customActions = titleActions
+                },
+            )
         }
         if (shown.isNotEmpty()) {
             Row(

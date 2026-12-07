@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -172,6 +175,22 @@ class ScreenLayoutInsetsTest {
         assertDpNear("FAB's end", root.right - Right - 16.dp, fab.right)
         assertDpNear("FAB's bottom", root.bottom - Bottom - 16.dp, fab.bottom)
         assertBgBehindTheBars("list")
+    }
+
+    // COMP-120, COMP-293: the refresh indicator rests under the header inside the insets, centred
+    // between the side bars, and pads for no bar of its own.
+    @Test
+    fun theListLayoutsRefreshIndicatorIsInsideTheInsets() {
+        showWithSystemBars {
+            ListLayout("Games", refresh = ScreenRefresh(refreshing = true, onRefresh = {}, actionLabel = "Refresh games")) {
+                item { Probe("first row") }
+            }
+        }
+        val spinner = composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate),
+        ).getUnclippedBoundsInRoot()
+        assertDpNear("under the header, 36dp into the list", Top + 72.dp + 36.dp, spinner.top)
+        assertDpNear("centred between the side bars", (Left + root.right - Right) / 2, (spinner.left + spinner.right) / 2)
     }
 
     // COMP-120, COMP-123

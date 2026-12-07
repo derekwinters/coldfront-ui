@@ -352,6 +352,36 @@ it is drawing. A screen reader hears its description and its value as a number, 
 decrement move it by one. There is no end-of-drag callback, no `enabled`, no ticks and no value
 label: show the value beside it ("Move 12 of 40"). [Spec](spec/components.md#27-slider)
 
+## Pull to refresh
+
+A `ListLayout`'s list pulled down from its top reloads it, as Road Trip's games lobby does. The
+pull is half the finger's travel, and an indicator comes down with it from under the header and
+the tabs, over the list, which stays put: a `chip` disc with a `dim` outline around an `accent`
+ring that fills as the pull nears 80dp. Lifting the finger with the ring full reports the pull; the
+caller holds `refreshing`, and while it is true the disc rests below the tabs with the
+`LoadingSpinner` turning in it. Each sheet shows the lobby refreshing and held mid-pull by a
+finger, and the indicator at a quarter, a half and a full pull and refreshing, on `bg` and over a
+card.
+
+![pull to refresh, dark](screenshots/components/pull-refresh/dark.png)
+![pull to refresh, light](screenshots/components/pull-refresh/light.png)
+
+Every palette and every accent, which colours the ring, on `bg` and over a card:
+
+![pull to refresh in every palette](screenshots/components/pull-refresh/palettes.png)
+![pull to refresh in every accent, dark](screenshots/components/pull-refresh/accents-dark.png)
+![pull to refresh in every accent, light](screenshots/components/pull-refresh/accents-light.png)
+
+### `ScreenRefresh`
+
+`ListLayout("Games", …, refresh = ScreenRefresh(refreshing, onRefresh = { refresh() },
+actionLabel = "Refresh games")) { … }`: the layout reports a pull released at the threshold, never
+on its own and never while `refreshing`, and shows the spinner only while the caller says so, so a
+refresh that ends at once (offline) shows nothing. A screen reader finds the same refresh as an
+action on the header's title, labelled `actionLabel`; keep a visible Refresh action in the header
+for anyone who cannot make the gesture. `GridLayout`, `FormLayout` and `FullBleedLayout` take no
+`refresh`. [Spec](spec/components.md#28-pull-to-refresh)
+
 ## Screen structure
 
 A screen's root is one of the four layouts, which paint `bg` behind the system bars and keep the

@@ -52,7 +52,11 @@ start edge from 600dp of its own width, with no parameter choosing the form, and
 `destructive` count or dot with a required description, on bar items and on
 `StatusIconButton`) and the tabs (`TabRow`, two to four equal tabs with an `accent` underline under the
 selected label, reporting only, and `ListLayout`'s `tabs = ScreenTabs(…)` under its header and banner,
-outside the list) and the slider (`Slider`, a controlled slider over a range of whole numbers,
+outside the list) and pull to refresh (`ListLayout`'s `refresh = ScreenRefresh(refreshing, onRefresh,
+actionLabel)`: a pull past 80dp released at the list's top reports, an indicator `chip` disc comes
+down over the list from under the tabs and rests there with a `LoadingSpinner` while the caller's
+`refreshing` is true, and the header's title carries the same refresh as a screen reader's action)
+and the slider (`Slider`, a controlled slider over a range of whole numbers,
 `accent` up to a round `accent` thumb on the resting fill, reporting each new stop as the finger
 drags and stepping by one for a screen reader) and the date and time pickers (`DatePicker` and `TimePicker`,
 `java.time` values on the duration picker's scroll drums, placed in `AlertDialog`'s

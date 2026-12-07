@@ -34,7 +34,8 @@ import androidx.compose.ui.unit.dp
  * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back], [action], [overline] and
  * [actions], under it [banner], if any (COMP-124), under that [tabs], if any, a [TabRow] that stays
  * put while the list scrolls and shows the list from its top when the selection changes (COMP-266),
- * and below them a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
+ * and below them a lazy list of [content], which [refresh], if given, lets the user pull down to
+ * reload, with a screen reader's action for the same on the title (COMP-290). [bottomSlot] — a FAB, or a bottom action that
  * sizes itself — is drawn over the list in the bottom end corner, `spacing.lg` from both edges.
  * For a collection of like items browsed top to bottom and acted on one at a time.
  */
@@ -49,16 +50,28 @@ public fun ListLayout(
     actions: List<ScreenHeaderAction> = emptyList(),
     banner: ScreenBanner? = null,
     tabs: ScreenTabs? = null,
+    refresh: ScreenRefresh? = null,
     content: LazyListScope.() -> Unit,
 ) {
+    if (refresh != null) requireLabel(refresh.actionLabel, "a ScreenRefresh's actionLabel")
     ScreenBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title = title, back = back, action = action, overline = overline, actions = actions)
+            ScreenHeaderRow(
+                title = title,
+                modifier = Modifier,
+                back = back,
+                action = action,
+                overline = overline,
+                actions = actions,
+                titleActions = refreshTitleActions(refresh),
+            )
             LayoutBanner(banner)
             if (tabs != null) TabRow(tabs.labels, tabs.selectedIndex, tabs.onSelect)
-            // A new tab is another view: its list starts at the top, with a scroll state of its own (COMP-266).
-            key(tabs?.selectedIndex) {
-                LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+            PullableList(refresh, Modifier.weight(1f).fillMaxWidth()) {
+                // A new tab is another view: its list starts at the top, with a scroll state of its own (COMP-266).
+                key(tabs?.selectedIndex) {
+                    LazyColumn(modifier = Modifier.fillMaxSize(), content = content)
+                }
             }
         }
         if (bottomSlot != null) {
