@@ -130,11 +130,14 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
 > `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
 > `NavigationBarLayout` (§22) insets its bar's items by the bottom and side bars and consumes the
-> bottom inset for the screens it holds; nothing else in an app does. A screen that pads itself
+> bottom inset for the screens it holds, or, as a rail, insets its items by the top, bottom and
+> start bars and consumes the start inset; nothing else in an app does. A screen that pads itself
 > for the status or navigation bar, or for the navigation bar's height, has fixed the symptom on
 > one screen, and the next screen written without that line draws under the bar again. The
 > background is not inset: `bg` fills the window behind both bars, except that under a
-> `NavigationBarLayout`'s bar its `chip` fill runs down behind the navigation bar (COMP-221).
+> `NavigationBarLayout`'s bar its `chip` fill runs down behind the navigation bar (COMP-221), and
+> a rail's runs behind the status bar, the navigation bar and a start-side bar at its edge
+> (COMP-233).
 
 > **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
 > `FormLayout` take the header's parameters (title, overline, back, actions) and call
@@ -228,6 +231,9 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 | `size.navigation-bar.height` | 80 | `NavigationBarLayout`'s row of items, above the system bars (COMP-220) |
 | `size.navigation-bar.indicator-width` | 64 | … the selected item's indicator: its width (COMP-224) |
 | `size.navigation-bar.indicator-height` | 32 | … its height |
+| `size.navigation-rail.breakpoint` | 600 | The narrowest `NavigationBarLayout` drawn as a rail rather than a bar (COMP-231) |
+| `size.navigation-rail.width` | 80 | The rail's column of items, beside the system bars (COMP-232) |
+| `size.navigation-rail.item-height` | 64 | … each item's height |
 | `size.badge.dot` | 6 | A `Badge.Dot`'s diameter (COMP-227) |
 | `size.badge.count` | 18 | A `Badge.Count`'s minimum height and width: one line of `TextRole.Meta` (COMP-227) |
 | `border.badge.width` | 2 | The `chip` ring around a badge, outside its edge (COMP-227) |
@@ -1528,7 +1534,9 @@ that have one keep it still while the screens change beneath it (chores-web-andr
 `Scaffold`'s `bottomBar`, around its `NavHost`; Simple Stretch in a `Scaffold` around its tab
 screens), so the library draws it as a layout around the screens, `NavigationBarLayout`, holding
 the app's navigation host as its content. Each screen inside is still one of the three screen
-layouts (§13).
+layouts (§13). On a wide window the same layout draws its items as a navigation rail down the
+start edge instead of a bar along the bottom (COMP-231 to COMP-235), as Road Trip's
+`NavigationSuiteScaffold` does (its AND-004).
 
 - **COMP-220** `NavigationBarLayout(items, selectedIndex, onSelect, modifier = Modifier,
   barVisible = true, content)` fills the space it is given with `bg` and is a column: `content`,
@@ -1542,7 +1550,7 @@ layouts (§13).
   edge. The layout consumes the bottom system-bar inset for `content`, so a screen layout inside it
   insets its top and sides as COMP-120 says and adds nothing at the bottom: the screen ends flush
   with the bar's top.
-- **COMP-222** With `barVisible` false the bar is not drawn and adds no node; `content` fills the
+- **COMP-222** With `barVisible` false the bar (or the rail, COMP-231) is not drawn and adds no node; `content` fills the
   whole space, and nothing is consumed for it, so a screen layout inside insets its own bottom
   again. `content` keeps its place in the composition whether the bar is shown or not, so the
   navigation host and the screen in it keep their state when the bar is hidden or shown (Simple
@@ -1594,17 +1602,75 @@ layouts (§13).
   set. The button's node says its own `contentDescription` and then the badge's. A disabled
   button draws its badge at `opacity.disabled` too (COMP-023). A header's icon action takes a
   badge the same way (COMP-106).
-- **COMP-230** In every palette and accent: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
+- **COMP-230** In every palette and accent, in the bar and in the rail alike: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
   icon (`dim` on `chip`) and the selected icon (`onAccent` on `accent`) reach 3:1; the selected
   indicator (`accent` on `chip`) reaches 3:1, with no known gap (COLOR-044); a badge
   (`destructive`) reaches 3:1 on its `chip` ring and on `bg`, where it passes a status button's
   circle; and a count's text reaches 4.5:1 on `destructive`.
+
+- **COMP-231** `NavigationBarLayout` is a bar (COMP-220) while the width it is given is below
+  `size.navigation-rail.breakpoint` (600dp, Material's boundary between a compact and a medium
+  window), and a rail (COMP-232) from that width up. The width is the layout's own incoming
+  maximum width, not the window's or the device's, so a layout in half a split screen is the bar a
+  phone shows. The caller does not choose the form: there is no parameter for it. Every other
+  parameter means the same in both forms: the same `items`, badges, `selectedIndex`, `onSelect`
+  and `barVisible`. `content` keeps its place in the composition when the form changes, as when
+  the bar is hidden (COMP-222), so the navigation host and its screen keep their state when the
+  window is resized, folded or unfolded, or turned without the activity being recreated (Road
+  Trip handles those configuration changes itself).
+- **COMP-232** The rail is a column at the layout's start edge (the left, or the right in a
+  right-to-left layout) and `content` fills the rest of the layout beside it. The rail is filled
+  `chip` from the layout's top edge to its bottom edge and holds `items`, in order, at its top: each
+  item `size.navigation-rail.width` wide and `size.navigation-rail.item-height` high, `spacing.xs`
+  apart, the first `spacing.xs` below the rail's top inset, so the first item is centred on a
+  `ScreenHeader`'s 72dp row beside it. An item is drawn, taps, ripples and reads as COMP-224 to
+  COMP-228 say, its indicator, icon, label and badge exactly as in the bar; the label is cut short
+  with an ellipsis at the rail's width. When the items do not fit the rail's height (five items
+  in a short window) the column scrolls, so every item can still be reached. It is drawn with
+  Compose Foundation, never Material's `NavigationRail`.
+- **COMP-233** The rail's items lie inside the window's system-bar insets at the top, the bottom
+  and the start; its `chip` fill does not, and runs up behind the status bar, down behind the
+  navigation bar and out behind a system bar on the start edge, to the window's edges. The layout
+  consumes the start system-bar inset for `content`, so a screen layout inside it insets its top,
+  end and bottom as COMP-120 says and adds nothing at the start: the screen begins flush with the
+  rail's end edge. Nothing is consumed at the top, the end or the bottom: beside the rail, `bg`
+  fills behind the status and navigation bars as on any screen.
+- **COMP-234** The rail is a selectable group of `Tab` nodes, one per item, exactly as the bar
+  (COMP-226), and each item lays out at least `size.touch-target` in both directions (80 by
+  64dp).
+- **COMP-235** A rail sheet per mode, in the default accent — on `bg`, Road Trip's five
+  destinations (Journal, Map, Games, Checklist, Trip) in a tablet 840dp wide holding a `ListLayout`,
+  Journal selected; under it chores' five in a phone turned on its side, 720 by 360dp, Chores
+  selected with its count above 99, and Simple Stretch's five in a right-to-left layout 640 by
+  360dp, so the rail is at the right, Goals selected with its selected icon — rendered inside
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request. As in
+  COMP-049, Robolectric's window has no system bars; COMP-233's tests dispatch insets of their own.
+  The rail draws no colour pairing the bar does not (COMP-230), so it has no palette or accent
+  sheet of its own: the bar's pairings are tested in every palette and accent.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![navigation rail, dark](../screenshots/components/navigation/rail-dark.png) | ![navigation rail, light](../screenshots/components/navigation/rail-light.png) |
 
 > **Invariant — the bar is drawn by its layout and stays still.** There is no public
 > `NavigationBar` composable: the bar is `NavigationBarLayout`'s, built from its `items`, as a
 > screen's header is its layout's `ScreenHeader`. So no screen can draw a second bar, a bar that
 > misses the bottom inset, or a bar that slides away with the screen it was drawn in. The layout
 > sits around the app's navigation host, not inside a screen.
+
+> **Invariant — the rail is the bar's other form, chosen by width alone.** There is no public
+> `NavigationRail` composable and no parameter that picks the form: `NavigationBarLayout` draws a
+> bar or a rail from its own width (COMP-231), from the same items, so an app cannot show a bar on
+> a tablet on one screen and a rail on the next, nor two navigation controls at once. The form is
+> worked out from the space the layout is given, never from a window-size library, the
+> configuration or the device type, so it is right in a split screen and in a test.
+
+> **Invariant — the rail insets its own edge and nothing else.** A rail's items sit inside the
+> top, bottom and start system-bar insets, its `chip` runs behind those bars at its edge, and only
+> the start inset is consumed for the screens beside it (COMP-233), as the bar consumes only the
+> bottom (COMP-221). A screen next to the rail insets its top, end and bottom itself, through its
+> screen layout, and never pads for the rail's width: the layout has already placed it beside the
+> rail.
 
 > **Invariant — a badge is never only a colour or a number.** It always carries a
 > `contentDescription` that says what it counts or marks, and it is separated from what it sits on
@@ -1640,10 +1706,33 @@ the window's bottom edge behind the navigation bar, as Material's does, so the b
 a band of `bg` above the gesture handle; that band is the one place where `bg` does not fill
 behind a system bar (the invariant on the system bars).
 
+Road Trip's `AppShell` is the rail's call site: a `NavigationSuiteScaffold` over its five
+destinations, each an `item` with an `Icon` (described by its label) and a `Text` label, with no
+badges, which Material shows as a `NavigationBar` while the window's width size class is compact
+(below 600dp) and as a `NavigationRail` from medium up (AND-004 in its spec: "bottom bar on compact
+width, navigation rail on medium/expanded — same destinations"). Its activity handles orientation
+and size changes itself rather than being recreated, so the shell's state lives through the
+switch. Material's rail is 80dp wide, `surface` (here `chip`, as the bar), with a 56 by 32dp
+indicator and items 56dp high, at the top; here the indicator is the bar's 64 by 32dp, so an item
+looks the same in either form, and an item is 64dp high to hold the label under it, its first
+centred on the header's row beside it. Five 64dp items and their gaps take 344dp, which a phone
+turned on its side (about 360dp tall once its status bar is inset) holds; the column scrolls
+rather than clips below that. Material's rail, like its bar, insets itself for the system bars
+at its own edges, and its `NavigationSuiteScaffold` gives the content only the space beside it;
+here the layout does that and consumes the start inset for the screens, as it consumes the bottom
+inset for the bar.
+
 What those call sites use that these deliberately do not take:
 
 - **Labels shown only on the selected item** (Material's `alwaysShowLabel = false`): no call site
   hides them, and Stretch's spec requires them.
+- **Choosing the form, or the breakpoint**: `NavigationSuiteScaffold` takes a `layoutType`, which
+  Road Trip leaves at its default, and no other app has a rail. A rail is the bar's form from
+  600dp up for every app; Simple Stretch and chores, which have only the bar today, show the rail
+  on a tablet or a phone on its side, as Material's adaptive scaffold would.
+- **A rail header (a FAB or menu button above the items), items centred down the rail, or a
+  navigation drawer** for expanded widths: Road Trip shows the rail at every width from medium up,
+  with no header.
 - **A disabled item**: no call site has one; a destination the user may not open is left out, as
   chores leaves out Users.
 - **More than five or fewer than three destinations**: Material's own limits; a sixth item's share
@@ -2007,6 +2096,11 @@ What those call sites use that the banner deliberately does not take:
 | COMP-228 | `BadgeTest.kt::anItemSaysItsBadgesDescriptionAndNotItsNumber`, `::aBlankDotDescriptionFails`, `::aBlankCountDescriptionFails`, `::aCountBelowOneFails` |
 | COMP-229 | `BadgeTest.kt::aStatusIconButtonDrawsItsBadgeOutsideItsCircle`, `::aStatusIconButtonSaysItsDescriptionThenTheBadges`, `::aDisabledStatusIconButtonDimsItsBadge` |
 | COMP-230 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationContrastTest.kt::theLabelReachesFourAndAHalfOnChip`, `::theIconsReachThree`, `::theIndicatorReachesThreeOnChipOutsideTheKnownGap`, `::theKnownGapIsStillBelowThree`, `::aBadgeReachesThreeOnItsRingAndOnBg`, `::aCountsTextReachesFourAndAHalf` |
+| COMP-231 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationRailTest.kt::belowTheBreakpointTheLayoutIsABar`, `::atTheBreakpointTheLayoutIsARail`, `::theFormFollowsTheLayoutsOwnWidthNotTheWindows`, `::theContentKeepsItsStateWhenTheFormChanges`, `::aHiddenRailDrawsNothingAndTheContentFillsTheSpace`, `::theRailReportsTapsAndDrawsSelectedIndexAsTheBarDoes`; `test/controls.test.js` › *COMP-001* |
+| COMP-232 | `NavigationRailTest.kt::theRailIsAChipColumnAtTheStartAndTheContentFillsTheRest`, `::theItemsStackAtTheTopOfTheRail`, `::inARightToLeftLayoutTheRailIsAtTheRight`, `::theSelectedItemIsDrawnAsInTheBar`, `::anUnselectedItemHasNoIndicatorAndADimIcon`, `::aLongLabelIsCutShortAtTheRailsWidth`, `::aShortRailScrollsToItsLastItem`; the COMP-235 screenshots |
+| COMP-233 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationRailInsetsTest.kt::theDispatchedInsetsReachTheComposition` (the fixture), `::theRailsItemsSitInsideTheInsetsWithChipBehindTheBarsAtItsEdge`, `::aScreenLayoutBesideTheRailBeginsFlushWithIt` |
+| COMP-234 | `NavigationRailTest.kt::theRailIsASelectableGroupOfTabsEachATouchTarget` |
+| COMP-235 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/NavigationRailScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/navigation/rail-<mode>.png`) |
 | COMP-240 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/DatePickerTest.kt::theDrumsFollowTheLocalesOrderUnderTheWrittenDate`, `::theDrumsFollowTheBritishOrder`, `::theDrumsAreSizedAndDrawnAsThePickersDrums`, `::theWrittenDateIsBodyInFg`; the COMP-248 screenshots |
 | COMP-241 | `DatePickerTest.kt::scrollingTheDayDrumReportsTheDayInTheShownMonth`, `::theDayDrumHoldsTheDaysOfTheMonthOnShow`, `::aDayPastTheEndOfTheNewMonthBecomesItsLastDay`, `::aDateOutsideTheRangeBecomesItsNearerEnd` |
 | COMP-242 | `DatePickerTest.kt::aDateOutsideTheRangeShowsAtTheNearerEndAndReportsNothing`, `::aMaxDateBeforeTheMinDateFails` |
