@@ -92,6 +92,11 @@
       "width": { "$value": 80 },
       "item-height": { "$value": 64 }
     },
+    "tab": {
+      "$description": "TabRow's selected indicator (COMP-261): its height, and its narrowest width under a short label. Material 3's primary tab indicator, which Road Trip's games lobby renders.",
+      "indicator-height": { "$value": 3 },
+      "indicator-min-width": { "$value": 24 }
+    },
     "badge": {
       "$description": "A badge on an icon (COMP-226): the dot's diameter, and a count's minimum height and width, one line of the Meta text role.",
       "dot": { "$value": 6 },

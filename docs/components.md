@@ -297,6 +297,34 @@ its side, and Simple Stretch's in a right-to-left layout, where the rail is at t
 number. Pass one as a `NavigationBarItem`'s `badge` or a `StatusIconButton`'s; with nothing to
 count, pass none. [Spec](spec/components.md#22-navigation-bar-and-badges)
 
+## Tabs
+
+Two to four tabs that switch one screen between views of the same kind of thing, such as a games
+lobby's Active and Finished. Each tab is an equal share of the row with its label in `fg`; the
+selected one is bold over a 3dp `accent` indicator as wide as its label, and a `line` divider runs
+under the row, which has no fill of its own. The row only reports a tap: the caller holds the
+selection and shows the selected view under it. On a `ListLayout` screen the tabs are the layout's
+`tabs = ScreenTabs(…)`, under the header and banner, where they stay while the list scrolls; a new
+tab shows its list from the top. Each sheet shows Road Trip's games lobby on Active and on Finished
+under its offline banner, three tabs, four with a label cut short, and a row in a card, on `chip`.
+
+![tabs, dark](screenshots/components/tabs/dark.png)
+![tabs, light](screenshots/components/tabs/light.png)
+
+Every palette and every accent, which colours the indicator, on `bg` and in a card:
+
+![tabs in every palette](screenshots/components/tabs/palettes.png)
+![tabs in every accent, dark](screenshots/components/tabs/accents-dark.png)
+![tabs in every accent, light](screenshots/components/tabs/accents-light.png)
+
+### `TabRow`
+
+`TabRow(listOf("Active", "Finished"), selectedIndex, onSelect = { selectedIndex = it })`: a
+screen reader hears a group of tabs, each named by its label and saying whether it is selected. A
+tap on the selected tab is reported too. There is no pager, swipe, icon or disabled tab. On a
+`FullBleedLayout` screen place it directly under the `ScreenHeader`, outside whatever scrolls.
+[Spec](spec/components.md#25-tabs)
+
 ## Screen structure
 
 A screen's root is one of the three layouts, which paint `bg` behind the system bars and keep the
@@ -343,7 +371,8 @@ or a value. [Spec](spec/components.md#12-stock-list-item)
 ### `ListLayout`
 
 A header over a scrolling list, with an optional bottom slot for a FAB and an optional `banner`
-under the header that does not scroll — for a collection of like items. [Spec](spec/components.md#13-screen-layouts)
+under the header and optional `tabs` under that, neither of which scrolls — for a collection of like
+items. [Spec](spec/components.md#13-screen-layouts)
 
 ### `FullBleedLayout`
 
