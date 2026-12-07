@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0](https://github.com/derekwinters/coldfront-ui/compare/v0.5.0...v0.6.0) (2026-12-07)
+
+
+### Features
+
+* add a grid layout ([#92](https://github.com/derekwinters/coldfront-ui/issues/92)) ([e1bc612](https://github.com/derekwinters/coldfront-ui/commit/e1bc612565e8778ce645c7bfecdaaa6f8c4673b2))
+* add a navigation rail for wide screens ([#90](https://github.com/derekwinters/coldfront-ui/issues/90)) ([04c18dc](https://github.com/derekwinters/coldfront-ui/commit/04c18dcab824142323674562e980b6cbc4e1529e))
+* add a slider ([#93](https://github.com/derekwinters/coldfront-ui/issues/93)) ([d03fa46](https://github.com/derekwinters/coldfront-ui/commit/d03fa469586c7f66f9ec515cbf723877492b93f9))
+* add a status banner and a selected card ([#89](https://github.com/derekwinters/coldfront-ui/issues/89)) ([fd5a893](https://github.com/derekwinters/coldfront-ui/commit/fd5a893a295b3568ac1acddb0704e8444f748fe1))
+* add pull to refresh to the list layout ([#94](https://github.com/derekwinters/coldfront-ui/issues/94)) ([324f0cd](https://github.com/derekwinters/coldfront-ui/commit/324f0cda461363c3f1298b14609dc22b92c12678))
+* add tabs ([#91](https://github.com/derekwinters/coldfront-ui/issues/91)) ([020cd38](https://github.com/derekwinters/coldfront-ui/commit/020cd38637fb4f6e73ffadd2d956d71f84ae8075))
+* let the screen header hold an overline and up to three actions ([#88](https://github.com/derekwinters/coldfront-ui/issues/88)) ([bc4645a](https://github.com/derekwinters/coldfront-ui/commit/bc4645a8a1adea749c43a7cfbd3a0d3bddf65e10))
+
+
+### Documentation
+
+* add an adoption guide for roadtrip-android ([#79](https://github.com/derekwinters/coldfront-ui/issues/79)) ([ab7b5ba](https://github.com/derekwinters/coldfront-ui/commit/ab7b5baab152b71f619c4b125b96c21f19dbae89))
+
 ## [0.5.0](https://github.com/derekwinters/coldfront-ui/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 
