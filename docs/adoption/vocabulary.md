@@ -51,12 +51,13 @@ and Light by default), holding the choice in its settings and passing `palette =
 
 ## Screens
 
-Each screen's root is one of the three layouts, which paint `bg` behind the system bars and keep
+Each screen's root is one of the four layouts, which paint `bg` behind the system bars and keep
 content inside them ([Components](../components.md#screen-structure)):
 
 - a list of like items, browsed and acted on one at a time — `ListLayout`, with `StockListItem`
   rows and a `FabIconButton` in its `bottomSlot`;
 - a form with one primary action — `FormLayout`;
+- like items side by side, picked by sight — `GridLayout`;
 - one focal element, such as a card being studied — `FullBleedLayout`.
 
 ```kotlin

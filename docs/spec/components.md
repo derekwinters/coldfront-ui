@@ -1544,8 +1544,8 @@ A navigation bar moves between an app's top-level screens. It is not part of a s
 that have one keep it still while the screens change beneath it (chores-web-android in its
 `Scaffold`'s `bottomBar`, around its `NavHost`; Simple Stretch in a `Scaffold` around its tab
 screens), so the library draws it as a layout around the screens, `NavigationBarLayout`, holding
-the app's navigation host as its content. Each screen inside is still one of the three screen
-layouts (§13). On a wide window the same layout draws its items as a navigation rail down the
+the app's navigation host as its content. Each screen inside is still one of the four screen
+layouts (§13, §26). On a wide window the same layout draws its items as a navigation rail down the
 start edge instead of a bar along the bottom (COMP-231 to COMP-235), as Road Trip's
 `NavigationSuiteScaffold` does (its AND-004).
 
