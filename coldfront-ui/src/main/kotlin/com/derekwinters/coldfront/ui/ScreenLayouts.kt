@@ -2,6 +2,7 @@ package com.derekwinters.coldfront.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -12,13 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /*
- * The three screen layouts (COMP-120 to COMP-123, docs/spec/components.md §13). Each fills the
+ * The four screen layouts (COMP-120 to COMP-123 and COMP-270, docs/spec/components.md §13 and §26). Each fills the
  * space it is given with `bg`, behind the system bars too, and pads its content by the system-bar
  * insets inside that background; `systemBarsPadding` also consumes them, so content that pads for
  * the bars again adds nothing. Nothing else in an app applies the system-bar insets.
@@ -57,6 +63,47 @@ public fun ListLayout(
         }
         if (bottomSlot != null) {
             Box(Modifier.align(Alignment.BottomEnd).padding(ColdfrontTheme.spacing.lg)) { bottomSlot() }
+        }
+    }
+}
+
+/**
+ * The **grid** layout (COMP-270 to COMP-274): a [ScreenHeader] of [title], [back], [overline] and
+ * [actions], under it [banner], if any (COMP-124), and below them a lazy grid of [content] with as
+ * many columns as fit the layout's own width at [minCellWidth] each (at least one), padded
+ * `spacing.lg` and `spacing.sm` apart. A cell is the caller's: the layout draws nothing around it,
+ * and an item spanning `maxLineSpan` takes a whole row. For a collection of like items seen side
+ * by side and picked by sight, such as a bingo card or a profile picker. A [minCellWidth] narrower
+ * than the touch target fails.
+ */
+@Composable
+public fun GridLayout(
+    title: String,
+    minCellWidth: Dp,
+    modifier: Modifier = Modifier,
+    back: ScreenHeaderBack? = null,
+    overline: String? = null,
+    actions: List<ScreenHeaderAction> = emptyList(),
+    banner: ScreenBanner? = null,
+    content: LazyGridScope.() -> Unit,
+) {
+    require(minCellWidth >= SIZE_TOUCH_TARGET.dp) {
+        "a GridLayout's minCellWidth must be at least the ${SIZE_TOUCH_TARGET}dp touch target, not $minCellWidth"
+    }
+    val spacing = ColdfrontTheme.spacing
+    ScreenBackground(modifier) {
+        Column(Modifier.fillMaxSize()) {
+            ScreenHeader(title = title, back = back, overline = overline, actions = actions)
+            LayoutBanner(banner)
+            // Adaptive: the count follows the grid's own width, so beside a rail it is the width left (COMP-271).
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minCellWidth),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                content = content,
+            )
         }
     }
 }

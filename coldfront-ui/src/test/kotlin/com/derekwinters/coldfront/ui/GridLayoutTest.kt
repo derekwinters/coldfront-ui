@@ -197,11 +197,11 @@ class GridLayoutTest {
         assertCellAt(1, row = 1, column = 0, cellWidth = 68.dp)
     }
 
-    // COMP-271: in a 600dp NavigationBarLayout, drawn as the rail, the grid is the 520dp beside the
-    // 80dp rail: (488 + 8) / 80 is six columns, where the 600dp window would have held seven.
+    // COMP-271: in a 608dp NavigationBarLayout, drawn as the rail, the grid is the 528dp beside the
+    // 80dp rail: (496 + 8) / 80 is six columns of 76dp, where the whole 608dp would have held seven.
     @Test
     fun besideTheRailTheGridCountsTheWidthLeft() {
-        show(width = 600.dp) {
+        show(width = 608.dp) {
             NavigationBarLayout(
                 items = listOf("Journal", "Map", "Games", "Checklist", "Trip").map { NavigationBarItem(it, SquareIcon) },
                 selectedIndex = 2,
@@ -210,7 +210,7 @@ class GridLayoutTest {
                 GridLayout("Bingo", minCellWidth = 72.dp) { cells(7) }
             }
         }
-        val cellWidth = (488.dp - 8.dp * 5) / 6
+        val cellWidth = 76.dp
         for (i in 0 until 6) assertCellAt(i, row = 0, column = i, cellWidth = cellWidth, left = 80.dp + 16.dp)
         assertCellAt(6, row = 1, column = 0, cellWidth = cellWidth, left = 80.dp + 16.dp)
     }
