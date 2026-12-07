@@ -23,7 +23,8 @@ use Material's `DatePicker`, `DatePickerDialog` and `TimePicker`) and the banner
 card (§24 and COMP-187, new: Road Trip's offline banner and trip strip, Simple Stretch's warning
 card and chores-web-android's settings banner, and Road Trip's highlighted leg and bingo cells and
 chores' selected theme option and unread notification) and the tab row (§25, new: Road Trip's
-games lobby uses Material's `PrimaryTabRow`). The
+games lobby uses Material's `PrimaryTabRow`) and the grid layout (§26, new: Road Trip's bingo card
+and profile picker use Foundation's `LazyVerticalGrid`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -129,7 +130,7 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > in #1, not a component that happens to call `Popup`.
 
 > **Invariant — the system bars are inset by the layout, never by a screen.** `ListLayout`,
-> `FullBleedLayout` and `FormLayout` (§13) inset their content by the window's system bars, and
+> `FullBleedLayout` and `FormLayout` (§13) and `GridLayout` (§26) inset their content by the window's system bars, and
 > `NavigationBarLayout` (§22) insets its bar's items by the bottom and side bars and consumes the
 > bottom inset for the screens it holds, or, as a rail, insets its items by the top, bottom and
 > start bars and consumes the start inset; nothing else in an app does. A screen that pads itself
@@ -140,8 +141,8 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > a rail's runs behind the status bar, the navigation bar and a start-side bar at its edge
 > (COMP-233).
 
-> **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
-> `FormLayout` take the header's parameters (title, overline, back, actions) and call
+> **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout`,
+> `FormLayout` and `GridLayout` take the header's parameters (title, overline, back, actions) and call
 > `ScreenHeader` themselves, so a screen cannot put a different bar, or a fourth action, in its
 > place.
 
@@ -804,8 +805,9 @@ padding, so a migrated screen's rows do not move.
 
 ## 13. Screen layouts
 
-A screen's root is one of three layouts. Each puts the screen's content in named places; a screen
-does not arrange its own header, background or system-bar spacing.
+A screen's root is one of four layouts: the three below and `GridLayout` (§26), a header over a
+scrolling grid. Each puts the screen's content in named places; a screen does not arrange its own
+header, background or system-bar spacing.
 
 - **COMP-120** Each layout fills the space it is given — the whole window, in an edge-to-edge app —
   with `bg`, behind the status and navigation bars too, and lays its content out inside the
@@ -850,9 +852,10 @@ so a confirmation opened from another screen can return to it. The layouts' scop
 (`LazyListScope`, `BoxScope`, `ColumnScope`) are Compose Foundation types, so Foundation is now an
 `api` dependency of the library ([Android build](build.md)).
 
-Adding a fourth layout is a change to this section first: its slots, and when to use it rather than
-one of these three. `NavigationBarLayout` (§22) is not a fourth: it holds screens rather than a
-screen's content, and each screen in it is still one of these three.
+`GridLayout` (§26) is the fourth layout, and COMP-120 holds for it as for these three. Adding a
+fifth is a change to this section first: its slots, and when to use it rather than one of these
+four. `NavigationBarLayout` (§22) is not a layout of this kind: it holds screens rather than a
+screen's content, and each screen in it is still one of the four.
 
 ## 14. Alert dialog
 
@@ -2061,6 +2064,103 @@ What the call site and Material use that the row deliberately does not take:
 - **A colour, fill or indicator style**: the row's look is the library's (the invariant on
   colour roles); Material's secondary tabs, a full-width indicator, are not offered.
 
+## 26. Grid layout
+
+A grid shows a collection of like items side by side, to be found by sight and picked one at a
+time, where a list would show one per row: Road Trip's bingo card, 64 plates in a United States
+and a Canada section with a leaderboard above and the log below (`BingoScreen`, ANDBNG-001), and
+its profile picker, the family's profiles under "Who are you?" (`ProfilePickerScreen`, AND-001).
+Both are Foundation's `LazyVerticalGrid` with adaptive columns. `GridLayout` is the fourth screen
+layout (§13): a header over a scrolling lazy grid, as `ListLayout` is a header over a scrolling
+lazy list.
+
+- **COMP-270** `GridLayout(title, minCellWidth, modifier = Modifier, back = null, overline = null,
+  actions = emptyList(), banner = null, content)` is a `ScreenHeader` (COMP-100) of `title`,
+  `back`, `overline` and `actions` at the top, `banner` under it (COMP-124, as in `ListLayout`),
+  and below them, filling the rest, a vertically scrolling lazy grid of `content` (a
+  `LazyGridScope` receiver: `item { }`, `items(…) { }`, each taking a `span`). The grid is not the
+  header's or the banner's: it scrolls under them without moving them. COMP-120 holds: the layout
+  fills its space with `bg` and lays everything out inside the system-bar insets, which it
+  consumes. Use it when the screen's content is a collection of like items seen side by side and
+  picked by sight, rather than read top to bottom.
+- **COMP-271** The grid has as many columns as fit its own width: with `W` the grid's width less
+  its padding (COMP-272) and `g` the gap between cells, `max(1, ⌊(W + g) / (minCellWidth + g)⌋)`
+  columns, sharing `W` equally less the gaps, so every cell is at least `minCellWidth` wide
+  unless one column is all that fits. The count follows the width the layout is given, never the
+  window's: beside a `NavigationBarLayout`'s rail (COMP-231) it is the width left beside the rail,
+  and a layout made wider or narrower recounts. There is no parameter for a fixed number of
+  columns.
+- **COMP-272** The grid is padded `spacing.lg` on every side, inside its scrolling area (the first
+  row starts `spacing.lg` under the header or banner, the last ends `spacing.lg` above the bottom
+  once scrolled there), and its cells are `spacing.sm` apart across and down. Neither is a
+  parameter.
+- **COMP-273** A cell is the caller's content, drawn as it is given: the layout draws no fill,
+  outline, card or selection around or behind a cell, and adds no node, click or role of its own
+  to one. An item spanning `maxLineSpan` (`item(span = { GridItemSpan(maxLineSpan) }) { … }`)
+  takes a whole row, its width `W`: a section heading, a line of totals, a row of the log. A cell
+  the user picks is a `Card(onClick = …, selected = …)` (COMP-185, COMP-188), which says to a
+  screen reader what it is and whether it is selected.
+- **COMP-274** A `minCellWidth` narrower than `size.touch-target` fails with an
+  `IllegalArgumentException`: a cell narrower than a touch target cannot hold a control.
+- **COMP-275** A grid sheet per mode, in the default accent — on `bg`, Road Trip's bingo card in a
+  phone 360dp wide (a `GridLayout` titled Bingo with its back and an offline banner, the totals
+  line, the United States heading and its cells as cards, three spotted and selected), its
+  profile picker in another (titled "Who are you?" with its Server address action, four profiles
+  as clickable cards and an Add family member `TextButton` across the row), and the bingo card
+  again 760dp wide inside a `NavigationBarLayout`, drawn as the rail, with more columns beside it
+  — rendered inside `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every
+  pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![grid, dark](../screenshots/components/grid/dark.png) | ![grid, light](../screenshots/components/grid/light.png) |
+
+> **Invariant — a grid is a screen layout, never a list's item.** A grid of cells is a
+> `GridLayout`'s content, so its cells are lazy, its columns are counted from the layout's own
+> width (COMP-271) and its insets are the layout's (COMP-120). A grid is not put inside a
+> `ListLayout`'s list, whose items are measured with unbounded height (a lazy grid there does not
+> lay out at all, and a drawn grid of 64 cells would be one item composed whole), and a screen
+> does not build a grid of `Row`s with a column count of its own.
+
+> **Invariant — the layout spaces the cells, the cells are the caller's.** The padding and the
+> gaps are the shared scale's (COMP-272), the same in every grid, and what a cell draws, how tall
+> it is and whether it is selected is the cell's own (COMP-273); the layout never draws a cell's
+> surface, so a cell looks the same in a grid as anywhere else.
+
+The call sites: `BingoScreen` composes a `Column` of an offline banner and a `LazyVerticalGrid`
+under the shell's top bar, `GridCells.Adaptive(minSize = 72.dp)`, padded 12dp at the sides with
+6dp gaps; the leaderboard line, the two section headers, the empty-log line and each log row
+span `maxLineSpan`, and every plate is a square `Card` (`aspectRatio(1f)`). `ProfileGrid` is a
+`LazyVerticalGrid` with `GridCells.Adaptive(minSize = 140.dp)` and 16dp gaps inside the picker's
+24dp-padded `Column`, under its "Who are you?" heading and its Server address button, followed by
+an "Add family member" `TextButton`. Both count columns from the width (the bingo screen's own
+comment: the cells "wrap on compact phones and spread out on expanded tablets alike"), and both
+take the minimum width their cell's content needs, which only the screen knows, so
+`minCellWidth` is the caller's and the count is not. On a 360dp phone the bingo card is four
+columns of 76dp (its 12dp padding and 6dp gaps also gave four, of 79dp) and the picker two of
+160dp; 760dp wide beside the rail it is eight. A fixed count would put four 160dp plates on a
+tablet, or eight 32dp ones on a phone.
+
+The padding is the screen margin every layout uses (the header's, the banner's and the bottom
+slot's `spacing.lg`), and the gap the smallest step that still separates two `chip` cards on
+`bg` (`spacing.sm`): the bingo card's 6dp is not on the scale and its 64 cells want the narrower
+gap, while the picker's 16dp would cost the bingo card a column on a phone. One gap for every
+grid keeps the two screens alike. The cells keep their own size: a bingo cell stays square by its
+own `aspectRatio(1f)`, and a profile card is as tall as its content.
+
+What the call sites and Foundation use that the layout deliberately does not take:
+
+- **`GridCells.Fixed`, or any column parameter but `minCellWidth`**: neither app fixes the count
+  (COMP-271).
+- **Spacing, padding or arrangement parameters**: COMP-272.
+- **A horizontal or staggered grid**: neither app has one.
+- **`tabs` and a `bottomSlot`**: no grid screen has either; `ListLayout` keeps them. The picker's
+  Add family member is a full-row item at the end of the grid.
+- **The legacy one-`action` form of the header**: `actions` holds one to three (COMP-105);
+  `ListLayout` and `FormLayout` keep `action` only so that 0.4.0 calls compile.
+- **A grid state, scroll position or key parameter on the layout**: `items(…, key = …)` is the
+  caller's, as in `ListLayout`.
+
 ---
 
 ## Traceability
@@ -2237,3 +2337,9 @@ What the call site and Material use that the row deliberately does not take:
 | COMP-266 | `ScreenLayoutsTest.kt::theListLayoutDrawsItsTabsUnderTheBannerAboveTheList`, `::withoutABannerTheTabsAreUnderTheHeader`, `::theListScrollsUnderTheTabsWithoutMovingThem`, `::theListLayoutsTabsReportATap`, `::aNewTabShowsTheListFromItsTop`; the COMP-267 screenshots |
 | COMP-267 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabsScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/tabs/<mode>.png`) |
 | COMP-268 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabsPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/tabs/palettes.png` and `accents-<mode>.png`) |
+| COMP-270 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/GridLayoutTest.kt::theGridLayoutFillsItsSpaceWithBg`, `::theGridLayoutPutsItsHeaderAboveAScrollingGrid`, `::theGridLayoutPassesBackOverlineAndActionsToItsHeader`, `::theGridLayoutDrawsItsBannerUnderTheHeaderAboveTheGrid`, `::theGridScrollsUnderTheBannerWithoutMovingIt`; `ScreenLayoutInsetsTest.kt::theGridLayoutKeepsItsContentInsideTheInsets` |
+| COMP-271 | `GridLayoutTest.kt::aPhoneFitsFourSeventyTwoDpColumns`, `::theCountFollowsTheLayoutsOwnWidth`, `::aGridNarrowerThanOneCellHasOneColumn`, `::besideTheRailTheGridCountsTheWidthLeft` |
+| COMP-272 | `GridLayoutTest.kt::aPhoneFitsFourSeventyTwoDpColumns` (padding and gaps), `::theLastRowEndsAPaddingAboveTheBottom` |
+| COMP-273 | `GridLayoutTest.kt::aFullRowItemIsAsWideAsTheGrid`, `::theLayoutDrawsNothingAroundACell`, `::aCardCellIsSelectableToAScreenReader` |
+| COMP-274 | `GridLayoutTest.kt::aMinCellWidthNarrowerThanATouchTargetFails`, `::aMinCellWidthOfATouchTargetIsAllowed` |
+| COMP-275 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/GridScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/grid/<mode>.png`) |
