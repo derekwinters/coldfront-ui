@@ -260,8 +260,32 @@ screen, a full-bleed screen and a form screen.
 
 ### `ScreenHeader`
 
-The 72dp row at the top of a list or form screen: an optional back button, the title, and an
-optional icon or text action. [Spec](spec/components.md#11-screen-header)
+The 72dp row at the top of a list or form screen: an optional back button, the title on one line
+with an optional overline of context above it, and up to three icon or text actions at the end.
+An icon action can carry a `Badge` and open a `DropdownMenu` anchored to it, which the caller
+shows through `ScreenHeaderMenu(expanded, onDismissRequest) { … }`. Each sheet shows Road Trip's
+and chores' top bars, a title cut short, and an edit form's actions enabled and disabled.
+
+![headers, dark](screenshots/components/headers/dark.png)
+![headers, light](screenshots/components/headers/light.png)
+
+```kotlin
+ListLayout(
+    title = "Chores",
+    overline = householdName,
+    actions = listOf(
+        ScreenHeaderAction.Icon(Icons.Filled.Person, "Account", onClick = { accountMenu = true },
+            menu = ScreenHeaderMenu(accountMenu, onDismissRequest = { accountMenu = false }) {
+                DropdownMenuItem("Log out", onClick = { accountMenu = false; onLogout() })
+            }),
+        ScreenHeaderAction.Icon(Icons.Filled.Notifications, "Notifications", onClick = openLog,
+            badge = if (unread > 0) Badge.Count(unread, "$unread unread notifications") else null),
+        ScreenHeaderAction.Icon(Icons.Filled.Add, "Add chore", onClick = addChore),
+    ),
+) { … }
+```
+
+A fourth action fails: there is no overflow menu. [Spec](spec/components.md#11-screen-header)
 
 ### `StockListItem`
 

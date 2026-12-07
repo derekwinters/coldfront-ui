@@ -102,13 +102,14 @@ is on them, and nothing in the app pads for the bars.
 | Road Trip today | coldfront-ui |
 | --- | --- |
 | `NavigationSuiteScaffold` over the five `TopDestination`s (`AppShell`): a bottom bar on a phone, a navigation rail on a tablet (AND-004) | `NavigationBarLayout(destinations.map { NavigationBarItem(it.label, it.icon) }, selectedIndex = destinations.indexOfFirst { it.routePattern == currentRoute }.takeIf { it >= 0 }, onSelect = { navigate(destinations[it]) }) { NavHost(…) }` ([COMP-220](../spec/components.md#22-navigation-bar-and-badges)). Five tabs is the bar's most; a detail route (a board, Settings, trip history) selects none and keeps the bar, as today. It is a bottom bar at every width: the rail goes (a gap, below). The fade-through and shared-axis transitions (AND-011) stay the `NavHost`'s |
-| The shell's one `CenterAlignedTopAppBar`, titled by `titleFor(route)`, with `OnlineBadge` and a Settings `IconButton` | each screen's own header, from its layout: `ListLayout(title = "Journal", action = ScreenHeaderAction.Icon(Icons.Filled.Settings, "Settings") { … })`. The header takes one action and one line of title, so the "On the road: …" line and the online icon have no place in it (a gap, below) |
+| The shell's one `CenterAlignedTopAppBar`, titled by `titleFor(route)` under the active trip's "On the road: …" (ANDTRIP-009), with `OnlineBadge` and a Settings `IconButton` | each screen's own header, from its layout: `ListLayout(title = "Journal", overline = tripBarLabel?.let { "On the road: $it" }, actions = listOf(ScreenHeaderAction.Icon(Icons.Filled.Refresh, "Refresh") { … }, ScreenHeaderAction.Icon(Icons.Filled.Settings, "Settings") { … })) { … }` ([COMP-104](../spec/components.md#11-screen-header)). The overline is one line of `Meta` in `dim` above the title, cut short when long, as ANDTRIP-009 asks; it is no longer `primary`. The title is start-aligned rather than centred, and one line with an ellipsis, as now. A header holds up to three actions, so the screen-specific actions join Settings in it (below). `OnlineBadge` is a status, not a button, and the header draws only buttons: the online state goes into the overline's text ("On the road: … · Offline"), or a `Badge.Dot("Offline")` on Settings or Refresh, or stays with `OfflineBanner` alone, which already says it (the owner's call) |
+| The journal's and the lobby's Refresh, an `IconButton` in a row of its own under the top bar, beside a `titleMedium` repeat of the screen's name ("Family journal", "Games") | an action in the screen's header beside Settings, `ScreenHeaderAction.Icon(Icons.Filled.Refresh, "Refresh", onClick = …, enabled = !refreshing)`; the row and its repeated title go |
 | `Scaffold` around the five tabs and the detail screens | the layouts: `ListLayout` for a list of like items (Checklist, Trip, trip history, Games, Settings), `FormLayout` for one step (`ServerSetupScreen`, `FirstRunSetup`), and `FullBleedLayout` holding a `ScreenHeader` for a screen that is not a list (Map, a board, Replay, Bingo, the profile grid, and Journal with its composer under the list) |
 | No back button on the detail routes (the system back only) | optionally `back = ScreenHeaderBack("Back") { navController.popBackStack() }` on Board, Replay, Bingo, trip history and Settings; the trip history's "All trips" `TextButton` becomes its back |
 | `SectionHeader` (`ui/common/Ui.kt`: `titleMedium` in `primary`) | `AppText(text, role = TextRole.Section)`, the library's section label (13sp bold in `dim`), or `AppText(text, role = TextRole.BodyStrong, color = ColdfrontTheme.colors.accent)` to stay as it is; the app's choice |
 | `SingleChoiceChips` (`ui/common/Ui.kt`, AND-013): a `FlowRow` of `FilterChip`s with a check on the selected one | `ChoiceChips(options.map(label), isSelected = { options[it] == selected }, onToggle = { onSelect(options[it]) })`: the theme (three), the role (Kid, Parent) and the game mode (two) fit one row; the six game types go in rows of `columns = 2` in the new-game dialog. Chips are equal widths and 48dp tall, the selected one an `accent` fill with no check, which AND-013 in the app's spec describes and has to change with it |
 | `Switch` (Settings' tracker, `ConfigTuningForm`'s `SwitchRow`s, `ProfileAdminSection`'s open creation, the board's "Confirm move before making it", the new-game dialog's dictionary) | `Toggle(checked, onCheckedChange, contentDescription = …)`; a labelled row is a `StockListItem(label, trailingContent = { Toggle(…) })` |
-| `IconButton` (the journal's and lobby's Refresh, the journal's Post, the map's Move up, Move down and Remove, Edit in `ProfileAdminSection`, the profile picker's server address) | `StatusIconButton(icon, contentDescription, onClick)` |
+| `IconButton` (the journal's Post, the map's Move up, Move down and Remove, Edit in `ProfileAdminSection`, the profile picker's server address) | `StatusIconButton(icon, contentDescription, onClick)` |
 | `IconButton` for Step back, Play/Pause and Step forward (`ReplayScreen`) | `TransportIconButton` |
 | `FloatingActionButton` with `Add` (`GamesScreen`'s New game) | `FabIconButton(Icons.Filled.Add, "New game", …)` in `ListLayout`'s `bottomSlot`; the list's `FAB_CLEARANCE_DP` padding stays the app's |
 | `Button` (Retry and Create profile on the profile picker, Continue on server setup) | `PrimaryButton`, or `FormLayout`'s one primary action |
@@ -135,12 +136,10 @@ widget inside `ColdfrontTheme`, until the library has one.
 - **The navigation rail.** `NavigationSuiteScaffold` shows a rail on medium and expanded widths
   (AND-004); `NavigationBarLayout` is a bottom bar at every width. Moving to it means amending
   AND-004, or keeping the suite scaffold until the library has a rail.
-- **The shell's top bar.** `ScreenHeader` takes one line of title and one action. The shell's bar
-  has two lines (the active trip's "On the road: …" over the screen's title, ANDTRIP-009) and two
-  items (`OnlineBadge`, a status icon that is not a button, and Settings), and the journal and lobby
-  add a Refresh beside it. Where the trip's name and the online state go once each screen draws its
-  own header, or whether the bar stays the app's, with the library's `StatusIconButton`s in it, as
-  chores' does, is the owner's call.
+- **The online icon.** `OnlineBadge` is a status drawn in the top bar with no action behind it;
+  the header draws only buttons ([COMP-105](../spec/components.md#11-screen-header)), so the
+  online state moves into the overline's text, a badge on an action, or the offline banner alone
+  (above). ANDTRIP-009 and the app's spec of the bar change with it.
 - **The strips above the screens.** `TripStrip` and the planned-trip card sit in the shell, above
   the `NavHost`; the screen layouts each start at the top of the window with their own header, so
   something drawn above them has to pad for the status bar itself. Each could move into the screens
@@ -185,7 +184,7 @@ widget inside `ColdfrontTheme`, until the library has one.
    `Text(style = MaterialTheme.typography.*)` with `AppText` roles, screen by screen. This is where
    the unmapped slots above get a role chosen for them, and the boards' highlights a place in
    `BoardColors` (`BoardShadeColorsTest` moves with them).
-3. **The shell.** Decide the top bar and the strips (the gaps above), then put `NavigationBarLayout`
+3. **The shell.** Decide where the online state goes and the strips (the gaps above), then put `NavigationBarLayout`
    around the `NavHost`, call `enableEdgeToEdge()`, and drop the `Scaffold`s, if AND-004 is amended;
    otherwise this step waits for a rail. Do it before the screens, so each screen moved onto a
    layout already ends at the bar.

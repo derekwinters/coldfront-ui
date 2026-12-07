@@ -104,7 +104,8 @@ contrast failures; the [decisions](../decisions.md) say why. On Simple Water's s
   (decision 41), and the red is a shade lighter, `#E53D39` for `#E53935`, so that text reaches
   4.5:1 ([Colour](../spec/color.md), COLOR-014). Primary buttons are unchanged: Water's `onAccent`
   is its `fg`.
-- The header is always 72dp tall, and its text action is `fg` on a `chip` fill (decisions 54, 55).
+- The header is always 72dp tall, its title one line cut short with an ellipsis rather than
+  wrapping, and its text action is `fg` on a `chip` fill (decisions 54, 55; [COMP-100](../spec/components.md#11-screen-header)).
 - The undo bar's action is `fg`, not `accent` (decision 60).
 - Text rows grow slightly: the text roles now have line heights (decision 35).
 - The secondary button's dashed outline is drawn inside the button (decision 43), and disabled

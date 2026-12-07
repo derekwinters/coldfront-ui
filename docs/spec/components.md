@@ -117,8 +117,8 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 
 > **Invariant — there are two overlays, and only the menu is anchored.** `AlertDialog` is the one
 > modal overlay, centred in a window of its own; `DropdownMenu` is the one anchored overlay, a
-> popup placed against the layout that opens it (COMP-201), and `SelectField` opens that same menu
-> rather than one of its own. Nothing else in the library draws in a window over the screen: no
+> popup placed against the layout that opens it (COMP-201), and `SelectField` and a header's icon
+> action (COMP-107) open that same menu rather than one of their own. Nothing else in the library draws in a window over the screen: no
 > bottom sheet, no tooltip, no snackbar host, no second kind of popup, and no picker dialog (a
 > date or time is chosen in `AlertDialog`'s content, §23). A new overlay is a decision
 > in #1, not a component that happens to call `Popup`.

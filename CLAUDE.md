@@ -32,8 +32,9 @@ three numeric roles as shared tokens, `ColdfrontTypography`, `AppText`,
 `TransportIconButton`, `FabIconButton`) and the inputs (`Toggle`,
 `CountStepper`, `ValueStepper`, `ChoiceChips`, `NumberField`,
 `DurationScrollPicker`) and the selection controls (`Checkbox`, `CheckboxRow`,
-`RadioGroup`) and the screen structure (`ScreenHeader`,
-`StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
+`RadioGroup`) and the screen structure (`ScreenHeader`, a one-line title under an
+optional overline and up to three actions, an icon action taking a `Badge` and a `ScreenHeaderMenu`
+anchored to it, `StockListItem`, and the `ListLayout`, `FullBleedLayout` and `FormLayout`
 screen layouts) and the feedback components (`AlertDialog`, the only modal overlay,
 `UndoBar` and `ProgressRing`) and the surfaces (`HorizontalDivider` and a flat
 `Card`, inside which inputs rest on `bg` as in a dialog) and the progress
