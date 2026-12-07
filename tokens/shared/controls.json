@@ -102,6 +102,11 @@
       "track-height": { "$value": 4 },
       "thumb": { "$value": 20 }
     },
+    "pull-refresh": {
+      "$description": "A ListLayout's pull-to-refresh indicator (COMP-291, COMP-293): the disc's diameter, the loading spinner inset 4 all round, and the pull that refreshes when released, Material 3's positional threshold, where the disc also rests while refreshing.",
+      "indicator": { "$value": 48 },
+      "threshold": { "$value": 80 }
+    },
     "badge": {
       "$description": "A badge on an icon (COMP-226): the dot's diameter, and a count's minimum height and width, one line of the Meta text role.",
       "dot": { "$value": 6 },
@@ -155,6 +160,10 @@
     "badge": {
       "$description": "The chip ring around a badge, drawn outside its edge, which parts it from the icon and indicator it sits on (COMP-226).",
       "width": { "$value": 2 }
+    },
+    "pull-refresh": {
+      "$description": "The pull-to-refresh disc's dim outline, drawn inside its edge (COMP-293), as the menu panel's.",
+      "width": { "$value": 1 }
     }
   },
   "opacity": {

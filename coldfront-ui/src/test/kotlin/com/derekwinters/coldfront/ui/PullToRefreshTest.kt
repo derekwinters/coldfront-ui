@@ -147,10 +147,12 @@ class PullToRefreshTest {
         show(rows = 40)
         composeRule.onNode(hasScrollAction()).performScrollToIndex(39)
         val before = composeRule.onNodeWithText("Row 39").getUnclippedBoundsInRoot().top
-        drag(200.dp)
-        assertEquals("nothing pulled", 0, reported)
+        drag(200.dp, lift = false)
         val after = composeRule.onNodeWithText("Row 39").getUnclippedBoundsInRoot().top
         assertTrue("the list scrolled: Row 39 moved from $before to $after", after > before + 100.dp)
+        composeRule.onRoot().performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertEquals("nothing pulled", 0, reported)
     }
 
     // COMP-291: 96dp of the drag scrolls the list to its top, the rest pulls, and it reports.
