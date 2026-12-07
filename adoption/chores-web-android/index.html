@@ -1,0 +1,1628 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/adoption/chores-web-android/">
+      
+      
+        <link rel="prev" href="../simple-stretch/">
+      
+      
+        <link rel="next" href="../chores-web-frontend/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>chores-web-android - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chores-web-android" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              chores-web-android
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The theme">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-material-widgets-will-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Material widgets will see
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fixed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fixed values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The theme">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-material-widgets-will-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the Material widgets will see
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fixed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fixed values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chores-web-android">chores-web-android<a class="headerlink" href="#chores-web-android" title="Permanent link">&para;</a></h1>
+<p><strong>Accent:</strong> <code>blue</code></p>
+<p>The chores Android client draws Material 3 widgets themed by <code>ChoresTheme</code>
+(<code>ui/theme/ChoresTheme.kt</code>), which turns the household's palette from the backend's <code>/theme</code> API
+into a Material <code>ColorScheme</code>. Its fixed values — spacing, radii, sizes, motion, the component
+tier — come from the design-tokens Maven artifact (<code>com.derekwinters.chores:design-tokens:0.4.0</code>)
+through the <code>DesignTokens</code> object, which <code>ui/theme/Tokens.kt</code> re-exports as <code>Space</code>, <code>Corner</code>,
+<code>IconSize</code> and the rest. coldfront-ui replaces both halves: the colours with the shared theme every
+app draws, in an accent, through <code>ColdfrontTheme</code>, and the fixed values with <code>ChoresTokens</code>
+(<code>com.derekwinters.coldfront.ui.chores</code>), which carries design-tokens' objects under the same
+names, values and types (<a href="../../spec/tokens/#8-chores-kotlin-constants">Tokens §8</a>). So the app
+can drop design-tokens.</p>
+<h2 id="add-the-dependency">Add the dependency<a class="headerlink" href="#add-the-dependency" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../getting-started/#android-gradle">Getting started</a>. The app already declares a GitHub
+Packages repository for design-tokens in <code>settings.gradle.kts</code>, with the same <code>gpr.user</code>/<code>gpr.key</code>
+and <code>GITHUB_ACTOR</code>/<code>GITHUB_TOKEN</code> credentials; the coldfront-ui repository is a second one beside
+it, with its own URL.</p>
+<p>The app is newer than the library's floor in everything but Compose: it builds with AGP 9.2.1,
+Kotlin 2.4.0, <code>minSdk</code> 33 and <code>compileSdk</code> 37, but its Compose BOM is 2024.06.00. The library
+declares BOM 2024.12.01 as an <code>api</code> dependency, so Gradle resolves 2024.12.01 for the whole app.
+Raise the app's own BOM to match in the same change, so the build file says what is resolved.</p>
+<h2 id="the-theme">The theme<a class="headerlink" href="#the-theme" title="Permanent link">&para;</a></h2>
+<p>Every app draws from the same curated palettes and accents (<a href="../../spec/color/">Colour</a>). chores'
+own accent is <code>blue</code>, the default (the launcher icon's blue, close to its dark primary <code>#3574B3</code>).
+A household's theme chooses a library palette and an accent
+(<a href="../../spec/color/#8-chores-palettes">Colour §8</a>); the app keeps holding the choice, from
+<code>/theme</code>, and passes it to <code>ColdfrontTheme</code>.</p>
+<table>
+<thead>
+<tr>
+<th>chores-web-android today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChoresTheme(themeOption) { … }</code> in <code>ui/ChoresApp.kt</code></td>
+<td><code>ColdfrontTheme(accent = …, palette = …) { … }</code>, with both from the <code>ThemeOption</code> as below</td>
+</tr>
+<tr>
+<td>A resolved <code>ThemeOption</code>: its nine hex colours to a <code>lightColorScheme</code>/<code>darkColorScheme</code>, light when the background's luminance is above 0.5</td>
+<td><code>palette</code> and <code>accent</code> by the theme's <code>id</code>: <code>dark</code> → <code>ColdfrontPalette.Navy</code>; <code>light</code> → <code>ColdfrontPalette.Light</code>; <code>charcoal</code> → <code>ColdfrontPalette.Dark</code>; <code>paper</code> → <code>ColdfrontPalette.Paper</code> with <code>ColdfrontAccent.Gold</code>; <code>pink</code> → <code>ColdfrontPalette.Pink</code> with <code>ColdfrontAccent.Pink</code>; <code>frog</code> → <code>ColdfrontPalette.Frog</code> with <code>ColdfrontAccent.Green</code>; the rest in <code>ColdfrontAccent.Blue</code>. A custom theme (any other <code>id</code>): <code>ColdfrontPalette.Dark</code> or <code>.Light</code> by the same luminance rule (<code>darkTheme = parseHexColor(themeOption.background).luminance() &lt;= 0.5f</code> with the default <code>System</code> palette), and <code>ColdfrontAccent.Default</code></td>
+</tr>
+<tr>
+<td>No theme yet (<code>themeOption == null</code>): <code>tokenDefaultColorScheme()</code>, design-tokens' dark set</td>
+<td><code>ColdfrontTheme(palette = ColdfrontPalette.Navy)</code>, chores' dark as its default dark</td>
+</tr>
+<tr>
+<td><code>LocalThemeOption.current?.success</code> / <code>.warning</code> / <code>.error</code> / <code>.primary</code> / <code>.secondary</code>, parsed at each call site</td>
+<td><code>ColdfrontTheme.colors.success</code> / <code>.warning</code> / <code>.destructive</code> / <code>.accent</code> / <code>.neutral</code></td>
+</tr>
+<tr>
+<td><code>pointsColor()</code></td>
+<td><code>ColdfrontTheme.colors.points</code></td>
+</tr>
+<tr>
+<td><code>DesignTokens.ColorDark.SUCCESS</code>, <code>.WARNING</code> (<code>SettingsBanner.kt</code>, which becomes a <code>Banner</code> below, and <code>ActivityLogScreen.kt</code>)</td>
+<td><code>ColdfrontTheme.colors.success</code>, <code>.warning</code>, which follow the mode rather than staying dark</td>
+</tr>
+<tr>
+<td>The theme screens' swatches (<code>ThemeOptionCard</code>, <code>ThemePreferenceScreen</code>)</td>
+<td>the palette's and accent's colours, <code>ColdfrontAccent.theme(darkTheme, palette)</code>'s <code>bg</code>, <code>chip</code> and <code>accent</code>, if they show what a choice looks like</td>
+</tr>
+</tbody>
+</table>
+<p>What visibly changes (<a href="../../spec/color/#7-values">Colour §7</a>): <code>frog</code>'s page goes from <code>#1B4D2E</code> to
+a near-black green <code>#07140C</code> with <code>#183A22</code> cards; <code>paper</code>'s page is its white <code>#FBF9F5</code> with
+<code>#F5F0E9</code> cards (its cream <code>#F0EDE6</code> becomes the divider colour); <code>dark</code> keeps its navy surfaces and
+<code>pink</code> its white and pinks; <code>light</code> and <code>charcoal</code> become the library's Light and Dark. Text and
+status colours are the library's for each mode in every palette (<code>charcoal</code>'s grey statuses and
+<code>pink</code>'s and <code>frog</code>'s light reds go). The dark blue is <code>#5B9FE0</code> rather than <code>#3574B3</code>, with dark
+text on it rather than white.</p>
+<h3 id="what-the-material-widgets-will-see">What the Material widgets will see<a class="headerlink" href="#what-the-material-widgets-will-see" title="Permanent link">&para;</a></h3>
+<p><code>ColdfrontTheme</code> maps the roles onto Material 3 underneath, but not the way <code>ChoresTheme</code> does.
+<code>ChoresTheme</code> set <code>surface</code> to the palette's <code>surface</code>, <code>surfaceVariant</code> to <code>surface2</code>, and
+<code>secondary</code> and <code>tertiary</code> to <code>secondary</code> and <code>accent</code>. The library sets <code>surface</code> to <code>bg</code>,
+<code>surfaceVariant</code> to <code>chip</code> (the palette's), and leaves <code>secondary</code> and <code>tertiary</code> at
+Material's baseline. So while the screens are still Material widgets, those that read <code>surface</code>,
+<code>secondary</code> or <code>tertiary</code> from Material's theme will change colour after the swap. Which ones do
+depends on each widget's Material defaults, and this guide has not gone through them one by one:
+compare the Roborazzi snapshots (<code>app/src/test/snapshots/</code>) before and after.</p>
+<h2 id="the-components">The components<a class="headerlink" href="#the-components" title="Permanent link">&para;</a></h2>
+<p>The app is built almost entirely from Material widgets. Those the library has a counterpart for:</p>
+<table>
+<thead>
+<tr>
+<th>chores-web-android today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AlertDialog</code> (17 uses, among them <code>CompleterPickerDialog</code>, <code>ChoreFiltersDialog</code>, the theme and user dialogs)</td>
+<td><code>AlertDialog</code>, where the body is text or a library input</td>
+</tr>
+<tr>
+<td><code>DatePickerDialog</code> with <code>DatePicker</code> (Next Due in <code>ChoreFormScreen</code>, <code>DateFilterField</code>'s start and end in <code>ActivityLogScreen</code>), from an ISO date or none, with OK and Cancel</td>
+<td><code>AlertDialog(title = label, confirmText = "OK", cancelText = "Cancel", onConfirm = { onValueChange(pending.toString()); showDatePicker = false }, …, content = { DatePicker(pending, { pending = it }, "Day", "Month", "Year") })</code>, with <code>pending</code> starting at <code>LocalDate.parse(value)</code> or, with no date or an unparseable one, today. The UTC-midnight millisecond conversion goes (<a href="../../spec/components/#23-date-and-time-pickers">COMP-240</a>). A drum always shows a date, so there is no "no selection": OK with nothing set now sets the date shown, and Cancel still sets nothing. The chore form's Today has no third dialog action; a <code>TextButton("Today")</code> in the content can set <code>pending</code> to today, which OK then commits</td>
+</tr>
+<tr>
+<td><code>Switch</code></td>
+<td><code>Toggle</code></td>
+</tr>
+<tr>
+<td><code>FilterChip</code></td>
+<td><code>ChoiceChips</code></td>
+</tr>
+<tr>
+<td><code>TopAppBar</code> in <code>ChoresAuthenticatedScaffold</code> (<code>ChoresApp</code>): the household's name over the screen's label, the avatar in the navigation-icon slot, the bell and, on the chore list, Add chore</td>
+<td>each screen's <code>ScreenHeader</code>, through its layout: <code>ListLayout(title = currentLabel, overline = appTitle ?: stringResource(R.string.app_name), actions = listOfNotNull(account, bell, addChore.takeIf { isChoresListScreen })) { … }</code> (<a href="../../spec/components/#11-screen-header">COMP-104</a>). The screen's label becomes the title, in <code>Title</code>, and the household's name the overline above it, one line of <code>Meta</code> in <code>dim</code>, so the brand serif and its size tokens leave the bar. The avatar moves from the start to the first action: <code>ScreenHeaderAction.Icon(Icons.Filled.Person, "Account", onClick = { userMenuExpanded = true }, menu = ScreenHeaderMenu(userMenuExpanded, onDismissRequest = { userMenuExpanded = false }) { /* Signed in as, divider, Log out */ })</code> (<a href="../../spec/components/#11-screen-header">COMP-107</a>); its letter in a <code>tertiary</code> circle is not an icon, so it becomes the person icon, the name staying in the menu's "Signed in as" line. Add chore is <code>ScreenHeaderAction.Icon(Icons.Filled.Add, stringResource(R.string.add_chore)) { navController.navigate("chores/new") }</code></td>
+</tr>
+<tr>
+<td><code>IconButton</code>, and the app's <code>ChoreActionIconButton</code> (<code>ui/chores/ChoreListScreen.kt</code>)</td>
+<td><code>StatusIconButton</code></td>
+</tr>
+<tr>
+<td><code>Button</code>, <code>OutlinedButton</code></td>
+<td><code>PrimaryButton</code>, <code>SecondaryButton</code></td>
+</tr>
+<tr>
+<td><code>TextButton</code> on a screen or in a dialog's content: History, Mark as read, Clear filters, Previous and Next (<code>ActivityLogScreen</code>, <code>AuthLogScreen</code>, <code>PointsLogScreen</code>), View full log, Check now, the settings rows that open another screen, the releases links, Retry (<code>AuthGateScreen</code>), Cancel on <code>ChoreFormScreen</code> and <code>LoginScreen</code>, Delete user and Delete theme</td>
+<td><code>TextButton(text, onClick, enabled = …)</code>, with <code>fg</code> text rather than Material's <code>primary</code></td>
+</tr>
+<tr>
+<td><code>TextButton</code> with <code>textButtonColors(contentColor = error)</code>: Delete entry and its confirmation's Delete (<code>PointsLogScreen</code>)</td>
+<td><code>TextButton("Delete entry", …)</code>, which takes no colour (<code>destructive</code> text fails 4.5:1 on a dialog's <code>chip</code>), and the confirmation's Delete as <code>AlertDialog</code>'s affirmative with <code>isConfirmDestructive = true</code></td>
+</tr>
+<tr>
+<td><code>TextButton</code> as an <code>AlertDialog</code>'s <code>confirmButton</code> and <code>dismissButton</code></td>
+<td><code>AlertDialog</code>'s <code>confirmText</code> and <code>cancelText</code>: the affirmative is a filled <code>PrimaryButton</code> (<code>DestructiveButton</code> for a deletion) and Cancel is <code>dim</code> text</td>
+</tr>
+<tr>
+<td><code>TextButton</code> holding a count over a caption: Due now and Due soon (<code>DashboardScreen</code>)</td>
+<td>not a text button: a tile, which stays the app's own with <code>DashboardUserCard</code></td>
+</tr>
+<tr>
+<td><code>FloatingActionButton</code></td>
+<td><code>FabIconButton</code></td>
+</tr>
+<tr>
+<td><code>OutlinedTextField</code> for text: names, the server address (<code>KeyboardType.Uri</code> and a placeholder), the user and theme dialogs</td>
+<td><code>TextField</code>, with the <code>label</code> as its <code>contentDescription</code> and, where the screen needs a visible name, an <code>AppText</code> above it; <code>keyboardType</code> and <code>placeholder</code> carry over</td>
+</tr>
+<tr>
+<td><code>OutlinedTextField</code> for digits (every N days, day of month, month, the offline-alert days)</td>
+<td><code>NumberField</code></td>
+</tr>
+<tr>
+<td><code>Checkbox</code> with its <code>Text</code> in a <code>Row</code>: <code>ChoreFiltersDialog</code>'s private <code>CheckboxRow</code> (the assignees), Every other week (<code>ChoreFormScreen</code>), Require authentication (<code>SetupScreen</code>)</td>
+<td><code>CheckboxRow(checked, onCheckedChange, label, enabled = …)</code>; the whole row takes the tap, so the dialog's own <code>CheckboxRow</code> and its <code>selectable</code> go. Setup's hint under the box stays an <code>AppText</code></td>
+</tr>
+<tr>
+<td><code>RadioButton</code> rows stacked one per option: <code>ChoreFiltersDialog</code>'s <code>RadioRow</code>s (state, due within, enabled status, schedule and assignment type), <code>CompleterPickerDialog</code>'s people</td>
+<td>one <code>RadioGroup(options, selectedIndex, onSelect)</code> per question, with its section label an <code>AppText</code> above it; an "All" choice is an option like any other</td>
+</tr>
+<tr>
+<td><code>RadioGrid</code> and <code>RadioGridCell</code> (<code>ChoreFormScreen</code>'s assignment and schedule types, three to a row), the Skip and Delay pair</td>
+<td><code>RadioGroup(…, columns = 3)</code> and <code>RadioGroup(listOf("Skip", "Delay"), …, columns = 2)</code>; <code>enabled = !isSaving</code> is the group's</td>
+</tr>
+<tr>
+<td><code>Divider(modifier = Modifier.padding(…))</code> between settings sections (<code>SettingsScreen</code>, <code>SettingsGeneralScreen</code>, <code>SettingsAuthScreen</code>, <code>SettingsAboutScreen</code>, <code>SettingsChoresScreen</code>, <code>SettingsNotificationsScreen</code>, <code>DataSettingsScreen</code>), <code>HorizontalDivider()</code> above an expanded chore's details (<code>ChoreListScreen</code>)</td>
+<td><code>HorizontalDivider(modifier = Modifier.padding(…))</code>, the same padding; it is <code>line</code> (<code>surface2</code>) instead of Material's baseline <code>outlineVariant</code>, so it is much fainter, faintest in the light set (1.03:1 on <code>background</code>), as chores' web app draws its lines</td>
+</tr>
+<tr>
+<td><code>Card</code> with <code>Modifier.clickable</code> and its content padded <code>Space.md</code> or <code>Space.lg</code>: the chore row (<code>ChoreListScreen</code>), the activity log entry, the points log entry, the dashboard's person (<code>DashboardScreen</code>)</td>
+<td><code>Card(modifier, onClick = …) { … }</code>, the padding dropped (the card pads <code>spacing.md</code>, 12dp, so the dashboard's 16dp cards draw tighter); the ripple follows the corners and the card is one button read by its text. The outer <code>padding</code> stays the caller's</td>
+</tr>
+<tr>
+<td><code>Card</code> without a click: <code>AuthLogRow</code>, the user rows (<code>UserManagementScreen</code>, whose edit area and delete button keep their own taps), <code>UserDetailScreen</code>'s stats and redemptions, <code>ChoresStatsPanel</code></td>
+<td><code>Card(modifier) { … }</code>, the padding dropped; <code>surfaceVariant</code> (<code>surface2</code>) on the stats panel becomes <code>chip</code> (<code>surface</code>), the fill chores' web app gives cards</td>
+</tr>
+<tr>
+<td><code>ThemeOptionCard</code> (<code>ThemePreferenceScreen</code>) and <code>ThemeRow</code> (<code>ThemeAdminScreen</code>): a <code>Card</code> with <code>Modifier.clickable</code>, the chosen or active one lifted by a <code>shadow</code></td>
+<td><code>Card(Modifier.fillMaxWidth(), onClick = …, selected = isChosen) { … }</code> holding the same name and swatches: flat, the chosen one outlined in <code>accent</code> instead of a shadow, and read as selected or not selected (<a href="../../spec/components/#19-divider-and-card">COMP-187, COMP-188</a>). The swatches stay the app's; <code>ThemeRow</code>'s Copy and Edit buttons keep their own taps</td>
+</tr>
+<tr>
+<td><code>NotificationRow</code> (<code>NotificationLogScreen</code>): a <code>Card</code> with its own shape, an unread row filled <code>accent</code> at <code>unreadFillAlpha</code> with an <code>accent</code> bar at its start</td>
+<td><code>Card(Modifier.fillMaxWidth(), selected = notification.isUnread) { … }</code>: every row <code>chip</code> with the card's corners, an unread one outlined in <code>accent</code>, a visible change. The unread dot, the bold title and Mark as read stay, and say it to a screen reader (the card takes no tap); the bar, the fill and <code>notificationLogRowShape</code> go</td>
+</tr>
+<tr>
+<td><code>SettingsBanner(message, type)</code> (<code>SettingsAuthScreen</code>, <code>SettingsNotificationsScreen</code>, <code>DataSettingsScreen</code>): <code>error</code> or design-tokens' dark <code>success</code> at the tint opacity with a 1dp border and text in the same colour</td>
+<td><code>Banner(message, Modifier.padding(…), tone = if (type == BannerType.ERROR) BannerTone.Error else BannerTone.Success)</code>, in the same places: the resting fill with the tone's icon and <code>fg</code> text rather than a tint, which follows the mode, and announced when it appears (<a href="../../spec/components/#24-banner">§24</a>). Delete <code>SettingsBanner</code> and <code>BannerType</code>; the <code>ErrorBanner</code> and <code>SuccessBanner</code> test tags move to the call sites' modifiers</td>
+</tr>
+<tr>
+<td><code>Card</code> with <code>elevation = Elevations.level2</code> and <code>Space.xl</code> padding: the <code>LoginScreen</code> and <code>SetupScreen</code> panels</td>
+<td><code>Card(Modifier.widthIn(max = Sizes.formMax)) { … }</code>: flat, padded 12dp, a visible change; or <code>FormLayout</code> if the screen moves to one</td>
+</tr>
+<tr>
+<td><code>CircularProgressIndicator(Modifier.align(Alignment.Center))</code> while a screen loads (<code>DashboardScreen</code>, <code>ChoreListScreen</code>, <code>ActivityLogScreen</code>, <code>AuthLogScreen</code>, <code>PointsLogScreen</code>, <code>UserManagementScreen</code>, <code>UserDetailScreen</code>, <code>ThemeAdminScreen</code>, <code>ThemePreferenceScreen</code>, <code>NotificationLogScreen</code> and every settings screen), and the bare one in <code>ChoreFormScreen</code> and above <code>DbReadinessGate</code>'s caption</td>
+<td><code>LoadingSpinner(Modifier.align(Alignment.Center))</code>, or <code>LoadingSpinner()</code>: the same 40dp, in <code>accent</code> on a <code>chip</code> track (Material drew no track), and announced as in progress (<a href="../../spec/components/#20-progress-bar-and-loading-spinner">COMP-194, COMP-195</a>)</td>
+</tr>
+<tr>
+<td><code>CircularProgressIndicator(Modifier.padding(end = Space.sm))</code> in an expanded chore row in place of its action buttons (<code>ChoreListScreen</code>)</td>
+<td><code>LoadingSpinner(Modifier.padding(end = Space.sm))</code>; inside the chore row's <code>Card</code> its track is <code>bg</code> (COMP-192)</td>
+</tr>
+<tr>
+<td><code>CircularProgressIndicator</code> inside a <code>Button</code> before its label while a form saves or a login checks (<code>ChoreFormScreen</code>, <code>SettingsScreen</code>, <code>SettingsGeneralScreen</code>, <code>SettingsAuthScreen</code>, <code>SettingsAboutScreen</code>, <code>SettingsChoresScreen</code>, and at <code>IconSize.sm</code> in <code>LoginScreen</code>, <code>SetupScreen</code> and <code>AuthGateScreen</code>)</td>
+<td><code>PrimaryButton("Save", onClick, enabled = !isSaving)</code> with <code>if (isSaving) LoadingSpinner()</code> beside it in a <code>Row</code>: the library's buttons draw text only, so the spinner moves out of the button, at 40dp. Material drew it in <code>primary</code> on the <code>primary</code> fill, where it barely showed</td>
+</tr>
+<tr>
+<td><code>LinearProgressIndicator(progress, Modifier.fillMaxWidth(), color = trendColor(trend), trackColor = Color.Transparent)</code> in <code>DashboardScreen</code>'s <code>ProgressRow</code></td>
+<td><code>ProgressBar(progress, Modifier.padding(top = Space.xs))</code>: <code>accent</code> on a <code>bg</code> track inside the person's <code>Card</code> (COMP-192). The bar takes no colour, so the trend stays on the value above it (<code>AppText(…, color = …)</code> in <code>success</code>, <code>warning</code> or <code>destructive</code>), and the bar no longer repeats it, a visible change</td>
+</tr>
+<tr>
+<td><code>DropdownMenu</code> and <code>DropdownMenuItem</code> in a <code>Box</code> with its trigger: the user menu under the avatar (<code>ChoresApp</code>, which moves into the header's account action, above), the state and due-within filters (<code>ChoreListScreen</code>)</td>
+<td><code>DropdownMenu(expanded, onDismissRequest = { expanded = false }) { … }</code> in the same <code>Box</code>, and <code>DropdownMenuItem(text, onClick = { …; expanded = false })</code>: the menu never closes itself, as before. A flat <code>chip</code> panel with a <code>dim</code> outline replaces Material's shadow (<a href="../../spec/components/#21-dropdown-menu-and-select-field">COMP-200</a>); a filter's current value can be marked with <code>checked = value == current</code></td>
+</tr>
+<tr>
+<td>The user menu's "Signed in as" <code>Text</code> in <code>labelMedium</code> and <code>onSurfaceVariant</code>, its <code>HorizontalDivider()</code>, and Log out's <code>leadingIcon = { Icon(Icons.Filled.Logout, null) }</code></td>
+<td><code>AppText("Signed in as …", role = TextRole.Meta, modifier = Modifier.padding(horizontal = ColdfrontTheme.spacing.lg, vertical = ColdfrontTheme.spacing.sm))</code>, the library's <code>HorizontalDivider()</code>, and <code>DropdownMenuItem(…, leadingIcon = Icons.Filled.Logout)</code>: the item takes the <code>ImageVector</code> and tints it <code>fg</code></td>
+</tr>
+<tr>
+<td>The assignee filter's items with <code>leadingIcon = if (checked) { CheckCircle } else null</code>, kept open across taps</td>
+<td><code>DropdownMenuItem(assignee, onClick = { … }, checked = assignee in filters.assignees)</code>: a check in <code>fg</code>, and the labels line up because an unchecked item keeps the slot; a screen reader hears a checkbox and its state, which the icon did not say. The menu stays open as before, since only the caller closes it</td>
+</tr>
+<tr>
+<td>The assignee filter's placeholder item with <code>onClick = {}</code> when there are no assignees</td>
+<td><code>DropdownMenuItem("…", onClick = {}, enabled = false)</code>, drawn and announced as disabled</td>
+</tr>
+<tr>
+<td>A read-only <code>OutlinedTextField</code> with <code>Modifier.clickable</code> over a <code>DropdownMenu</code>: Timezone (<code>SettingsGeneralScreen</code>) and Due Time Hour (<code>SettingsChoresScreen</code>); the <code>OutlinedButton</code> over one in <code>PollIntervalPicker</code> (<code>SettingsNotificationsScreen</code>)</td>
+<td><code>SelectField(options.map { it.displayLabel }, selectedIndex = options.indexOf(current), onSelect = { i -&gt; draft = draft.copy(…) }, contentDescription = "Timezone")</code>, its visible name an <code>AppText</code> above as now. The field opens its own menu as wide as itself with the current value checked and closes it on a choice, so the <code>expanded</code> state, the <code>Box</code> and the swallowed-tap workaround go. <code>PollIntervalPicker</code>'s <code>"$minutes minutes"</code> fallback for a value not in the list has no place: a field shows one of its options</td>
+</tr>
+<tr>
+<td><code>NavigationBar</code> in <code>ChoresAuthenticatedScaffold</code>'s <code>bottomBar</code> (<code>ChoresApp</code>), a <code>NavigationBarItem</code> per visible destination with <code>selected = isCurrent(destination)</code></td>
+<td><code>NavigationBarLayout(visibleDestinations.map { NavigationBarItem(stringResource(it.labelRes), it.icon, badge = …) }, selectedIndex = visibleDestinations.indexOfFirst(::isCurrent).takeIf { it &gt;= 0 }, onSelect = { i -&gt; navController.navigate(visibleDestinations[i].route) { … } }) { NavHost(…) }</code> around the <code>NavHost</code>: four or five items, none selected on Notifications. The layout insets the bar and consumes the bottom inset, so the <code>innerPadding</code> the <code>Scaffold</code> passed for the bar goes (<a href="../../spec/components/#22-navigation-bar-and-badges">COMP-220</a>). The bar is <code>chip</code> (<code>surface</code>) with an <code>accent</code> (<code>primary</code>) indicator rather than Material's <code>surfaceContainer</code> and <code>secondaryContainer</code>. From 600dp wide (a tablet, a phone on its side) the same layout draws a rail down the start edge instead, a visible change from today's bar at every width (<a href="../../spec/components/#22-navigation-bar-and-badges">COMP-231</a>)</td>
+</tr>
+<tr>
+<td>The Chores item's <code>BadgedBox</code> with <code>Badge { Text(dueNowCount.toString()) }</code> and its <code>semantics { contentDescription = … }</code>, while <code>dueNowCount &gt; 0</code></td>
+<td><code>badge = if (dueNowCount &gt; 0) Badge.Count(dueNowCount, stringResource(R.string.chores_due_now_badge_description, dueNowCount)) else null</code>: the description is required, the bare number is not read, and a count above 99 shows 99+</td>
+</tr>
+<tr>
+<td>The top bar's notification bell, an <code>IconButton</code> with the same <code>BadgedBox</code> while <code>notificationUnreadCount &gt; 0</code></td>
+<td>a header action, <code>ScreenHeaderAction.Icon(Icons.Filled.Notifications, bellDescription, onClick = …, badge = if (notificationUnreadCount &gt; 0) Badge.Count(notificationUnreadCount, badgeDescription) else null)</code> (<a href="../../spec/components/#11-screen-header">COMP-106</a>)</td>
+</tr>
+<tr>
+<td><code>FilterGroupIconButton</code> (<code>ChoreListScreen</code>): an <code>IconButton</code> with a bare <code>Badge()</code> on the icon, tinted <code>primary</code>, while a filter in the group is set</td>
+<td><code>StatusIconButton(icon, contentDescription, onClick, badge = if (active) Badge.Dot("Filter set") else null)</code>: the dot needs a description, and the icon stays <code>fg</code> (the dot is the state)</td>
+</tr>
+<tr>
+<td>The Even days only and Odd days only <code>RadioButton</code>s, where a tap on the selected one clears it</td>
+<td><code>RadioGroup(listOf("Even days only", "Odd days only"), selectedIndex = …, columns = 2, onSelect = { i -&gt; … })</code>: a tap on the selected option is reported too (COMP-176), so the app keeps clearing it to <code>null</code>, and <code>selectedIndex = null</code> shows neither</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-fixed-values">The fixed values<a class="headerlink" href="#the-fixed-values" title="Permanent link">&para;</a></h2>
+<p>chores-web-android reads 56 of <code>DesignTokens</code>' constants that are not colours, almost all in
+<code>ui/theme/Tokens.kt</code> (<code>Space</code>, <code>Corner</code>, <code>IconSize</code>, <code>AvatarSize</code>, <code>Elevations</code>, <code>StrokeWidth</code>,
+<code>Sizes</code>, <code>TokenAlpha</code>, <code>elevationForLevel</code>, <code>PillBadgeTokens</code>, <code>ChoreRowTokens</code>, <code>CardTokens</code>,
+<code>TopBarTokens</code>, <code>NotificationTokens</code>, <code>pillShape</code> and the other shapes), and the rest in
+<code>ui/ChoresApp.kt</code> (<code>Motion.DURATION_LG</code> and <code>SCALE_IN_START</code> for the navigation transitions, the
+brand title's size and letter spacing).</p>
+<table>
+<thead>
+<tr>
+<th>chores-web-android today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import com.derekwinters.chores.tokens.DesignTokens</code></td>
+<td><code>import com.derekwinters.coldfront.ui.chores.ChoresTokens</code></td>
+</tr>
+<tr>
+<td><code>DesignTokens.Space</code>, <code>.Radius</code>, <code>.Stroke</code>, <code>.Elevation</code>, <code>.Motion</code>, <code>.Size</code>, <code>.Icon</code>, <code>.Avatar</code>, <code>.Alpha</code>, <code>.Typography</code>, <code>.Component</code></td>
+<td><code>ChoresTokens.Space</code> … <code>ChoresTokens.Component</code>: the same constant names, values and types</td>
+</tr>
+<tr>
+<td><code>DesignTokens.ColorDark.*</code>, <code>.ColorLight.POINTS</code>, <code>.BRAND</code></td>
+<td>not carried: the colours come from <code>ColdfrontTheme.colors</code> (above), or <code>ColdfrontAccent.Blue.theme(darkTheme)</code> where a fixed set is meant outside composition</td>
+</tr>
+<tr>
+<td><code>DesignTokens.FontWeight</code></td>
+<td>not read by the app, so not carried</td>
+</tr>
+</tbody>
+</table>
+<p><code>Tokens.kt</code> keeps its accessors and only changes where they read from, so nothing the app draws
+changes. These are chores' own values: <code>ColdfrontTheme.spacing</code> is the shared scale the library's
+components use, which differs from chores' <code>Space</code> (<code>xl</code> is 20 there, 24 here), so keep reading
+<code>Space</code> from <code>ChoresTokens</code> on the app's own screens.</p>
+<h2 id="gaps">Gaps<a class="headerlink" href="#gaps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>The text fields <code>TextField</code> does not cover</strong> (<a href="../../spec/components/#17-text-field">Text field</a>):
+  the password fields in <code>LoginScreen</code> and <code>SetupScreen</code> (<code>PasswordVisualTransformation</code>; a password
+  keyboard fails in <code>TextField</code>), the theme editor's <code>isError</code> on an invalid hex colour, and the
+  read-only fields with a date-picker icon (<code>ChoreFormScreen</code>, <code>ActivityLogScreen</code>): the dialog
+  they open is <code>AlertDialog</code> with a <code>DatePicker</code> (above), but the field itself, a date shown
+  read-only with a calendar <code>IconButton</code> that opens it, stays the app's <code>OutlinedTextField</code>. The
+  read-only fields that open a menu are <code>SelectField</code>s.</li>
+<li><strong>The navigation transitions</strong>: the fade-through between destinations stays the app's
+  <code>NavHost</code>'s, inside <code>NavigationBarLayout</code>.</li>
+<li><strong>Households' own themes.</strong> The theme admin screens save palettes of any nine colours, which the
+  curated palettes have no place for. Which palette and accent a saved custom theme maps to (the
+  table above falls back by luminance), or whether the editor becomes a palette and accent
+  picker, is a decision for chores' owner, with the backend's <code>/theme</code> API that stores them.</li>
+<li><strong>The app's own components</strong>: <code>PillBadge</code>, <code>DashboardCard</code>, <code>DashboardUserCard</code>, the theme
+  swatches and the theme admin editor stay the app's.</li>
+</ul>
+<h2 id="migration-order">Migration order<a class="headerlink" href="#migration-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The dependency and the BOM.</strong> Add coldfront-ui beside design-tokens and raise the Compose BOM
+   to 2024.12.01; build and compare the snapshots before anything else changes.</li>
+<li><strong>The theme.</strong> Replace <code>ChoresTheme</code>'s body with <code>ColdfrontTheme(accent = …, palette = …)</code>
+   chosen from the <code>ThemeOption</code> as above, or <code>ColdfrontTheme(palette = ColdfrontPalette.Navy)</code>
+   while no theme is resolved. Replace the
+   <code>LocalThemeOption</code> colour lookups and <code>pointsColor()</code> with <code>ColdfrontTheme.colors</code>, then delete
+   <code>tokenDefaultColorScheme</code>, <code>pointsColor</code> and <code>LocalThemeOption</code> (the theme screens still need
+   <code>ThemeOption</code> itself, and <code>parseHexColor</code> for their swatches). Re-record the snapshots and look
+   at every change, especially to surfaces.</li>
+<li><strong>Controls the library covers</strong>, screen by screen: toggles, chips, checkboxes and radio
+   buttons (the filters and completer dialogs, the chore form's types and constraints), icon
+   buttons, dialogs whose body is text or library inputs (the date pickers' dialogs among them), dividers, cards (the log rows, the
+   chore rows, the dashboard and user cards, and the theme options, theme rows and notification
+   rows as selected cards), the settings banners as <code>Banner</code>s, progress (the loading spinners, the saving
+   buttons and the dashboard's points bars), and menus (the user menu, the chore-list filter
+   menus, and the timezone, due-hour and poll-interval fields as <code>SelectField</code>s), the bottom
+   navigation bar as <code>NavigationBarLayout</code> around the <code>NavHost</code>, the top bar as each screen's
+   <code>ScreenHeader</code> (the account menu, the bell and Add chore as its actions), and the badges on its
+   Chores item, the bell and the filter buttons.</li>
+<li><strong>The fixed values and design-tokens.</strong> Point <code>Tokens.kt</code>, <code>ChoresApp.kt</code> and their tests at
+   <code>ChoresTokens</code> instead of <code>DesignTokens</code> (an import and a name, nothing else), move any
+   remaining <code>DesignTokens.Color*</code> reads to the theme, then remove the design-tokens dependency
+   and its GitHub Packages repository from <code>settings.gradle.kts</code>.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

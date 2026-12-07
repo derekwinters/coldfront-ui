@@ -1,0 +1,1483 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/adoption/chores-web-frontend/">
+      
+      
+        <link rel="prev" href="../chores-web-android/">
+      
+      
+        <link rel="next" href="../vocabulary/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>chores-web-frontend - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chores-web-frontend" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              chores-web-frontend
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-water/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-visibly-changes-in-the-package-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What visibly changes in the package switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shared-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The shared theme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-composite-gallery-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The composite gallery job
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-visibly-changes-in-the-package-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What visibly changes in the package switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shared-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The shared theme
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-composite-gallery-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The composite gallery job
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chores-web-frontend">chores-web-frontend<a class="headerlink" href="#chores-web-frontend" title="Permanent link">&para;</a></h1>
+<p><strong>Accent:</strong> <code>blue</code></p>
+<p>The chores web client (React, Vite, MUI) takes its CSS custom properties, its token module and its
+six palettes from the design-tokens package, <code>@derekwinters/design-tokens</code> 0.4.0, installed from a
+GitHub Release tarball of <code>chores-web-design-tokens</code>. coldfront-ui supersedes that package and
+ships the same files under its <code>chores</code> subpath, the same apart from the generated-file banner
+and the divergences TOK-066 lists (decision 23 in #1,
+<a href="../../spec/tokens/#5-chores-design-tokens-040-layer">Tokens §5</a>), so switching is a change of package and of
+import paths. One thing renders differently, the light red (below); everything else is the same,
+and the app's visual baselines are the check.</p>
+<p>That switch is the first of two steps. Since #72 every app draws the same theme, chores included,
+and the colours under the <code>chores</code> subpath are deprecated: they are design-tokens 0.4.0's palettes,
+kept only so the package switch changes nothing, and a later release removes them
+(<a href="../../spec/tokens/#5-chores-design-tokens-040-layer">Tokens §5</a>). The second step moves the app's
+colour onto the shared theme (<a href="#the-shared-theme">below</a>).</p>
+<h2 id="what-visibly-changes-in-the-package-switch">What visibly changes in the package switch<a class="headerlink" href="#what-visibly-changes-in-the-package-switch" title="Permanent link">&para;</a></h2>
+<p>The light red is darker: <code>error</code> <code>#d32f2f</code> → <code>#cd2b2b</code>, in the <code>paper</code> palette of <code>themes.json</code>
+(the app's default, <code>DEFAULT_THEME_COLORS</code>) and in <code>color.light</code> of the token module. design-tokens'
+red reached 4.26:1 on <code>paper</code>'s background, short of the 4.5:1 text needs; <code>#cd2b2b</code> reaches 4.52:1
+(4.98:1 on <code>surface</code>), with the same hue (decision 76 in #1). In the <code>paper</code> theme that is everything drawn
+in <code>var(--error)</code> or <code>rgba(var(--error-rgb), …)</code>: the chore list's "due" badge and delete links,
+form and action-panel error messages and their borders, error toasts, and the delete actions in
+user management and theme settings, and export/import's error notices. The dark theme, <code>tokens.css</code> (the dark set) and the other five
+palettes do not change.</p>
+<p>The backend's own copy of the palettes (<code>app/data/themes.json</code>) is what <code>/theme</code> serves a household,
+so a household on <code>paper</code> sees the new red only once that copy is updated to coldfront-ui's
+<code>themes.json</code> too.</p>
+<p>The web package carries tokens only, no components (decision 3 in #1): the app keeps its own React
+components and MUI.</p>
+<h2 id="change-the-dependency">Change the dependency<a class="headerlink" href="#change-the-dependency" title="Permanent link">&para;</a></h2>
+<p>Replace the design-tokens entry in <code>package.json</code> with the coldfront-ui tarball URL that
+<a href="../../getting-started/#web-npm">Getting started</a> shows. The package name changes too, from
+<code>@derekwinters/design-tokens</code> to <code>@derekwinters/coldfront-ui</code>, so remove the old entry rather than
+editing its URL, and let <code>npm install</code> rewrite <code>package-lock.json</code>. The tarball installs with no
+credentials, in the <code>Dockerfile</code>'s <code>npm install</code> as in CI's <code>npm ci</code>.</p>
+<h2 id="change-the-imports">Change the imports<a class="headerlink" href="#change-the-imports" title="Permanent link">&para;</a></h2>
+<p>Every import of the old package becomes the same file under <code>@derekwinters/coldfront-ui/chores</code>:</p>
+<table>
+<thead>
+<tr>
+<th>design-tokens 0.4.0</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@derekwinters/design-tokens</code> (<code>{ color }</code>)</td>
+<td><code>@derekwinters/coldfront-ui/chores</code></td>
+</tr>
+<tr>
+<td><code>@derekwinters/design-tokens/tokens.css</code></td>
+<td><code>@derekwinters/coldfront-ui/chores/tokens.css</code></td>
+</tr>
+<tr>
+<td><code>@derekwinters/design-tokens/themes.json</code></td>
+<td><code>@derekwinters/coldfront-ui/chores/themes.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>The package root, <code>@derekwinters/coldfront-ui</code>, is the shared tokens every app uses, not chores';
+the <code>/chores</code> is needed on every import.</p>
+<p>The files that import it:</p>
+<ul>
+<li><code>src/index.css</code> — <code>@import "@derekwinters/design-tokens/tokens.css"</code>.</li>
+<li><code>src/utils/theme.js</code> — <code>color</code> and <code>themes</code> (the <code>paper</code> default, and the light or dark text set
+  <code>applyTheme</code> picks by the background's brightness).</li>
+<li><code>src/components/MUIDatePicker.jsx</code> — <code>color</code> as <code>tokenColor</code>, the date picker's fallbacks.</li>
+<li><code>.storybook/preview.js</code> — <code>themes</code>, for the stories' theme switcher.</li>
+<li><code>src/__tests__/designTokens.test.js</code> — imports <code>themes</code> and <code>color</code>, and asserts the package name
+  in two places: that <code>index.css</code> imports <code>@derekwinters/design-tokens/tokens.css</code>, and that
+  <code>MUIDatePicker.jsx</code> mentions <code>@derekwinters/design-tokens</code>. Change those expectations to the new
+  paths in the same change: the test still guards that the token layer comes from the package.</li>
+</ul>
+<p>Comments name the old package too (<code>stylelint.config.mjs</code>, <code>NotificationBell.css</code> and <code>.jsx</code>,
+<code>pages/Notifications.css</code>, the stories, <code>docs/visual-regression.md</code>); they are worth updating so
+the next reader finds the right repository.</p>
+<h2 id="the-shared-theme">The shared theme<a class="headerlink" href="#the-shared-theme" title="Permanent link">&para;</a></h2>
+<p>The app's colours become the library's palettes, <code>@derekwinters/coldfront-ui/colors.css</code>
+(<code>--color-bg</code>, <code>--color-fg</code>, <code>--color-accent</code>, …), with <code>data-theme</code> choosing the palette and
+<code>data-accent</code> the accent on <code>&lt;html&gt;</code> (<a href="../../theming/#on-the-web">Theming</a>). chores' own accent is
+<code>blue</code>, the default (the launcher icon's blue, close to chores' dark primary <code>#3574B3</code>), so the app
+sets no <code>data-accent</code> unless a household chooses another.</p>
+<p>Today <code>applyTheme</code> (<code>src/utils/theme.js</code>) writes nine slot variables (<code>--bg</code>, <code>--surface</code>,
+<code>--primary</code>, …) from the household's palette and picks the text set by the background's
+brightness. With the library each of chores' six themes is a library palette and an accent
+(<a href="../../spec/color/#8-chores-palettes">Colour §8</a>):</p>
+<table>
+<thead>
+<tr>
+<th>chores theme</th>
+<th><code>data-theme</code></th>
+<th><code>data-accent</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dark</code></td>
+<td><code>navy</code></td>
+<td>none (<code>blue</code>, the default)</td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td><code>light</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>paper</code> (the default, <code>DEFAULT_THEME_COLORS</code>)</td>
+<td><code>paper</code></td>
+<td><code>gold</code></td>
+</tr>
+<tr>
+<td><code>pink</code></td>
+<td><code>pink</code></td>
+<td><code>pink</code></td>
+</tr>
+<tr>
+<td><code>frog</code></td>
+<td><code>frog</code></td>
+<td><code>green</code></td>
+</tr>
+<tr>
+<td><code>charcoal</code></td>
+<td><code>dark</code> (or none)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code>applyTheme(colors)</code> becomes setting those two attributes from the theme's <code>id</code>, and the text set
+by brightness goes: each palette carries its own <code>fg</code> and <code>dim</code>. What visibly changes: the four
+palettes keep their character in their surfaces but move as far as the contrast rules need
+(<a href="../../spec/color/#7-values">Colour §7</a>): <code>frog</code>'s page goes from <code>#1B4D2E</code> to a near-black green
+<code>#07140C</code> with <code>#183A22</code> cards; <code>paper</code>'s page is its white <code>#FBF9F5</code> with <code>#F5F0E9</code> cards (its
+cream <code>#F0EDE6</code> becomes the line colour); <code>dark</code> keeps its navy as it is, and <code>pink</code> its white and
+pinks. <code>light</code> and <code>charcoal</code> become the library's Light (<code>#FAFAFA</code>, <code>#ECECEC</code>) and Dark
+(<code>#121212</code>, <code>#262626</code>). In every palette the text and status colours are the library's for its
+mode (<code>charcoal</code>'s grey success, warning and error, and <code>pink</code>'s and <code>frog</code>'s light reds, go), and
+the dark blue is <code>#5B9FE0</code> rather than <code>#3574B3</code>, with dark text on it. The app's CSS reads the
+slot names, so this step maps them onto the roles — <code>--bg</code> → <code>--color-bg</code>, <code>--surface</code> →
+<code>--color-chip</code>, <code>--surface2</code> → <code>--color-line</code>, <code>--primary</code> → <code>--color-accent</code>, <code>--secondary</code> →
+<code>--color-neutral</code>, <code>--accent</code> → <code>--color-recovery</code>, <code>--error</code> → <code>--color-destructive</code>, <code>--text</code> →
+<code>--color-fg</code>, <code>--text-muted</code> → <code>--color-dim</code> (decision 28's mapping) — either by renaming them in
+the stylesheets or by aliasing each slot to its role on <code>:root</code>.</p>
+<h2 id="gaps">Gaps<a class="headerlink" href="#gaps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Households' own themes.</strong> The theme editor (<code>ThemeSettings.jsx</code>) saves palettes of any nine
+  colours, which the curated palettes have no place for. Which palette and accent a saved custom
+  theme maps to (the nearest by its background and primary is one answer), or whether the editor
+  becomes a palette and accent picker, is a decision for chores' owner, with the backend's <code>/theme</code>
+  API that stores them.</li>
+<li>
+<p><strong>The <code>-rgb</code> triplets.</strong> <code>applyTheme</code> keeps <code>--error-rgb</code>, <code>--success-rgb</code>, <code>--accent-rgb</code> and
+  <code>--warning-rgb</code> for <code>rgba(var(--*-rgb), alpha)</code>; <code>colors.css</code> declares hex values only, so the
+  app keeps computing those triplets from the role values.</p>
+</li>
+<li>
+<p><strong>Node 20, on 0.1.0 only.</strong> The app builds on Node 20 (<code>engines</code>, the <code>Dockerfile</code>'s
+  <code>node:20-alpine</code>, CI's <code>20.x</code>). coldfront-ui 0.1.0's <code>package.json</code> declares
+  <code>"engines": { "node": "&gt;=22" }</code>, the token build's requirement, and npm prints an <code>EBADENGINE</code>
+  warning for it on Node 20 (it fails only with <code>engine-strict</code>, which the app does not set). Later
+  releases declare no <code>engines</code> (PUB-013): the package is plain ES modules, CSS and JSON, and the
+  build's Node floor is <code>devEngines</code>, which npm never checks in an app that installs the package.
+  Install a release after 0.1.0 and the warning is gone.</p>
+</li>
+</ul>
+<h2 id="migration-order">Migration order<a class="headerlink" href="#migration-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In one pull request: change the dependency, the five files' imports and the test's
+   expectations, and run the unit tests, <code>npm run lint:css</code> and <code>npm run build</code>.</li>
+<li>Run the visual regression (<code>npm run visual</code>). Only baselines that draw the <code>paper</code> palette's
+   red should differ, by the darker red above; re-record those. Any other difference is a parity
+   bug to report against coldfront-ui, not a baseline to re-record.</li>
+<li>Update the comments and <code>docs/visual-regression.md</code>.</li>
+<li>Point the composite gallery job at coldfront-ui (below).</li>
+<li><strong>The shared theme</strong> (<a href="#the-shared-theme">above</a>): import <code>colors.css</code>, map the slot variables
+   onto the roles, and make <code>applyTheme</code> set <code>data-theme</code> and <code>data-accent</code> from the theme's <code>id</code> by
+   the table above. Re-record the visual baselines and look at every change: this is the step where the
+   app's look changes.</li>
+</ol>
+<h2 id="the-composite-gallery-job">The composite gallery job<a class="headerlink" href="#the-composite-gallery-job" title="Permanent link">&para;</a></h2>
+<p><code>test.yml</code>'s <code>composite-gallery</code> job downloads <code>scripts/composite-gallery.mjs</code> from
+<code>chores-web-design-tokens</code>' <code>main</code> branch. coldfront-ui now holds that script, at the same path and
+with the same behaviour (<a href="../../spec/repository/#3-the-composite-gallery-script">Repository §3</a>):
+the same arguments, the same page and the same output line. It is one file that needs only Node, so
+the job keeps downloading it with <code>curl</code>; only the URL changes, from a branch to a release tag:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>/tmp/composite-gallery.mjs<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>https://raw.githubusercontent.com/derekwinters/coldfront-ui/vX.Y.Z/scripts/composite-gallery.mjs
+</code></pre></div>
+<p>Use the tag of the coldfront-ui release that <code>package.json</code> installs, so the gallery script and the
+tokens move together, and a change to the script reaches the app only when it moves that pin. The
+tag needs a release that contains the script: the first release made after it landed, not <code>v0.1.0</code>.
+The <code>node … --web .visual-baselines --android … --out gallery/index.html</code> step and the artifact
+upload stay as they are. The script is not in the npm tarball, which carries tokens only.</p>
+<p>This step does not depend on the others: the job can switch before or after the package does.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1539 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The shared UI design system for Derek's apps — one token source, an Android Compose library and a web token package.">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/coldfront-ui/adoption/simple-water/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../interval-trainer/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Simple Water - coldfront-ui</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#simple-water" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="coldfront-ui" class="md-header__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            coldfront-ui
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Simple Water
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="coldfront-ui" class="md-nav__button md-logo" aria-label="coldfront-ui" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    coldfront-ui
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/coldfront-ui" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    derekwinters/coldfront-ui
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adoption
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Adoption
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#its-accent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its accent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The theme">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-widget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The widget
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-will-look-different" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What will look different
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interval-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interval Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-stretch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Stretch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chores-web-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chores-web-frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadtrip-android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Road Trip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/color/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/typography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#its-accent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its accent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-the-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add the dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The theme
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The theme">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-widget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The widget
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-will-look-different" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What will look different
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="simple-water">Simple Water<a class="headerlink" href="#simple-water" title="Permanent link">&para;</a></h1>
+<p><strong>Accent:</strong> <code>blue</code></p>
+<p>Simple Water already builds its screens from a design system of its own, the <code>:designsystem</code>
+module (<code>com.derekwinters.water.designsystem</code>), which is one of the two modules coldfront-ui was
+merged from. Adopting the library is mostly a change of imports and of a few parameters, then
+deleting the module. The app is dark-only today.</p>
+<h2 id="its-accent">Its accent<a class="headerlink" href="#its-accent" title="Permanent link">&para;</a></h2>
+<p>Simple Water takes the default accent, <code>blue</code>: <code>ColdfrontTheme { … }</code> with no <code>accent</code>. The theme
+is the neutral set the app already ships, so its background, text, surfaces and every other role
+are unchanged. What visibly changes is the blue in dark mode: the app's <code>#1361A7</code> reaches only
+2.4:1 on <code>chip</code> and 2.9:1 on <code>bg</code>, so the accent is <code>#5B9FE0</code>, the launcher icon's own night blue
+(a lighter blue of the same hue), and the ink on it is the theme's <code>#121212</code> rather than <code>fg</code>, so
+primary buttons, toggles and selected chips are a lighter blue with dark text, and so are the
+history bars and the "Goal met" text (<code>HistoryScreen</code>, <code>HomeScreen</code>).
+The light mode keeps <code>#1361A7</code> (<a href="../../spec/color/#7-values">Colour §7</a>).</p>
+<h2 id="add-the-dependency">Add the dependency<a class="headerlink" href="#add-the-dependency" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../getting-started/#android-gradle">Getting started</a>: the GitHub Packages repository goes
+in <code>settings.gradle.kts</code> beside <code>google()</code> and <code>mavenCentral()</code> (the app sets
+<code>FAIL_ON_PROJECT_REPOS</code>, so it cannot go anywhere else), and <code>:app</code> takes the dependency where it
+now has <code>implementation(project(":designsystem"))</code>. The app is already at the library's floor
+(Kotlin 2.0.21, Compose BOM 2024.12.01, <code>minSdk</code> 26, <code>compileSdk</code> 35).</p>
+<h2 id="the-theme">The theme<a class="headerlink" href="#the-theme" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Simple Water today</th>
+<th>coldfront-ui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppTheme { … }</code> in <code>MainActivity.onCreate</code></td>
+<td><code>ColdfrontTheme(darkTheme = true) { … }</code></td>
+</tr>
+<tr>
+<td><code>AppTheme.colors</code>, <code>DesignSystemColors</code> (<code>AppTheme.kt</code>, <code>DesignSystemColors.kt</code>)</td>
+<td><code>ColdfrontTheme.colors</code>, <code>ColdfrontColors</code>: the same ten roles, plus <code>onAccent</code>, <code>success</code>, <code>warning</code> and <code>points</code></td>
+</tr>
+<tr>
+<td><code>AppTheme.spacing</code>, <code>Spacing</code> (<code>Spacing.kt</code>)</td>
+<td><code>ColdfrontTheme.spacing</code>, <code>Spacing</code>: the same six steps and values</td>
+</tr>
+<tr>
+<td><code>AppTheme.numericTypography.large</code> / <code>.stat</code> / <code>.inline</code> (<code>NumericTypography.kt</code>)</td>
+<td><code>ColdfrontTheme.typography.numericLarge</code> / <code>.numericStat</code> / <code>.numericInline</code></td>
+</tr>
+<tr>
+<td><code>designSystemColorScheme</code> (<code>ColorSchemeMapping.kt</code>)</td>
+<td>done inside <code>ColdfrontTheme</code>; not part of the API</td>
+</tr>
+<tr>
+<td><code>JetBrainsMono</code>, <code>res/font/jetbrains_mono_regular.ttf</code></td>
+<td>bundled in the library as <code>coldfront_jetbrains_mono_regular</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>darkTheme = true</code> keeps the app dark-only, which <code>MainActivity</code> also assumes: it calls
+<code>enableEdgeToEdge</code> with <code>SystemBarStyle.dark</code> for both bars. The theme has a light set
+too (<a href="../../spec/color/#7-values">Colour</a>); following the system setting instead means
+dropping <code>darkTheme = true</code> and choosing the bar styles to match.</p>
+<p><code>WaterNavHost</code> paints <code>AppTheme.colors.bg</code> behind the nav host in a <code>Box</code>; that becomes
+<code>ColdfrontTheme.colors.bg</code>, or goes, since every layout paints <code>bg</code> itself.</p>
+<h3 id="the-widget">The widget<a class="headerlink" href="#the-widget" title="Permanent link">&para;</a></h3>
+<p>The home-screen widget reads the theme outside composition: <code>widget/WaterWidget.kt</code> takes
+<code>DesignSystemColors.Default</code> and <code>Spacing.Default</code>, and <code>widget/CupBitmap.kt</code> takes
+<code>DesignSystemColors</code> as a parameter. Those become <code>ColdfrontAccent.Default.theme(darkTheme = true)</code> (a plain
+<code>ColdfrontColors</code> value, readable anywhere) and <code>Spacing.Default</code>. <code>WaterWidget.kt</code> also loads the
+font as <code>com.derekwinters.water.designsystem.R.font.jetbrains_mono_regular</code>; the library's copy is
+<code>com.derekwinters.coldfront.ui.R.font.coldfront_jetbrains_mono_regular</code>. The specification
+names that resource as the font the library bundles (<a href="../../spec/typography/#2-the-font">Typography §2</a>),
+not as an API for apps to read, so the app may prefer to keep its own copy for the widget.</p>
+<p><strong>Palettes.</strong> With <code>ColdfrontTheme(darkTheme = true)</code> the app draws the Dark palette, as today.
+It can also let its user choose a palette — Dark, or the other dark ones, Navy and Frog, or every
+palette once it has a light mode — by holding the choice in its settings and passing
+<code>palette = …</code> to <code>ColdfrontTheme</code>, with a <code>SelectField</code> or <code>RadioGroup</code> of <code>ColdfrontPalette</code>
+entries as the picker (<a href="../../theming/#letting-the-user-choose">Theming</a>). The widget's set is then
+<code>ColdfrontAccent.Default.theme(darkTheme = true, palette = chosen)</code>. Nothing requires it.</p>
+<h2 id="the-components">The components<a class="headerlink" href="#the-components" title="Permanent link">&para;</a></h2>
+<p>Every component the app imports from <code>:designsystem</code> has a library counterpart of the same name.
+Change the import from <code>com.derekwinters.water.designsystem</code> to <code>com.derekwinters.coldfront.ui</code>,
+then the call sites below.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Used in</th>
+<th>What changes at the call site</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppText</code>, <code>TextRole</code></td>
+<td>every screen</td>
+<td>nothing; <code>color</code> and <code>textAlign</code> default to <code>Unspecified</code> rather than <code>null</code></td>
+</tr>
+<tr>
+<td><code>NumericText(text, style = AppTheme.numericTypography.stat)</code></td>
+<td><code>HomeScreen</code>, <code>HistoryScreen</code>, <code>FirstRunScreen</code></td>
+<td>takes a role: <code>NumericText(text, NumericRole.Stat)</code></td>
+</tr>
+<tr>
+<td><code>PrimaryButton</code></td>
+<td><code>HomeScreen</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>SecondaryButton</code></td>
+<td><code>HomeScreen</code>, <code>HistoryScreen</code>, <code>FirstRunScreen</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>StatusIconButton</code></td>
+<td><code>HomeScreen</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>Toggle</code></td>
+<td><code>SettingsScreen</code>, <code>RemindersScreen</code></td>
+<td>nothing; it also takes <code>enabled</code></td>
+</tr>
+<tr>
+<td><code>ValueStepper</code></td>
+<td><code>RemindersScreen</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>ChoiceChips</code></td>
+<td><code>SettingsScreen</code>, <code>RemindersScreen</code>, <code>FirstRunScreen</code></td>
+<td>nothing; chips are now 48dp tall (decision 50 in #1)</td>
+</tr>
+<tr>
+<td><code>NumberField</code></td>
+<td><code>HomeScreen</code>'s <code>CustomAmountDialog</code>, <code>SettingsScreen</code>'s <code>WeightDialog</code>, <code>GoalDialog</code>, <code>SizesDialog</code></td>
+<td>nothing; it also takes <code>imeAction</code> and <code>onImeAction</code></td>
+</tr>
+<tr>
+<td><code>ListLayout(title, onBack = …, trailingAction = …)</code></td>
+<td><code>HomeScreen</code>, <code>HistoryScreen</code>, <code>SettingsScreen</code>, <code>RemindersScreen</code></td>
+<td><code>back = ScreenHeaderBack(contentDescription, onClick)</code> and <code>action = …</code></td>
+</tr>
+<tr>
+<td><code>FormLayout</code></td>
+<td><code>FirstRunScreen</code></td>
+<td>nothing (it passes no header action; the parameter is now <code>headerAction</code>)</td>
+</tr>
+<tr>
+<td><code>ScreenHeaderAction.Icon</code></td>
+<td><code>HomeScreen</code> (Settings)</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>StockListItem</code></td>
+<td><code>SettingsScreen</code>, <code>RemindersScreen</code></td>
+<td>nothing; drawn without Material's <code>ListItem</code>, at the same heights</td>
+</tr>
+<tr>
+<td><code>AlertDialog</code></td>
+<td><code>HomeScreen</code>, <code>SettingsScreen</code></td>
+<td>nothing; the affirmative is now a filled button (decision 59 in #1)</td>
+</tr>
+<tr>
+<td><code>UndoBar</code></td>
+<td><code>HomeScreen</code>, in <code>ListLayout</code>'s <code>bottomSlot</code></td>
+<td>nothing; the 5-second timer stays the app's (<code>LaunchedEffect(removed)</code>)</td>
+</tr>
+<tr>
+<td><code>ProgressRing</code></td>
+<td><code>HomeScreen</code></td>
+<td>nothing; ticks without an outer ring, or a NaN fraction, now fail (<a href="../../spec/components/#16-progress-ring">COMP-152</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>The back button's description moves to the caller: the module's <code>ScreenHeader</code> labelled it
+<code>"Back"</code> itself, and <code>ScreenHeaderBack</code> takes a non-blank <code>contentDescription</code>, so each screen
+passes <code>ScreenHeaderBack("Back", onBack)</code> (or a translated string).</p>
+<p><code>ComponentGallery.kt</code> and the <code>@Preview</code>s in the module have no counterpart: the
+<a href="../../components/">component gallery</a> on this site shows every component, and <a href="../../theming/#accents">Theming</a> every accent.</p>
+<h2 id="what-will-look-different">What will look different<a class="headerlink" href="#what-will-look-different" title="Permanent link">&para;</a></h2>
+<p>The library settled the points where Simple Water and Interval Trainer disagreed, and fixed a few
+contrast failures; the <a href="../../decisions/">decisions</a> say why. On Simple Water's screens:</p>
+<ul>
+<li>The destructive button's text is dark on the red, whichever of <code>fg</code> and <code>bg</code> contrasts more
+  (decision 41), and the red is a shade lighter, <code>#E53D39</code> for <code>#E53935</code>, so that text reaches
+  4.5:1 (<a href="../../spec/color/">Colour</a>, COLOR-014). Primary buttons are unchanged: Water's <code>onAccent</code>
+  is its <code>fg</code>.</li>
+<li>The header is always 72dp tall, its title one line cut short with an ellipsis rather than
+  wrapping, and its text action is <code>fg</code> on a <code>chip</code> fill (decisions 54, 55; <a href="../../spec/components/#11-screen-header">COMP-100</a>).</li>
+<li>The undo bar's action is <code>fg</code>, not <code>accent</code> (decision 60).</li>
+<li>Text rows grow slightly: the text roles now have line heights (decision 35).</li>
+<li>The secondary button's dashed outline is drawn inside the button (decision 43), and disabled
+  controls are at 0.38 opacity (decision 42).</li>
+<li>In the settings and custom-amount dialogs, the <code>NumberField</code>s and the unselected chips rest on
+  <code>bg</code>, so they show a box on the dialog's <code>chip</code> panel where the app drew none
+  (<a href="../../spec/components/#14-alert-dialog">Alert dialog</a>, COMP-136).</li>
+</ul>
+<h2 id="gaps">Gaps<a class="headerlink" href="#gaps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>HistoryScreen</code>'s bar chart</strong> is drawn by the app itself and stays the app's.</li>
+<li><strong><code>widget/CupBitmap.kt</code></strong> draws the cup on an Android <code>Canvas</code>; it only reads colours from the
+  library.</li>
+</ul>
+<h2 id="migration-order">Migration order<a class="headerlink" href="#migration-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Add the dependency beside <code>:designsystem</code> and switch <code>MainActivity</code> to
+   <code>ColdfrontTheme(darkTheme = true)</code>. Both modules can be on the classpath
+   at once, since their packages differ; screens still on <code>:designsystem</code> read <code>AppTheme</code>'s
+   defaults, which are the same dark values but for the lighter blue.</li>
+<li>Move the screens one at a time, smallest first: <code>RemindersScreen</code>, <code>HistoryScreen</code>,
+   <code>FirstRunScreen</code>, <code>SettingsScreen</code>, <code>HomeScreen</code>.</li>
+<li>Move the widget (<code>WaterWidget.kt</code>, <code>CupBitmap.kt</code>) to <code>ColdfrontAccent.Default.theme(darkTheme = true)</code>.</li>
+<li>Remove <code>:designsystem</code> from <code>settings.gradle.kts</code> and delete the module with its tests
+   (<code>ColorSchemeMappingTest</code>, <code>DesignSystemColorsTest</code>) and its spec, <code>docs/spec/design-system.md</code>,
+   replacing references to it with links to this site. Re-record the app's screenshots and look at
+   every change against the list above.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
