@@ -2195,17 +2195,20 @@ sets one step at a time is a `CountStepper` (§7); a number typed exactly is a `
   press, and dragging it along the track calls `onValueChange` with the stop nearest the finger
   each time that stop changes, while the finger moves: the caller hears every stop the drag
   passes, as it passes. A finger before the track's start or past its end is at the first or last
-  stop. A stop equal to the `value` the slider is drawing is not reported, so a press on the
-  thumb, or a drag that stays within one stop, reports nothing. Only movement along the slider
+  stop. A stop is reported only when it differs from the last one the same gesture reported, or,
+  before it has reported any, from the `value` drawn when the finger went down: a press on the
+  thumb, or a drag that stays within one stop, reports nothing, and two pointer events in one stop
+  report it once even before the caller's new value has come back. Only movement along the slider
   drags it: when the slider is inside something that scrolls up and down and the finger moves up
   or down past the touch slop before it has moved along, the scroll takes the gesture and the
   thumb moves no further. Lifting the finger reports nothing: there is no callback for the end of
   a drag. The press is consumed, so a clickable parent (a `Card` with `onClick`) does not also
-  take it.
+  take it, and the slider keeps its own node inside one (COMP-284).
 - **COMP-283** The slider draws `value` and nothing else: a press or a drag the caller ignores
   leaves the thumb where it was, and the thumb moves when the caller passes the new value back.
   Showing the slider, and passing it a new `value`, reports nothing.
-- **COMP-284** The slider is one node to accessibility services: its `contentDescription`, its
+- **COMP-284** The slider is one node to accessibility services, its own even inside a clickable
+  `Card`: its `contentDescription`, its
   value as the whole number (its state description, so a screen reader says "Move, 12" rather than
   a percentage), progress range information of `value` in `range.first` to `range.last` with a step
   between every whole number, and a set-progress action. The set-progress action calls
@@ -2241,8 +2244,9 @@ sets one step at a time is a `CountStepper` (§7); a number typed exactly is a `
 
 > **Invariant — a slider reports as the finger moves, and only what the finger did.** It calls
 > `onValueChange` for each new stop under the finger during the drag (COMP-282), never when it is
-> first shown, never when the caller passes it a new `value`, and never with the value it is
-> already drawing; it holds no value of its own, so the thumb is always at the caller's `value`.
+> first shown, never when the caller passes it a new `value`, and never twice running with one
+> stop; it holds no value of its own between gestures, so the thumb is always at the caller's
+> `value`.
 > A caller that wants only the final value waits for the user to stop; there is no second
 > callback for it.
 
@@ -2471,7 +2475,7 @@ What the call site and Material use that the slider deliberately does not take:
 | COMP-275 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/GridScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/grid/<mode>.png`) |
 | COMP-280 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderTest.kt::theSliderIsATouchTargetHighAsWideAsAllowedWithNoFill`, `::theTrackIsInsetByHalfTheThumbWithRoundedEnds`, `::theTrackIsAccentUpToTheThumbAndChipAfterIt`, `::theThumbIsAnAccentCircleCentredOnTheValuesStop`, `::theFirstAndLastValuesSitAtTheTracksEnds`, `::inARightToLeftLayoutTheStartIsTheRight`, `::inACardTheRestOfTheTrackIsBg`, `::inADialogTheRestOfTheTrackIsBg` |
 | COMP-281 | `SliderTest.kt::aRangeOfOneValueFails`, `::anEmptyRangeFails`, `::aValueOutsideTheRangeFails`, `::aBlankContentDescriptionFails` |
-| COMP-282 | `SliderTest.kt::aPressReportsTheNearestStop`, `::aPressOnTheThumbReportsNothing`, `::aDragReportsEachStopAsItPasses`, `::aDragPastTheEndReportsTheLastStop`, `::aDragInARightToLeftLayoutRunsFromTheRight`, `::aVerticalDragInAScrollingColumnScrollsAndMovesNothing`, `::liftingTheFingerReportsNothing`, `::aPressDoesNotClickACardAroundTheSlider` |
+| COMP-282 | `SliderTest.kt::aPressReportsTheNearestStop`, `::aPressOnTheThumbReportsNothing`, `::aDragReportsEachStopAsItPasses`, `::aDragTheCallerIgnoresReportsEachStopOnce`, `::aDragPastTheEndReportsTheLastStop`, `::aDragInARightToLeftLayoutRunsFromTheRight`, `::aVerticalDragInAScrollingColumnScrollsAndMovesNothing`, `::liftingTheFingerReportsNothing`, `::aPressDoesNotClickACardAroundTheSlider` |
 | COMP-283 | `SliderTest.kt::aPressTheCallerIgnoresLeavesTheThumb`, `::aCallerThatKeepsTheValueMovesTheThumb`, `::showingTheSliderOrANewValueReportsNothing` |
 | COMP-284 | `SliderTest.kt::theSliderIsOneNodeWithItsDescriptionValueAndRange`, `::setProgressReportsTheNearestWholeNumberInRange`, `::setProgressToTheValueReportsNothing`, `::theSliderHasTheMinimumTouchTarget` |
 | COMP-285 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/SliderContrastTest.kt::theThumbAndTrackReachThreeOnBgAndOnChip` |

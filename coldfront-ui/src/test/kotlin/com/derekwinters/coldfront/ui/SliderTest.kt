@@ -266,6 +266,14 @@ class SliderTest {
         assertEquals(listOf(1, 2, 3, 4, 5), reported)
     }
 
+    // COMP-282: a caller that ignores the reports still hears each stop once, not once per pointer event.
+    @Test
+    fun aDragTheCallerIgnoresReportsEachStopOnce() {
+        show(value = 0)
+        drag(10.0, 30.0, 35.0, 40.0, 50.0, 55.0)
+        assertEquals(listOf(1, 2), reported)
+    }
+
     // COMP-282: beyond the track's end is the last stop; before its start, the first.
     @Test
     fun aDragPastTheEndReportsTheLastStop() {

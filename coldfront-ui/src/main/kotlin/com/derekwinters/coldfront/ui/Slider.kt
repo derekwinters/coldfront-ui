@@ -60,13 +60,11 @@ public fun Slider(
     val current by rememberUpdatedState(value)
     val report by rememberUpdatedState(onValueChange)
     val label = contentDescription
-    // COMP-282: only a stop other than the one drawn is reported.
-    val offer = { stop: Int -> if (stop != current) report(stop) }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(SIZE_TOUCH_TARGET.dp)
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 this.contentDescription = label
                 stateDescription = value.toString()
                 progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), first.toFloat()..last.toFloat(), steps = last - first - 1)
@@ -84,7 +82,12 @@ public fun Slider(
                     return first + (fraction * (last - first)).roundToInt()
                 }
                 awaitEachGesture {
+                    // COMP-282: a stop is reported when it differs from the last one this gesture
+                    // reported, or at first from the value drawn when the finger went down; the
+                    // caller's value may not have come back between two pointer events.
                     val down = awaitFirstDown()
+                    var reported = current
+                    val offer = { stop: Int -> if (stop != reported) { reported = stop; report(stop) } }
                     down.consume()
                     offer(stopAt(down.position.x))
                     val moved = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
