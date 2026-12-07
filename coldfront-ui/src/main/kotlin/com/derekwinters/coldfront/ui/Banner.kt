@@ -132,14 +132,13 @@ private val BannerTone.icon: ImageVector
  */
 private const val CIRCLE = "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z"
 
-internal val InfoIcon: ImageVector = toneIcon("ColdfrontInfo", "${CIRCLE}M13,17h-2v-6h2v6zM13,9h-2V7h2v2z")
+private val InfoIcon: ImageVector = toneIcon("ColdfrontInfo", "${CIRCLE}M13,17h-2v-6h2v6zM13,9h-2V7h2v2z")
 
-internal val SuccessIcon: ImageVector =
-    toneIcon("ColdfrontSuccess", "${CIRCLE}M10,17l-5,-5 1.41,-1.41L10,14.17l7.59,-7.59L19,8l-9,9z")
+private val SuccessIcon: ImageVector = toneIcon("ColdfrontSuccess", "${CIRCLE}M10,17l-5,-5 1.41,-1.41L10,14.17l7.59,-7.59L19,8l-9,9z")
 
-internal val WarningIcon: ImageVector = toneIcon("ColdfrontWarning", "M1,21h22L12,2 1,21zM13,18h-2v-2h2v2zM13,14h-2v-4h2v4z")
+private val WarningIcon: ImageVector = toneIcon("ColdfrontWarning", "M1,21h22L12,2 1,21zM13,18h-2v-2h2v2zM13,14h-2v-4h2v4z")
 
-internal val ErrorIcon: ImageVector = toneIcon("ColdfrontError", "${CIRCLE}M13,17h-2v-2h2v2zM13,13h-2V7h2v6z")
+private val ErrorIcon: ImageVector = toneIcon("ColdfrontError", "${CIRCLE}M13,17h-2v-2h2v2zM13,13h-2V7h2v6z")
 
 private fun toneIcon(name: String, pathData: String): ImageVector = ImageVector.Builder(
     name = name,
