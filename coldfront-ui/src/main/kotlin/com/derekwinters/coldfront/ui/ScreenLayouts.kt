@@ -24,10 +24,10 @@ import androidx.compose.ui.Modifier
  */
 
 /**
- * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back] and [action], and below it a
- * lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that sizes itself — is drawn
- * over the list in the bottom end corner, `spacing.lg` from both edges. For a collection of like
- * items browsed top to bottom and acted on one at a time.
+ * The **list** layout (COMP-121): a [ScreenHeader] of [title], [back], [action], [overline] and
+ * [actions], and below it a lazy list of [content]. [bottomSlot] — a FAB, or a bottom action that
+ * sizes itself — is drawn over the list in the bottom end corner, `spacing.lg` from both edges.
+ * For a collection of like items browsed top to bottom and acted on one at a time.
  */
 @Composable
 public fun ListLayout(
@@ -36,11 +36,13 @@ public fun ListLayout(
     back: ScreenHeaderBack? = null,
     action: ScreenHeaderAction? = null,
     bottomSlot: (@Composable () -> Unit)? = null,
+    overline: String? = null,
+    actions: List<ScreenHeaderAction> = emptyList(),
     content: LazyListScope.() -> Unit,
 ) {
     ScreenBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title = title, back = back, action = action)
+            ScreenHeader(title = title, back = back, action = action, overline = overline, actions = actions)
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
         }
         if (bottomSlot != null) {
@@ -65,8 +67,9 @@ public fun FullBleedLayout(
 /**
  * The **form** layout (COMP-123): a [ScreenHeader] when [headerTitle] is given, [content] centred
  * both ways below it, and one [PrimaryButton] of [primaryActionText] at the bottom. For a screen
- * that asks the user to read or confirm something and take exactly one next step. A [headerBack]
- * or [headerAction] without a [headerTitle] fails: there is no header to put it in.
+ * that asks the user to read or confirm something and take exactly one next step. A [headerBack],
+ * [headerAction], [headerOverline] or [headerActions] without a [headerTitle] fails: there is no
+ * header to put it in.
  */
 @Composable
 public fun FormLayout(
@@ -77,16 +80,25 @@ public fun FormLayout(
     headerBack: ScreenHeaderBack? = null,
     headerAction: ScreenHeaderAction? = null,
     primaryActionEnabled: Boolean = true,
+    headerOverline: String? = null,
+    headerActions: List<ScreenHeaderAction> = emptyList(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    require(headerTitle != null || (headerBack == null && headerAction == null)) {
-        "a FormLayout's headerBack and headerAction need a headerTitle: without one there is no header"
+    require(headerTitle != null || (headerBack == null && headerAction == null && headerOverline == null && headerActions.isEmpty())) {
+        "a FormLayout's headerBack, headerAction, headerOverline and headerActions need a headerTitle: " +
+            "without one there is no header"
     }
     val spacing = ColdfrontTheme.spacing
     ScreenBackground(modifier) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (headerTitle != null) {
-                ScreenHeader(title = headerTitle, back = headerBack, action = headerAction)
+                ScreenHeader(
+                    title = headerTitle,
+                    back = headerBack,
+                    action = headerAction,
+                    overline = headerOverline,
+                    actions = headerActions,
+                )
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(spacing.lg),

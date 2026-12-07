@@ -1,15 +1,22 @@
 package com.derekwinters.coldfront.ui
 
+import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsEnabled
@@ -23,12 +30,16 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import kotlin.math.abs
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -255,8 +266,257 @@ class ScreenHeaderTest {
         assertEquals(listOf("Presets"), heading.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
     }
 
+    /** The layout the text node showing [text] was given: its lines and whether one was cut short. */
+    private fun layoutOf(text: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single()
+    }
+
+    // COMP-100: a title wider than its space is one line, cut short, and the header stays 72dp.
+    @Test
+    fun aLongTitleIsOneLineCutShortWithAnEllipsis() {
+        show {
+            ScreenHeader(
+                LONG_TITLE,
+                Modifier.testTag(TAG),
+                back = ScreenHeaderBack("Back", onClick = {}),
+                actions = listOf(
+                    ScreenHeaderAction.Icon(SquareIcon, "Refresh", onClick = {}),
+                    ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}),
+                ),
+            )
+        }
+        val layout = layoutOf(LONG_TITLE)
+        assertEquals(1, layout.lineCount)
+        assertTrue("the title is cut short", layout.isLineEllipsized(0))
+        header().assertHeightIsEqualTo(72.dp)
+    }
+
+    // COMP-104: Meta in dim, directly above the title and starting where it starts.
+    @Test
+    fun theOverlineIsMetaDimDirectlyAboveTheTitle() {
+        show {
+            ScreenHeader("Journal", back = ScreenHeaderBack("Back", onClick = {}), overline = "On the road: Lake Tahoe")
+        }
+        val style = composeRule.textStyleOf("On the road: Lake Tahoe")
+        assertEquals(colors.dim, style.color)
+        assertEquals(ColdfrontTypography.Default.meta.fontSize, style.fontSize)
+        assertEquals(ColdfrontTypography.Default.meta.fontWeight, style.fontWeight)
+        val overline = composeRule.onNodeWithText("On the road: Lake Tahoe").getUnclippedBoundsInRoot()
+        val title = composeRule.onNodeWithText("Journal").getUnclippedBoundsInRoot()
+        assertDpNear("overline's start", title.left, overline.left)
+        assertDpNear("the title starts where the overline ends", overline.bottom, title.top)
+    }
+
+    // COMP-104: both lines fit the 48dp, centred in it: the header stays 72dp.
+    @Test
+    fun theOverlineAndTheTitleAreCentredInTheSeventyTwoHighHeader() {
+        show {
+            ScreenHeader(
+                "Chores",
+                Modifier.testTag(TAG),
+                overline = "The Winters household",
+                actions = listOf(ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {})),
+            )
+        }
+        header().assertHeightIsEqualTo(72.dp)
+        val overline = composeRule.onNodeWithText("The Winters household").getUnclippedBoundsInRoot()
+        val title = composeRule.onNodeWithText("Chores").getUnclippedBoundsInRoot()
+        // As much space above the overline as below the title, inside the 12dp padding, within
+        // the half dp a centred odd height rounds by.
+        val above = overline.top - 12.dp
+        val below = 60.dp - title.bottom
+        assertTrue("$above above the overline, $below below the title", abs((above - below).value) <= 1f)
+    }
+
+    // COMP-104: one line, cut short, like the title.
+    @Test
+    fun aLongOverlineIsOneLineCutShortWithAnEllipsis() {
+        val overline = "On the road: $LONG_TITLE"
+        show { ScreenHeader("Journal", overline = overline) }
+        val layout = layoutOf(overline)
+        assertEquals(1, layout.lineCount)
+        assertTrue("the overline is cut short", layout.isLineEllipsized(0))
+    }
+
+    // COMP-104, COMP-103: read before the title, and only the title is a heading.
+    @Test
+    fun theOverlineIsReadBeforeTheTitleAndIsNotAHeading() {
+        show { ScreenHeader("Journal", overline = "On the road: Lake Tahoe") }
+        val heading = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        assertEquals(listOf("Journal"), heading.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
+        val texts = composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            .fetchSemanticsNodes()
+            .flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+        assertEquals(listOf("On the road: Lake Tahoe", "Journal"), texts)
+    }
+
+    // COMP-104
+    @Test
+    fun aBlankOverlineFails() {
+        composeRule.assertFailsToCompose("overline") { ScreenHeader("Journal", overline = " ") }
+    }
+
+    // COMP-105: in order toward the end edge, 4dp between targets, 8dp after the title.
+    @Test
+    fun actionsAreDrawnInOrderTowardTheEndEdge() {
+        show { ScreenHeader("Chores", actions = choresActions()) }
+        val account = button("Account").getUnclippedBoundsInRoot()
+        val bell = button("Notifications").getUnclippedBoundsInRoot()
+        val add = button("Add chore").getUnclippedBoundsInRoot()
+        assertDpNear("the last action's end", HeaderWidth - 16.dp, add.right)
+        assertDpNear("between the bell and Add chore", add.left - 4.dp, bell.right)
+        assertDpNear("between the account and the bell", bell.left - 4.dp, account.right)
+        val title = composeRule.onNodeWithText("Chores").getUnclippedBoundsInRoot()
+        assertDpNear("title's end", account.left - 8.dp, title.right)
+    }
+
+    // COMP-105: right to left, the last action is at the left edge.
+    @Test
+    fun actionsMirrorRightToLeft() {
+        show(LayoutDirection.Rtl) { ScreenHeader("Chores", actions = choresActions()) }
+        val account = button("Account").getUnclippedBoundsInRoot()
+        val add = button("Add chore").getUnclippedBoundsInRoot()
+        assertDpNear("the last action's left", 16.dp, add.left)
+        assertTrue("the first action is right of the last", account.left > add.right)
+    }
+
+    // COMP-105: each action reports its own tap, once.
+    @Test
+    fun eachActionReportsItsOwnTap() {
+        val taps = mutableListOf<String>()
+        show { ScreenHeader("Chores", actions = choresActions { taps += it }) }
+        button("Notifications").performClick()
+        button("Add chore").performClick()
+        button("Account").performClick()
+        assertEquals(listOf("Notifications", "Add chore", "Account"), taps)
+    }
+
+    // COMP-105: `action = a` is `actions = listOf(a)`.
+    @Test
+    fun oneActionDrawsAsAListOfOne() {
+        show { ScreenHeader("Presets", actions = listOf(ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}))) }
+        val bounds = button("Settings").getUnclippedBoundsInRoot()
+        assertDpNear("action's end", HeaderWidth - 16.dp, bounds.right)
+        val title = composeRule.onNodeWithText("Presets").getUnclippedBoundsInRoot()
+        assertDpNear("title's end", HeaderWidth - 16.dp - 48.dp - 8.dp, title.right)
+    }
+
+    // COMP-105
+    @Test
+    fun aFourthActionFails() {
+        composeRule.assertFailsToCompose("three") {
+            ScreenHeader("Chores", actions = choresActions() + ScreenHeaderAction.TextAction("Save", onClick = {}))
+        }
+    }
+
+    // COMP-105
+    @Test
+    fun anActionTogetherWithActionsFails() {
+        composeRule.assertFailsToCompose("actions") {
+            ScreenHeader(
+                "Chores",
+                action = ScreenHeaderAction.TextAction("Save", onClick = {}),
+                actions = listOf(ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {})),
+            )
+        }
+    }
+
+    // COMP-106: the badge is drawn on the button, and said after its description.
+    @Test
+    fun anIconActionsBadgeIsDrawnAndSaidAfterItsDescription() {
+        show {
+            ScreenHeader(
+                "Chores",
+                actions = listOf(
+                    ScreenHeaderAction.Icon(BarsIcon, "Notifications", onClick = {}, badge = Badge.Count(3, "3 unread notifications")),
+                ),
+            )
+        }
+        val node = button("Notifications").fetchSemanticsNode()
+        assertEquals(listOf("Notifications", "3 unread notifications"), node.config[SemanticsProperties.ContentDescription])
+        // COMP-227: a count's pill starts at the icon's centre, the button's, and grows to the end.
+        val count = composeRule.onNode(hasContentDescription("3 unread notifications"), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val action = button("Notifications").getUnclippedBoundsInRoot()
+        assertDpNear("the count starts at the icon's centre", (action.left + action.right) / 2, count.left)
+    }
+
+    // COMP-107: a tap only reports; the caller's `expanded` is what opens the menu.
+    @Test
+    fun aMenuActionOpensNothingItselfAndTheCallersExpandedOpensIt() {
+        var expanded by mutableStateOf(false)
+        var taps = 0
+        show {
+            ScreenHeader(
+                "Chores",
+                actions = listOf(
+                    ScreenHeaderAction.Icon(
+                        SquareIcon,
+                        "Account",
+                        onClick = { taps++ },
+                        menu = ScreenHeaderMenu(expanded, onDismissRequest = {}) {
+                            DropdownMenuItem("Log out", onClick = {})
+                        },
+                    ),
+                ),
+            )
+        }
+        composeRule.onNode(isPopup()).assertDoesNotExist()
+        button("Account").performClick()
+        assertEquals(1, taps)
+        composeRule.onNode(isPopup()).assertDoesNotExist()
+        expanded = true
+        composeRule.onNode(isPopup()).assertExists()
+        composeRule.onNodeWithText("Log out").assertExists()
+    }
+
+    // COMP-107: at the end edge, the menu opens below the button with their end edges aligned.
+    @Test
+    fun aMenuOpensBelowItsActionWithTheirEndEdgesAligned() {
+        var dismissals = 0
+        show {
+            ScreenHeader(
+                "Chores",
+                actions = listOf(
+                    ScreenHeaderAction.Icon(
+                        SquareIcon,
+                        "Account",
+                        onClick = {},
+                        menu = ScreenHeaderMenu(expanded = true, onDismissRequest = { dismissals++ }) {
+                            DropdownMenuItem("Log out", onClick = {})
+                        },
+                    ),
+                ),
+            )
+        }
+        val anchor = button("Account").fetchSemanticsNode().boundsInWindow
+        val window = (composeRule.onNode(isPopup()).fetchSemanticsNode().root as ViewRootForTest).view.rootView
+        val params = window.layoutParams as WindowManager.LayoutParams
+        assertEquals("y", anchor.bottom.toInt(), params.y)
+        val popupWidth = composeRule.onNode(isPopup()).fetchSemanticsNode().size.width
+        assertTrue("end edges: ${params.x} + $popupWidth vs ${anchor.right}", abs(params.x + popupWidth - anchor.right.toInt()) <= 1)
+        composeRule.onNodeWithText("Log out").assertExists()
+        // COMP-203: the back gesture reaches the menu, which reports it.
+        composeRule.runOnUiThread {
+            window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+            window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+        }
+        composeRule.waitForIdle()
+        assertEquals(1, dismissals)
+    }
+
+    private fun choresActions(onTap: (String) -> Unit = {}) = listOf(
+        ScreenHeaderAction.Icon(SquareIcon, "Account", onClick = { onTap("Account") }),
+        ScreenHeaderAction.Icon(BarsIcon, "Notifications", onClick = { onTap("Notifications") }),
+        ScreenHeaderAction.Icon(PlusIcon, "Add chore", onClick = { onTap("Add chore") }),
+    )
+
     private companion object {
         const val TAG = "header"
         val HeaderWidth = 360.dp
+        const val LONG_TITLE = "License plate bingo with the whole family in the car"
     }
 }

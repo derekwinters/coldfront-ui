@@ -50,9 +50,6 @@ edge-to-edge and pads nothing for the bars itself.
 
 What more than one app uses and the library does not provide yet. Each guide lists its own.
 
-- **A header with more than one action**: chores' top bar (its avatar menu, bell and Add chore)
-  and Road Trip's (its online icon and Settings, with Refresh on two screens); `ScreenHeader` takes
-  one.
 - **A coloured or outlined card, and a warning surface**: Simple Stretch's warning card, chores'
   selected theme card and unread notification, and Road Trip's bingo cells, highlighted leg and
   offline banner; `Card` takes no colour, outline or shape, and no role carries a warning fill.
