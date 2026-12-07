@@ -1,5 +1,6 @@
 package com.derekwinters.coldfront.ui
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,13 @@ public class ScreenHeaderBack(
     public val onClick: () -> Unit,
 )
 
+/** Stub. */
+public class ScreenHeaderMenu(
+    public val expanded: Boolean,
+    public val onDismissRequest: () -> Unit,
+    public val content: @Composable ColumnScope.() -> Unit,
+)
+
 /**
  * The one action a [ScreenHeader] may show at its end (COMP-102): an icon button or a text
  * button. The header takes one of these, never a list or a slot, so it cannot hold two.
@@ -38,6 +46,8 @@ public sealed interface ScreenHeaderAction {
         public val contentDescription: String,
         public val onClick: () -> Unit,
         public val enabled: Boolean = true,
+        public val badge: Badge? = null,
+        public val menu: ScreenHeaderMenu? = null,
     ) : ScreenHeaderAction
 
     /** [label] in `BodyStrong` and `fg` on a `chip` fill, with the text buttons' shape — Save. */
@@ -60,6 +70,8 @@ public fun ScreenHeader(
     modifier: Modifier = Modifier,
     back: ScreenHeaderBack? = null,
     action: ScreenHeaderAction? = null,
+    overline: String? = null,
+    actions: List<ScreenHeaderAction> = emptyList(),
 ) {
     val spacing = ColdfrontTheme.spacing
     Row(

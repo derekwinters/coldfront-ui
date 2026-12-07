@@ -36,6 +36,8 @@ public fun ListLayout(
     back: ScreenHeaderBack? = null,
     action: ScreenHeaderAction? = null,
     bottomSlot: (@Composable () -> Unit)? = null,
+    overline: String? = null,
+    actions: List<ScreenHeaderAction> = emptyList(),
     content: LazyListScope.() -> Unit,
 ) {
     ScreenBackground(modifier) {
@@ -77,6 +79,8 @@ public fun FormLayout(
     headerBack: ScreenHeaderBack? = null,
     headerAction: ScreenHeaderAction? = null,
     primaryActionEnabled: Boolean = true,
+    headerOverline: String? = null,
+    headerActions: List<ScreenHeaderAction> = emptyList(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     require(headerTitle != null || (headerBack == null && headerAction == null)) {

@@ -108,6 +108,26 @@ class ScreenLayoutsTest {
         assertEquals(listOf("back", "settings"), taps)
     }
 
+    // COMP-121: the overline and the actions reach the header.
+    @Test
+    fun theListLayoutPassesOverlineAndActionsToItsHeader() {
+        val taps = mutableListOf<String>()
+        show {
+            ListLayout(
+                "Journal",
+                overline = "On the road: Lake Tahoe",
+                actions = listOf(
+                    ScreenHeaderAction.Icon(SquareIcon, "Refresh", onClick = { taps += "refresh" }),
+                    ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = { taps += "settings" }),
+                ),
+            ) { item { AppText("Row") } }
+        }
+        composeRule.onNodeWithText("On the road: Lake Tahoe").assertExists()
+        composeRule.onNode(hasContentDescription("Refresh") and hasClickAction()).performClick()
+        composeRule.onNode(hasContentDescription("Settings") and hasClickAction()).performClick()
+        assertEquals(listOf("refresh", "settings"), taps)
+    }
+
     // COMP-121: a 56dp FAB, spacing.lg from the right and bottom edges, over the list.
     @Test
     fun theBottomSlotSitsInTheBottomEndCorner() {
@@ -233,6 +253,48 @@ class ScreenLayoutsTest {
                 primaryActionText = "Go",
                 onPrimaryAction = {},
                 headerAction = ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {}),
+            ) { }
+        }
+    }
+
+    // COMP-123: the overline and the actions reach the header.
+    @Test
+    fun theFormLayoutPassesOverlineAndActionsToItsHeader() {
+        val taps = mutableListOf<String>()
+        show {
+            FormLayout(
+                primaryActionText = "Join",
+                onPrimaryAction = {},
+                headerTitle = "Game",
+                headerOverline = "On the road: Lake Tahoe",
+                headerActions = listOf(
+                    ScreenHeaderAction.TextAction("Help", onClick = { taps += "help" }),
+                    ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = { taps += "settings" }),
+                ),
+            ) { AppText("Join this game?") }
+        }
+        composeRule.onNodeWithText("On the road: Lake Tahoe").assertExists()
+        composeRule.onNode(hasText("Help") and hasClickAction()).performClick()
+        composeRule.onNode(hasContentDescription("Settings") and hasClickAction()).performClick()
+        assertEquals(listOf("help", "settings"), taps)
+    }
+
+    // COMP-123
+    @Test
+    fun aHeaderOverlineWithoutATitleFails() {
+        composeRule.assertFailsToCompose("headerTitle") {
+            FormLayout(primaryActionText = "Go", onPrimaryAction = {}, headerOverline = "On the road") { }
+        }
+    }
+
+    // COMP-123
+    @Test
+    fun headerActionsWithoutATitleFail() {
+        composeRule.assertFailsToCompose("headerTitle") {
+            FormLayout(
+                primaryActionText = "Go",
+                onPrimaryAction = {},
+                headerActions = listOf(ScreenHeaderAction.Icon(BarsIcon, "Settings", onClick = {})),
             ) { }
         }
     }

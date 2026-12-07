@@ -133,8 +133,9 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > `NavigationBarLayout`'s bar its `chip` fill runs down behind the navigation bar (COMP-221).
 
 > **Invariant — a layout's header is `ScreenHeader`, built by the layout.** `ListLayout` and
-> `FormLayout` take the header's parameters (title, back, action) and call `ScreenHeader`
-> themselves, so a screen cannot put a different bar, or a second action, in its place.
+> `FormLayout` take the header's parameters (title, overline, back, actions) and call
+> `ScreenHeader` themselves, so a screen cannot put a different bar, or a fourth action, in its
+> place.
 
 > **Invariant — a surface is flat and has no colour of its own to pick.** `Card` is a `chip` fill
 > and nothing else: no shadow, no elevation, no outline, and no colour, container or shape
@@ -650,34 +651,104 @@ Trainer's drums were plain scrolling lists, read row by row, that ignored a new 
 
 ## 11. Screen header
 
-- **COMP-100** `ScreenHeader(title, modifier = Modifier, back = null, action = null)` is a row as
-  wide as it is allowed, padded `spacing.lg` left and right and `spacing.md` above and below, and at
-  least `size.touch-target` high inside that padding, so it is 72dp tall whether or not it holds a
-  button. In it, centred vertically: the back button, if any; `title` in `TextRole.Title` and `fg`,
-  starting at the padding when there is no back button and taking the width the buttons leave; and
-  the action, if any, at the end edge.
+- **COMP-100** `ScreenHeader(title, modifier = Modifier, back = null, action = null,
+  overline = null, actions = emptyList())` is a row as wide as it is allowed, padded `spacing.lg`
+  left and right and `spacing.md` above and below, and exactly `size.touch-target` high inside that
+  padding, so it is 72dp tall whatever it holds. In it, centred vertically: the back button, if
+  any; the title, starting at the padding when there is no back button and taking the width the
+  buttons leave; and the actions, if any, at the end edge. `title` is one line of
+  `TextRole.Title` in `fg`, cut short with an ellipsis when it is wider than its space.
 - **COMP-101** `back`, a `ScreenHeaderBack(contentDescription, onClick)`, is a `StatusIconButton`
   (COMP-010) drawing the library's back arrow — `size.icon` across, pointing to the start, so it
   points right in a right-to-left layout — `spacing.sm` before the title. Its `contentDescription`
   labels it, as COMP-013 says; a blank one fails.
-- **COMP-102** `action` is one `ScreenHeaderAction`, `spacing.sm` after the title:
-  `ScreenHeaderAction.Icon(icon, contentDescription, onClick, enabled = true)` is a
-  `StatusIconButton`, and `ScreenHeaderAction.TextAction(label, onClick, enabled = true)` draws
-  `label` in `TextRole.BodyStrong` and `fg` on a `chip` fill with the text buttons' corners,
-  padding and minimum size (COMP-004), with no outline. Both share COMP-020 to COMP-023: a click
-  calls `onClick` once, a disabled action ignores it and draws at `opacity.disabled`.
+- **COMP-102** Each action is a `ScreenHeaderAction`:
+  `ScreenHeaderAction.Icon(icon, contentDescription, onClick, enabled = true, badge = null,
+  menu = null)` is a `StatusIconButton`, and `ScreenHeaderAction.TextAction(label, onClick,
+  enabled = true)` draws `label` in `TextRole.BodyStrong` and `fg` on a `chip` fill with the text
+  buttons' corners, padding and minimum size (COMP-004), with no outline. Both share COMP-020 to
+  COMP-023: a click calls `onClick` once, a disabled action ignores it and draws at
+  `opacity.disabled`.
 - **COMP-103** The title is a heading to accessibility services, so a screen reader can jump to it.
+- **COMP-104** `overline`, if given, is one line of `TextRole.Meta` in `dim` directly above the
+  title, starting where the title starts and cut short with an ellipsis as the title is: a line of
+  context that stays while the screens change, such as Road Trip's "On the road: …" or a chores
+  household's name. The overline and the title together are centred vertically in the 48dp, which
+  holds both (18dp and 28dp lines), so the header stays 72dp. The overline is its own text node,
+  read before the title, and not a heading. A blank `overline` fails with an
+  `IllegalArgumentException`; a screen with no context passes `null`.
+- **COMP-105** `actions` are drawn in order, from the title's end toward the end edge (so the last
+  is at the end edge, the left one in a right-to-left layout), `spacing.sm` after the title and
+  `spacing.xs` between neighbours' touch targets. `action` is the one-action form kept from
+  before: `action = a` draws exactly as `actions = listOf(a)`. A header holds at most three
+  actions; a fourth, or an `action` given together with a non-empty `actions`, fails with an
+  `IllegalArgumentException`. There is no overflow menu.
+- **COMP-106** An icon action's `badge` (a `Badge`, COMP-227) is drawn on its `StatusIconButton`
+  exactly as COMP-229 says, and its node says the action's `contentDescription` and then the
+  badge's: chores' notification bell with its unread count. A text action takes no badge.
+- **COMP-107** An icon action's `menu`, a `ScreenHeaderMenu(expanded, onDismissRequest, content)`,
+  is a `DropdownMenu` (COMP-200 to COMP-204) of `expanded`, `onDismissRequest` and `content`
+  anchored to that action's button: chores' account menu ("Signed in as …" and Log out). The
+  action's `onClick` is what opens it, by the caller setting `expanded`; a tap on the action
+  reports and opens nothing itself, as no menu closes itself (the invariant on overlays). At the
+  end edge the menu opens below the button with their end edges aligned (COMP-201).
+- **COMP-108** In every palette and accent the header adds no colour pairing of its own: the
+  title is `fg` on `bg` (COLOR-040), the overline `dim` on `bg` (COLOR-042, as a list row's
+  supporting text), the actions `StatusIconButton`s and text buttons on `chip` (COMP-008), and a
+  badge `destructive` on its `chip` ring and on `bg` (COMP-230).
+- **COMP-109** A headers sheet per mode, in the default accent — on `bg`, each 360dp wide, the top
+  bars the apps draw: Road Trip's journal during a trip (an overline, Refresh and Settings); a
+  title too long for the space a back button and two actions leave, cut short; chores' chore list
+  (the household's name as the overline, the account menu's action, the bell with an unread count
+  and Add chore); the same with a count above 99; an edit form's Delete and Save; and the same
+  form with both disabled — rendered inside `ColdfrontTheme(darkTheme = …)`, is a committed
+  screenshot, verified on every pull request.
 
-The header has room for exactly one action because its parameter holds exactly one: a header with
-two is a different component, added here first. The apps' `ScreenHeader` also took a `fab` slot,
-which every screen left empty (their `DS-079` puts a list screen's FAB in the list layout's bottom
-slot instead); it is not carried over.
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![headers, dark](../screenshots/components/headers/dark.png) | ![headers, light](../screenshots/components/headers/light.png) |
 
-The apps drew the text action as Material's `TextButton`, its label in `accent` on nothing. `accent`
+> **Invariant — a header's actions are buttons it draws, never a slot.** `actions` is a list of
+> `ScreenHeaderAction`s, at most three, each an icon button or a text button the header draws. It
+> is not a `@Composable` slot, so a screen cannot put a status icon that is not a button, a
+> search field or a fourth button in the bar, and every action keeps its 48dp target, its
+> required description and its disabled rule. A state the bar shows, such as Road Trip's online
+> icon, is said in the overline's text or as a `Badge` on an action, never as a drawing with no
+> action behind it.
+
+The apps' headers: Simple Water's and Interval Trainer's `ScreenHeader` held a title, a back
+button and one action. Road Trip's shell has one `CenterAlignedTopAppBar` (`AppShell.kt`) whose
+title is a `Column` of the active trip's name, "On the road: …" in `labelSmall`, one line with an
+ellipsis (ANDTRIP-009, "a compact overline above the per-screen title"), over the screen's title,
+also one line with an ellipsis; its actions are `OnlineBadge` (a Wi-Fi icon tinted `primary` or
+`error`, not a button) and a Settings `IconButton`; the journal and the lobby draw a Refresh
+`IconButton` in a row of their own under it. chores-web-android's `TopAppBar` (`ChoresApp.kt`) has a
+`Column` title too, the household's name in the brand serif over the screen's label in
+`bodySmall`; its avatar, a letter in a circle that opens the account menu, in the navigation-icon
+slot; and as actions the notification bell with its unread count and, on the chore list, Add
+chore. Both bars hold three things at most and cut their titles to one line.
+
+So the header takes three actions and an overline. Three is what both bars hold, and on a 360dp
+phone a back button and three actions still leave the title about 110dp; Material's own guidance
+puts actions past three in an overflow menu, which no call site needs, so a fourth fails rather
+than being drawn off the edge or hidden in a menu nobody asked for. The overline is the smaller
+line above, as Road Trip has it: chores' order, a large brand name over a small screen label, puts
+the household above the screen too, but in `Meta` and `dim`, so the screen's own title is the
+heading on every screen. The title no longer wraps (the apps' headers let it): with three actions
+beside it a wrapped title would make the header grow on some screens and not others, which
+decision 55 in #1 ruled out, and both bars already cut theirs to one line.
+
+The header's start holds only the back button. chores' avatar moves to the actions, as an icon
+action with the account menu (COMP-107); the avatar's letter is not an icon, so it becomes the
+app's person icon, the name staying in the menu's "Signed in as" line. The online state of Road
+Trip is not an action: the invariant above leaves it to the overline's text or a badge. The
+apps drew the text action as Material's `TextButton`, its label in `accent` on nothing. `accent`
 text on `bg` falls below 4.5:1 in three presets (Water dark 2.9:1, chores dark 4.0:1 and light
 4.4:1), so the label is `fg`, and the `chip` fill is what marks it as a button — the same `fg` on
 `chip` as the icon action beside it. The minimum height is new: the apps' header was 52dp with a
-title alone and 72dp with a button, so a screen's content moved when its header gained one.
+title alone and 72dp with a button, so a screen's content moved when its header gained one. The
+apps' `ScreenHeader` also took a `fab` slot, which every screen left empty (their `DS-079` puts a
+list screen's FAB in the list layout's bottom slot instead); it is not carried over.
 
 ## 12. Stock list item
 
@@ -708,8 +779,8 @@ does not arrange its own header, background or system-bar spacing.
   window's system-bar insets on all four sides. It consumes those insets: content inside that pads
   itself for the system bars again adds nothing.
 - **COMP-121** `ListLayout(title, modifier = Modifier, back = null, action = null,
-  bottomSlot = null, content)` is a `ScreenHeader` (COMP-100) of `title`, `back` and `action` at the
-  top, and below it, filling the rest, a vertically scrolling lazy list of `content` (a
+  bottomSlot = null, overline = null, actions = emptyList(), content)` is a `ScreenHeader`
+  (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top, and below it, filling the rest, a vertically scrolling lazy list of `content` (a
   `LazyListScope` receiver: `item { }`, `items(…) { }`). `bottomSlot`, if given — a FAB, or a bottom
   action that sizes itself — is drawn over the list at the bottom end corner, `spacing.lg` from
   both edges. Use it when the screen's content is a collection of like items browsed top to bottom
@@ -720,11 +791,12 @@ does not arrange its own header, background or system-bar spacing.
   "Full-bleed" means no header and no list, not no insets: COMP-120 holds here too.
 - **COMP-123** `FormLayout(primaryActionText, onPrimaryAction, modifier = Modifier,
   headerTitle = null, headerBack = null, headerAction = null, primaryActionEnabled = true,
-  content)` is a `ScreenHeader` at the top when `headerTitle` is given; `content` (a `ColumnScope`
+  headerOverline = null, headerActions = emptyList(), content)` is a `ScreenHeader` at the top
+  when `headerTitle` is given, of it and the other `header…` parameters; `content` (a `ColumnScope`
   receiver) centred both ways in the space between the header and the action, padded `spacing.lg`;
   and at the bottom, centred and padded `spacing.lg`, one `PrimaryButton` of `primaryActionText`,
-  `onPrimaryAction` and `primaryActionEnabled`. A `headerBack` or `headerAction` without a
-  `headerTitle` fails with an `IllegalArgumentException`, since there is no header to put it in. Use
+  `onPrimaryAction` and `primaryActionEnabled`. A `headerBack`, `headerAction`, `headerOverline`
+  or non-empty `headerActions` without a `headerTitle` fails with an `IllegalArgumentException`, since there is no header to put it in. Use
   it when the screen asks the user to read or confirm something and take exactly one next step.
 
 The slots are typed to what each place holds: the header is `ScreenHeader`'s own parameters, the
@@ -1456,7 +1528,8 @@ layouts (§13).
   icon as COMP-227 says, treating the icon as the `size.icon` square at the circle's centre: chores'
   notification bell with its unread count, and its filter buttons with a dot while a filter is
   set. The button's node says its own `contentDescription` and then the badge's. A disabled
-  button draws its badge at `opacity.disabled` too (COMP-023).
+  button draws its badge at `opacity.disabled` too (COMP-023). A header's icon action takes a
+  badge the same way (COMP-106).
 - **COMP-230** In every palette and accent: an item's label (`fg` on `chip`) reaches 4.5:1; an unselected
   icon (`dim` on `chip`) and the selected icon (`onAccent` on `accent`) reach 3:1; the selected
   indicator (`accent` on `chip`) reaches 3:1, with no known gap (COLOR-044); a badge
@@ -1511,9 +1584,6 @@ What those call sites use that these deliberately do not take:
   chores leaves out Users.
 - **More than five or fewer than three destinations**: Material's own limits; a sixth item's share
   of a 360dp phone would be narrower than the indicator.
-- **A badge on the header's icon action** (`ScreenHeaderAction.Icon`): chores' bell sits in a top
-  bar with two other actions, which `ScreenHeader` (one action) does not draw; a badge there is a
-  later issue with that header.
 - **A badge on any other control** (the transport button, the FAB, a chip), **text other than a count in a badge, or a colour for it**, and
   **an animation** for the bar's showing and hiding (Stretch slides it): no call site needs the
   first three, and the library has no animation yet (the menu appears and disappears too).
@@ -1681,16 +1751,22 @@ What those call sites use that these deliberately do not take:
 | COMP-093 | `DurationScrollPickerTest.kt::aDrumStopsAtTheEndOfItsRange`, `::aValueOutsideTheRangeShowsAtTheNearerEnd` |
 | COMP-094 | `DurationScrollPickerTest.kt::aValueTheCallerChangesMovesTheDrum`, `::setProgressThatTheCallerKeepsMovesTheDrum`, `::aScrollTheCallerIgnoresReturnsTheDrum` |
 | COMP-095 | `DurationScrollPickerTest.kt::eachDrumIsOneAdjustableNode`, `::setProgressReportsTheValueAskedForClampedToTheRange`, `::aDisabledPickerDoesNotScrollAndIsDimmed`, `::aBlankMinutesDescriptionFails`, `::aBlankSecondsDescriptionFails` |
-| COMP-100 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenHeaderTest.kt::theTitleIsTitleFgAtThePaddingWithoutABackButton`, `::theHeaderIsSeventyTwoHighWithOrWithoutAButton`, `::theHeaderWithBothButtonsIsSeventyTwoHigh`, `::theActionSitsAtTheEndEdge` |
+| COMP-100 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenHeaderTest.kt::theTitleIsTitleFgAtThePaddingWithoutABackButton`, `::theHeaderIsSeventyTwoHighWithOrWithoutAButton`, `::theHeaderWithBothButtonsIsSeventyTwoHigh`, `::theActionSitsAtTheEndEdge`, `::aLongTitleIsOneLineCutShortWithAnEllipsis` |
 | COMP-101 | `ScreenHeaderTest.kt::theBackButtonComesBeforeTheTitleAndReportsATap`, `::theBackArrowPointsToTheStart`, `::theBackArrowMirrorsRightToLeft`, `::aBlankBackDescriptionFails` |
 | COMP-102 | `ScreenHeaderTest.kt::anIconActionIsAStatusIconButtonThatReportsATap`, `::aTextActionIsFgBodyStrongOnAChipFill`, `::aDisabledActionIgnoresTapsAndDrawsAtTheDisabledOpacity`, `::aDisabledIconActionIgnoresTaps`, `::anEnabledTextActionReportsEnabled`, `::aBlankIconActionDescriptionFails` |
-| COMP-103 | `ScreenHeaderTest.kt::theTitleIsAHeading` |
+| COMP-103 | `ScreenHeaderTest.kt::theTitleIsAHeading`, `::theOverlineIsReadBeforeTheTitleAndIsNotAHeading` |
+| COMP-104 | `ScreenHeaderTest.kt::theOverlineIsMetaDimDirectlyAboveTheTitle`, `::theOverlineAndTheTitleAreCentredInTheSeventyTwoHighHeader`, `::aLongOverlineIsOneLineCutShortWithAnEllipsis`, `::theOverlineIsReadBeforeTheTitleAndIsNotAHeading`, `::aBlankOverlineFails` |
+| COMP-105 | `ScreenHeaderTest.kt::actionsAreDrawnInOrderTowardTheEndEdge`, `::actionsMirrorRightToLeft`, `::eachActionReportsItsOwnTap`, `::oneActionDrawsAsAListOfOne`, `::aFourthActionFails`, `::anActionTogetherWithActionsFails` |
+| COMP-106 | `ScreenHeaderTest.kt::anIconActionsBadgeIsDrawnAndSaidAfterItsDescription` |
+| COMP-107 | `ScreenHeaderTest.kt::aMenuActionOpensNothingItselfAndTheCallersExpandedOpensIt`, `::aMenuOpensBelowItsActionWithTheirEndEdgesAligned` |
+| COMP-108 | `ContrastTest.kt::bodyTextReachesFourAndAHalf`, `::secondaryTextReachesThree`; `ButtonsContrastTest.kt::textButtonTextReachesFourAndAHalfOnBgAndOnChip`; `NavigationContrastTest.kt::aBadgeReachesThreeOnItsRingAndOnBg`, `::aCountsTextReachesFourAndAHalf` (each over every palette and accent) |
+| COMP-109 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/HeadersScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/headers/<mode>.png`) |
 | COMP-110 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/StockListItemTest.kt::theHeadlineIsBodyFgAndTheSupportingTextMetaDim`, `::aOneLineRowIsFiftySixHighAndATwoLineRowSeventyTwo`, `::theTrailingContentSitsAtTheEndEdgeCentredVertically`, `::theRowHasNoFillOfItsOwn` |
 | COMP-111 | `StockListItemTest.kt::theHeadlineAndSupportingTextAreOneNodeAndTheTrailingToggleKeepsItsOwn` |
 | COMP-120 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutInsetsTest.kt::theDispatchedInsetsReachTheComposition` (the fixture), `::theListLayoutKeepsItsContentInsideTheInsets`, `::theFullBleedLayoutKeepsItsContentInsideTheInsets`, `::theFormLayoutKeepsItsContentInsideTheInsets`; `ScreenLayoutsTest.kt::everyLayoutFillsItsSpaceWithBg` (each insets test also checks `bg` behind all four bars, and that a nested system-bar padding adds nothing) |
-| COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
+| COMP-121 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ScreenLayoutsTest.kt::theListLayoutPutsItsHeaderAboveAScrollingList`, `::theListLayoutPassesBackAndActionToItsHeader`, `::theListLayoutPassesOverlineAndActionsToItsHeader`, `::theBottomSlotSitsInTheBottomEndCorner` |
 | COMP-122 | `ScreenLayoutsTest.kt::theFullBleedContentPlacesItselfInTheWholeArea` |
-| COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails` |
+| COMP-123 | `ScreenLayoutsTest.kt::theFormLayoutCentresItsContentAboveTheOnePrimaryAction`, `::theFormLayoutHasNoHeaderWithoutATitle`, `::thePrimaryActionReportsATapAndCanBeDisabled`, `::theFormLayoutPassesBackAndActionToItsHeader`, `::theFormLayoutPassesOverlineAndActionsToItsHeader`, `::aHeaderBackWithoutATitleFails`, `::aHeaderActionWithoutATitleFails`, `::aHeaderOverlineWithoutATitleFails`, `::headerActionsWithoutATitleFail` |
 | COMP-043 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/FeedbackScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/feedback/<mode>.png`) |
 | COMP-044 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/ProgressRingScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/progress-ring/<mode>.png`, and `176-<mode>.png`) |
 | COMP-130 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/AlertDialogTest.kt::thePanelIsAChipFillWithDialogCornersAndPadding`, `::theTitleIsTitleFgAndTheBodyIsBelowIt`, `::thePanelIsAtLeastTheMinimumWidth`, `::thePanelIsAtMostTheMaximumWidth`, `::theDialogIsShownInAWindowOfItsOwn` |
