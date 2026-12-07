@@ -6,12 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -376,5 +382,80 @@ class ScreenLayoutsTest {
         assertEquals(LiveRegionMode.Polite, text[SemanticsProperties.LiveRegion])
         composeRule.onNode(hasText("New trip") and hasClickAction()).performClick()
         assertEquals(1, taps)
+    }
+
+    private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    private fun tab(label: String) = composeRule.onNode(hasText(label) and isTab)
+
+    // COMP-266: header 72dp, banner 8 + 48 + 8, then the 48dp row across the whole width, then the list.
+    @Test
+    fun theListLayoutDrawsItsTabsUnderTheBannerAboveTheList() {
+        show {
+            ListLayout(
+                "Games",
+                banner = ScreenBanner("Offline", BannerTone.Error),
+                tabs = ScreenTabs(listOf("Active", "Finished"), selectedIndex = 0, onSelect = {}),
+            ) { item { AppText("Row 0", Modifier.testTag("row 0")) } }
+        }
+        val active = tab("Active").getUnclippedBoundsInRoot()
+        val finished = tab("Finished").getUnclippedBoundsInRoot()
+        val top = 72.dp + 8.dp + 48.dp + 8.dp
+        assertDpNear("the row starts under the banner", top, active.top)
+        assertDpNear("the row is 48dp", top + 48.dp, active.bottom)
+        assertDpNear("from the layout's start", 0.dp, active.left)
+        assertDpNear("to its end", root.right, finished.right)
+        tab("Active").assertIsSelected()
+        assertDpNear("the list starts under the row", top + 48.dp, composeRule.onNodeWithTag("row 0").getUnclippedBoundsInRoot().top)
+    }
+
+    // COMP-266: without a banner the row is right under the header.
+    @Test
+    fun withoutABannerTheTabsAreUnderTheHeader() {
+        show {
+            ListLayout("Games", tabs = ScreenTabs(listOf("Active", "Finished"), 1, {})) { item { AppText("Row") } }
+        }
+        assertDpNear("under the header", 72.dp, tab("Finished").getUnclippedBoundsInRoot().top)
+    }
+
+    // COMP-266: the row is not part of the list.
+    @Test
+    fun theListScrollsUnderTheTabsWithoutMovingThem() {
+        show {
+            ListLayout("Games", tabs = ScreenTabs(listOf("Active", "Finished"), 0, {})) {
+                items((0 until 40).toList()) { AppText("Row $it") }
+            }
+        }
+        val before = tab("Active").getUnclippedBoundsInRoot()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Row 39"))
+        composeRule.onNodeWithText("Row 39").assertExists()
+        assertDpNear("the row did not move", before.top, tab("Active").getUnclippedBoundsInRoot().top)
+    }
+
+    // COMP-266: the layout's row is a TabRow, reporting to the ScreenTabs' onSelect.
+    @Test
+    fun theListLayoutsTabsReportATap() {
+        val reported = mutableListOf<Int>()
+        show {
+            ListLayout("Games", tabs = ScreenTabs(listOf("Active", "Finished"), 0) { reported += it }) { item { AppText("Row") } }
+        }
+        tab("Finished").performClick()
+        assertEquals(listOf(1), reported)
+    }
+
+    // COMP-266: a list scrolled to its end in one tab starts at its top in the next.
+    @Test
+    fun aNewTabShowsTheListFromItsTop() {
+        var selected by mutableIntStateOf(0)
+        show {
+            ListLayout("Games", tabs = ScreenTabs(listOf("Active", "Finished"), selected) { selected = it }) {
+                val prefix = if (selected == 0) "Active" else "Finished"
+                items((0 until 40).toList()) { AppText("$prefix row $it") }
+            }
+        }
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Active row 39"))
+        tab("Finished").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Finished row 0").assertIsDisplayed()
     }
 }

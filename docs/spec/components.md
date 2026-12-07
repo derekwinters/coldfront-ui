@@ -22,7 +22,8 @@ and `Badge`) and the date and time pickers (§23, new: Simple Stretch and chores
 use Material's `DatePicker`, `DatePickerDialog` and `TimePicker`) and the banner and the selected
 card (§24 and COMP-187, new: Road Trip's offline banner and trip strip, Simple Stretch's warning
 card and chores-web-android's settings banner, and Road Trip's highlighted leg and bingo cells and
-chores' selected theme option and unread notification). The
+chores' selected theme option and unread notification) and the tab row (§25, new: Road Trip's
+games lobby uses Material's `PrimaryTabRow`). The
 two apps' files are the same apart from the colour each names for "on" or "primary", which the
 shared roles now carry (`accent` and `onAccent`, [Colour](color.md)). The other components of the
 roadmap (#14) add their sections here.
@@ -44,14 +45,14 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 > a list of actions or filters opened from a trigger `DropdownMenu` with `DropdownMenuItem`s,
 > a choice of one value from a list in a form `SelectField`, navigation between top-level
 > screens `NavigationBarLayout`, a count or dot on an icon a `Badge`, a date or a time of
-> day `DatePicker` or `TimePicker`, and a status the screen reports (offline, a permission that is
-> off, a save that failed) a `Banner`.
+> day `DatePicker` or `TimePicker`, a status the screen reports (offline, a permission that is
+> off, a save that failed) a `Banner`, and a switch between a few views of one screen a `TabRow`.
 > Material 3 is an `implementation` dependency (decision 9 in #1), so Material's
 > `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `Checkbox`, `RadioButton`,
 > `AlertDialog`, `HorizontalDivider`, `Card`, `LinearProgressIndicator`,
 > `CircularProgressIndicator`, `DropdownMenu`, `DropdownMenuItem`, `ExposedDropdownMenuBox`,
-> `NavigationBar`, `NavigationBarItem`, `BadgedBox`, `Badge`, `DatePicker`, `DatePickerDialog` and
-> `TimePicker` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
+> `NavigationBar`, `NavigationBarItem`, `BadgedBox`, `Badge`, `DatePicker`, `DatePickerDialog`,
+> `TimePicker`, `TabRow`, `PrimaryTabRow` and `Tab` are not on an app's compile classpath at all; the components draw with Compose Foundation (a
 > dialog's window is Compose UI's own `Dialog`, a menu's Compose UI's own `Popup`) and use Material
 > only for the ripple.
 
@@ -234,13 +235,16 @@ tokens below, so the shared theme and the app's chosen accent reach all of them 
 | `size.navigation-rail.breakpoint` | 600 | The narrowest `NavigationBarLayout` drawn as a rail rather than a bar (COMP-231) |
 | `size.navigation-rail.width` | 80 | The rail's column of items, beside the system bars (COMP-232) |
 | `size.navigation-rail.item-height` | 64 | … each item's height |
+| `size.tab.indicator-height` | 3 | `TabRow`'s selected indicator: its height (COMP-261) |
+| `size.tab.indicator-min-width` | 24 | … its narrowest width, under a short label |
 | `size.badge.dot` | 6 | A `Badge.Dot`'s diameter (COMP-227) |
 | `size.badge.count` | 18 | A `Badge.Count`'s minimum height and width: one line of `TextRole.Meta` (COMP-227) |
 | `border.badge.width` | 2 | The `chip` ring around a badge, outside its edge (COMP-227) |
 
   The status size, the stepper button, the toggle track, the checkbox and the radio button are
   below the touch target, the toggle's knob is inside its track, the radio button's dot is inside
-  its circle, the badge is smaller than the icon it sits on, and the other sizes are at least as
+  its circle, the badge is smaller than the icon it sits on, the tab indicator is thinner than the
+  divider's row it sits in and narrower than a touch target, and the other sizes are at least as
   large: the
   point of COMP-022 is that a smaller drawn control still gets the full target.
 
@@ -295,6 +299,10 @@ The navigation sizes are what Simple Stretch and chores-web-android render throu
 `NavigationBar`: an 80dp bar and a 64 by 32dp indicator, and Material's 6dp badge dot. Material's
 count badge is 16dp tall around 11sp text; here it holds one line of `Meta`, so it is 18dp
 (COMP-227). The ring is new: Material's badge has none (COMP-230 says why this one does).
+
+The tab sizes are what Road Trip renders through Material 3's `PrimaryTabRow`: a 3dp indicator as
+wide as its tab's label and at least 24dp. The row is a touch target high, Material's 48dp text
+tab, so it needs no token of its own.
 
 The progress sizes are what Simple Stretch and chores-web-android render through Material 3's
 `LinearProgressIndicator` and `CircularProgressIndicator`: a 4dp bar, and a 40dp circle (Material's
@@ -804,9 +812,9 @@ does not arrange its own header, background or system-bar spacing.
   window's system-bar insets on all four sides. It consumes those insets: content inside that pads
   itself for the system bars again adds nothing.
 - **COMP-121** `ListLayout(title, modifier = Modifier, back = null, action = null,
-  bottomSlot = null, overline = null, actions = emptyList(), banner = null, content)` is a
-  `ScreenHeader` (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top,
-  `banner` under it (COMP-124), and below them, filling the rest, a vertically scrolling lazy list of `content` (a
+  bottomSlot = null, overline = null, actions = emptyList(), banner = null, tabs = null, content)`
+  is a `ScreenHeader` (COMP-100) of `title`, `back`, `action`, `overline` and `actions` at the top,
+  `banner` under it (COMP-124), `tabs` under that (COMP-266), and below them, filling the rest, a vertically scrolling lazy list of `content` (a
   `LazyListScope` receiver: `item { }`, `items(…) { }`). `bottomSlot`, if given — a FAB, or a bottom
   action that sizes itself — is drawn over the list at the bottom end corner, `spacing.lg` from
   both edges. Use it when the screen's content is a collection of like items browsed top to bottom
@@ -1950,6 +1958,109 @@ What those call sites use that the banner deliberately does not take:
   card's corners and the screen's margin, so it looks the same in the layout and in content.
 - **An animation** in or out: none of the library's components animates appearing.
 
+## 25. Tabs
+
+Tabs switch one screen between a few views of the same kind of thing, side by side, without
+leaving the screen: Road Trip's games lobby shows its Active games or its Finished ones
+(`GamesScreen`, ANDGAME-021). A tab row is not navigation between screens, which is
+`NavigationBarLayout`'s (§22), and not a choice of a value, which is `ChoiceChips`' (§8): it
+changes what the screen shows under it, and the screen, its header and its actions stay.
+
+- **COMP-260** `TabRow(tabs, selectedIndex, onSelect, modifier = Modifier)` is a row as wide as it
+  is allowed and `size.touch-target` high, with no fill of its own, so whatever is behind it shows
+  (`bg` on a screen, `chip` in a card), and along its bottom edge, across its whole width, a
+  `HorizontalDivider` (COMP-180). Each of `tabs` is a tab, in order, an equal share of the row's
+  width with no gap between them: its label in `fg`, centred in the share, padded `spacing.sm` at
+  the start and the end, on one line and cut short with an ellipsis if it is wider than that. It is
+  drawn with Compose Foundation, never Material's `TabRow`, `PrimaryTabRow` or `Tab`.
+- **COMP-261** The selected tab's label is `TextRole.BodyStrong` and every other tab's
+  `TextRole.Body`. The selected tab draws an indicator at the bottom of the row, over the divider:
+  `size.tab.indicator-height` high with fully rounded ends, filled `accent`, as wide as the label's
+  drawn text (at least `size.tab.indicator-min-width`) and centred under it. Every other tab draws
+  no indicator. The selected tab differs from the others in shape (the indicator) and weight, not
+  only in colour.
+- **COMP-262** `tabs` holds two to four labels, none of them blank, and `selectedIndex` is one of
+  their indices; anything else fails with an `IllegalArgumentException`. One tab is always selected:
+  there is no `null`.
+- **COMP-263** A tap anywhere in a tab's share calls `onSelect(index)` once, the selected tab's
+  included, and shows a `fg` ripple over the share. The row draws `selectedIndex` and nothing else:
+  a tap changes nothing until the caller passes the new index back, and showing the row reports
+  nothing. The row only reports: it holds no content, pager or swipe, and the caller shows the
+  selected tab's view under it.
+- **COMP-264** The row is a selectable group to accessibility services, and each tab one node in
+  it: role `Tab`, its label as its text, its selected state and a click action. Each tab lays out at
+  least `size.touch-target` in both directions.
+- **COMP-265** In every palette and accent a label (`fg`) reaches 4.5:1 on `bg` and on `chip`, and
+  the indicator (`accent`) reaches 3:1 on both, the two surfaces a row sits on (COMP-260). The
+  divider is held to no ratio, as COMP-186 says of any divider: the indicator, not the rule, shows
+  which tab is selected.
+- **COMP-266** `ListLayout` takes `tabs: ScreenTabs? = null` (COMP-121). A
+  `ScreenTabs(labels, selectedIndex, onSelect)` is drawn as `TabRow(labels, selectedIndex,
+  onSelect)` across the layout's whole width, under the header and the banner (COMP-124) and
+  above the list. It is not part of the list: the list starts under it and scrolls without moving
+  it. When `selectedIndex` changes, the list is shown from its top, since the view it shows is
+  another one. With `tabs = null` nothing is drawn there. The layout applies no inset to the row
+  beyond COMP-120's.
+- **COMP-267** A tabs sheet per mode, in the default accent — on `bg`, Road Trip's games lobby in
+  two phones 360dp wide side by side, each a `ListLayout` titled Games with its Refresh action and
+  `tabs` of Active and Finished: Active selected over its sections, and Finished selected under the
+  offline banner over the replay archive; beside them a row of three tabs, a row of four with a
+  label cut short, and a row inside a `Card`, on `chip` — rendered inside
+  `ColdfrontTheme(darkTheme = …)`, is a committed screenshot, verified on every pull request.
+- **COMP-268** A tabs palettes sheet — one row per palette but `System`, in palette order, each
+  drawn inside its own `ColdfrontTheme(palette = …)` in the default accent on its own `bg`: the
+  palette's name, a row of tabs on `bg` and one in a `Card` — and a tabs accents sheet per mode, one
+  row per accent, each inside its own `ColdfrontTheme(accent, darkTheme)`: the accent's name and the
+  same two rows — are committed screenshots, verified on every pull request.
+
+| | Dark | Light |
+| --- | --- | --- |
+| default accent | ![tabs, dark](../screenshots/components/tabs/dark.png) | ![tabs, light](../screenshots/components/tabs/light.png) |
+| the accents | ![tabs in every accent, dark](../screenshots/components/tabs/accents-dark.png) | ![tabs in every accent, light](../screenshots/components/tabs/accents-light.png) |
+
+![tabs in every palette](../screenshots/components/tabs/palettes.png)
+
+> **Invariant — a tab row sits under the header, above what it switches, and never scrolls with
+> it.** On a `ListLayout` screen it is the layout's `tabs` (COMP-266): under the header and the
+> banner, outside the list, so a long list scrolls under it and the other tab is always one tap
+> away. On a `FullBleedLayout` screen the screen places a `TabRow` directly under its
+> `ScreenHeader`, outside whatever scrolls. A tab row is never an item of a list, never part of
+> the header (whose actions are the buttons it draws, decision 143 in #1), and never applies an
+> inset.
+
+> **Invariant — a tab row only reports.** It draws the `selectedIndex` it is given and reports a
+> tap; it holds no pager, no content and no swipe between views, so the caller's state is the one
+> place that says which view is showing, and the view under the row is the caller's to compose.
+
+The call site: Road Trip's `GamesScreen` puts Material's `PrimaryTabRow` with two `Tab`s, Active
+and Finished, each a `Text` label, under its "Games" title row and its offline banner and above a
+`PullToRefreshBox` holding one `LazyColumn`, whose items it chooses by the selected tab. The
+selection is plain `remember` state, reset to Active each time the screen is entered (ANDGAME-021);
+the tabs take no icons, no badges and no swipe. No other reference app draws tabs.
+
+The sizes are Material 3's primary tabs, which Road Trip renders: a 48dp row of text tabs, a
+`line` divider under them (Material's `outlineVariant`), and a 3dp indicator as wide as the label,
+at least 24dp, with rounded ends. Material's indicator is `primary`, here `accent`, the role of
+selection, as on the navigation bar's indicator and a selected chip; it rests on `bg` or `chip`,
+which every accent reaches 3:1 on (COLOR-044), so the row adds no colour pairing the library does
+not already check. Material draws an unselected label in `onSurfaceVariant`; here every label is
+`fg`, as the navigation bar's are, so no tab's state rests on its label's colour, and the
+selected one is bold as well as underlined. Material pads a tab's label 16dp at each side; here it is
+`spacing.sm`, so four labels of about eight characters (Finished) fit a 360dp phone's shares.
+
+What the call site and Material use that the row deliberately does not take:
+
+- **Scrollable tabs, and more than four**: a fixed row of equal shares is what Road Trip has, and
+  four is the most whose labels fit a 360dp phone; a fifth view, or labels that need to scroll, is
+  a decision in #1, not a parameter.
+- **Icons, badges, or a tab with no label**: no call site has one.
+- **A disabled tab, or `enabled`** for the row: no call site has one; a view the user cannot open
+  is left out, as a navigation bar leaves out a destination (§22).
+- **A pager, swipe between views, or an animated indicator**: Road Trip has none, and the library
+  animates nothing appearing or moving (the bar's selection does not slide either).
+- **A colour, fill or indicator style**: the row's look is the library's (the invariant on
+  colour roles); Material's secondary tabs, a full-width indicator, are not offered.
+
 ---
 
 ## Traceability
@@ -2117,3 +2228,12 @@ What those call sites use that the banner deliberately does not take:
 | COMP-254 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannerContrastTest.kt::everyToneReachesThreeOnChipAndOnBg`, `::theTextReachesFourAndAHalfOnChipAndOnBg` |
 | COMP-255 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannersScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/banners/<mode>.png`) |
 | COMP-256 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/BannersPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/banners/palettes.png` and `accents-<mode>.png`) |
+| COMP-260 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabRowTest.kt::theRowIsATouchTargetHighWithNoFillAndADividerAlongItsBottom`, `::theTabsShareTheRowEquallyWithNoGap`, `::eachLabelIsFgCentredInItsShare`, `::aLongLabelStaysOnOneLine` |
+| COMP-261 | `TabRowTest.kt::theSelectedLabelIsBodyStrongAndTheOthersBody`, `::theSelectedTabDrawsAnAccentIndicatorAsWideAsItsLabel`, `::aShortLabelsIndicatorIsTheMinimumWidth`, `::anUnselectedTabDrawsNoIndicator` |
+| COMP-262 | `TabRowTest.kt::fewerThanTwoTabsFail`, `::moreThanFourTabsFail`, `::aBlankLabelFails`, `::aSelectedIndexOutsideTheTabsFails` |
+| COMP-263 | `TabRowTest.kt::aTapReportsTheTabsIndexOnce`, `::aTapOnTheSelectedTabIsReportedToo`, `::theRowDrawsSelectedIndexAndNothingElse`, `::showingTheRowReportsNothing` |
+| COMP-264 | `TabRowTest.kt::theRowIsASelectableGroupOfTabs`, `::eachTabIsOneTabNodeNamedByItsLabel` |
+| COMP-265 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabsContrastTest.kt::theLabelsReachFourAndAHalfOnBgAndOnChip`, `::theIndicatorReachesThreeOnBgAndOnChip` |
+| COMP-266 | `ScreenLayoutsTest.kt::theListLayoutDrawsItsTabsUnderTheBannerAboveTheList`, `::withoutABannerTheTabsAreUnderTheHeader`, `::theListScrollsUnderTheTabsWithoutMovingThem`, `::theListLayoutsTabsReportATap`, `::aNewTabShowsTheListFromItsTop`; the COMP-267 screenshots |
+| COMP-267 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabsScreenshotTest.kt` (one test per mode; Roborazzi, `docs/screenshots/components/tabs/<mode>.png`) |
+| COMP-268 | `coldfront-ui/src/test/kotlin/com/derekwinters/coldfront/ui/TabsPaletteScreenshotTest.kt::palettes`, `::accentsDark`, `::accentsLight` (Roborazzi, `docs/screenshots/components/tabs/palettes.png` and `accents-<mode>.png`) |
